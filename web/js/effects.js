@@ -266,6 +266,7 @@ const BROADCAST_META = {
   assets_released: { icon: "💥", kind: "bad" },
   player_auction_started: { icon: "🔨", kind: "special" },
   rare_windfall: { icon: "🛢️", kind: "money" },
+  sightseeing_skip: { icon: "👀", kind: "info" },
   free_parking_jackpot: { icon: "🏆", kind: "special" },
   trade_proposed: { icon: "🤝", kind: "special" },
   trade_countered: { icon: "🔄", kind: "special" },

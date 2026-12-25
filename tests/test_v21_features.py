@@ -124,6 +124,38 @@ class TestV21Rules(unittest.TestCase):
         self.assertIn(bonus, (350, 450, 500))
         self.assertEqual(g.players[lucky].cash, 1500 + bonus)
 
+    def test_see_the_sights_requires_one_full_lap_before_buying(self):
+        g = _mk(2, house_rules={"see_the_sights": True, "auctions": True})
+        self.assertEqual(g.players[0].laps, 0)
+        # Lap 0: lands on space 3 (Baltic Ave, unowned) -> cannot buy, no auction triggered
+        set_dice(g, (1, 2))
+        g.apply_action({"type": "roll"})
+        self.assertEqual(g.players[0].position, 3)
+        self.assertEqual(g.phase, "awaiting_turn_end")
+        self.assertIsNone(g.props[3].owner)
+        self.assertIsNone(g.auction)
+        self.assertTrue(any(e["type"] == "sightseeing_skip" and e["params"]["space"] == 3 for e in g.events))
+
+        # Complete lap 1 by passing GO: from 38 roll 1+2=3 -> lands on space 1 (Mediterranean Ave)
+        g.apply_action({"type": "end_turn"})
+        set_dice(g, (1, 2))
+        g.apply_action({"type": "roll"})
+        g.apply_action({"type": "end_turn"})
+
+        g.players[0].position = 38
+        set_dice(g, (1, 2))
+        g.apply_action({"type": "roll"})
+        self.assertEqual(g.players[0].laps, 1)
+        self.assertEqual(g.players[0].position, 1)
+        self.assertEqual(g.phase, "awaiting_buy")
+        g.apply_action({"type": "buy"})
+        self.assertEqual(g.props[1].owner, 0)
+
+        # Snapshot preserves laps
+        g2 = Game.from_snapshot(g.to_snapshot())
+        self.assertEqual(g2.players[0].laps, 1)
+        self.assertEqual(g2.players[1].laps, 0)
+
 
 class TestV21ChatAndEmotes(unittest.TestCase):
     def setUp(self):

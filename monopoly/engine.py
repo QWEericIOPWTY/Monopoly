@@ -73,6 +73,7 @@ DEFAULT_HOUSE_RULES: dict[str, bool] = {
     "quick_start": False,
     "bankruptcy_unowned": False,
     "rank_balance": False,
+    "see_the_sights": False,
 }
 
 DECISION_PHASES = ("awaiting_roll", "awaiting_jail_choice", "awaiting_buy", "awaiting_turn_end")
@@ -994,6 +995,7 @@ class Game:
         if self._active_event_id() == "spring_festival_rush":
             amount += 100
         self.players[player_idx].cash += amount
+        self.players[player_idx].laps += 1
         self._emit("passed_go", {"player": player_idx, "amount": amount})
 
     def _exec_move_forward(self, tok: dict[str, Any]) -> None:
@@ -1024,11 +1026,14 @@ class Game:
         if sp.is_property:
             st = self.props[space_idx]
             if st.owner is None:
-                tokens.append({"op": "finish_landing", "double": double})
-                self.continuations[0:0] = tokens
-                self.buy_space = space_idx
-                self.phase = "awaiting_buy"
-                return
+                if self.house_rules.get("see_the_sights") and player.laps < 1:
+                    self._emit("sightseeing_skip", {"player": player_idx, "space": space_idx})
+                else:
+                    tokens.append({"op": "finish_landing", "double": double})
+                    self.continuations[0:0] = tokens
+                    self.buy_space = space_idx
+                    self.phase = "awaiting_buy"
+                    return
             if st.owner != player_idx:
                 if st.mortgaged:
                     self._emit("rent_mortgaged", {"player": player_idx, "space": space_idx})

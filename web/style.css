@@ -4703,3 +4703,13 @@ html[data-theme="dark"] .trade-edge-tag {
   background: #334155;
   color: #E2E8F0;
 }
+.tag.sightseeing-tag {
+  background: #FEF3C7;
+  color: #B45309;
+  border: 1px solid #F59E0B;
+}
+html[data-theme="dark"] .tag.sightseeing-tag {
+  background: #451A03;
+  color: #FDE68A;
+  border-color: #D97706;
+}

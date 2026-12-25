@@ -1815,6 +1815,16 @@
       "zh": "规则：超稀有彩蛋！幸运玩家地下挖出石油（落后加成）",
       "en": "Rule: Ultra-rare jackpot! Lucky player strikes oil",
       "ru": "Правило: редкое событие! Счастливчик нашёл нефть"
+    },
+    "rule_see_the_sights": {
+      "zh": "首圈观光期（走完 1 圈才能买地）",
+      "en": "See the Sights (1 full lap before buying)",
+      "ru": "Первый круг без покупок (See the Sights)"
+    },
+    "sightseeing_tag": {
+      "zh": "首圈观光",
+      "en": "Lap 1",
+      "ru": "1-й круг"
     }
   },
   "spaces": {
@@ -2568,6 +2578,11 @@
       "zh": "🛢️ 超级彩蛋！{player} 地下挖出石油，获得 ${amount}！",
       "en": "🛢️ Rare jackpot! {player} struck oil and won ${amount}!",
       "ru": "🛢️ Редкая удача! {player} нашёл нефть и получил ${amount}!"
+    },
+    "sightseeing_skip": {
+      "zh": "👀 {player} 处于首圈观光期，经过 {space} 暂不可购买",
+      "en": "👀 {player} is on the sightseeing lap — cannot buy {space} yet",
+      "ru": "👀 {player} на обзорном круге — пока нельзя купить {space}"
     }
   },
   "actions": {
