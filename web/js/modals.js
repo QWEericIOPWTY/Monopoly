@@ -6,7 +6,8 @@ import { MiniQR } from "./qr.js";
 import { toggleSound } from "./audio.js";
 import { toast, api, postAction, syncMySeatFromPayload, updateHostGuestFlags, updateLanButtonState, reconnectSSE, startLanPolling } from "./network.js";
 import { myClaimedSeat, isActionAllowedForMe, renderSpectatorBar, renderPlayers, renderCenter } from "./panels.js";
-import { updateBoard } from "./board.js";
+import { updateBoard, applyTradeHighlights, spaceEdgeBadge } from "./board.js";
+import { buildSettlementNode } from "./effects.js";
 import { newGameFlow, resetSetupPlayers, leaveCloudRoom, toggleDarkMode } from "./setup.js";
 import { applyPayload, render } from "../app.js";
 
@@ -47,7 +48,16 @@ export function openTradeModal(counterFrom) {
 
   const wrap = el("div", { class: "trade-modal" });
 
+  function syncDraftHighlights() {
+    App.tradeHighlight = {
+      offer: new Set(draft.offer_props),
+      request: new Set(draft.request_props),
+    };
+    applyTradeHighlights();
+  }
+
   function renderModalBody() {
+    syncDraftHighlights();
     wrap.innerHTML = "";
     if (!isCounter) {
       const partnerBar = el("div", { class: "trade-partner-bar" });
@@ -137,6 +147,10 @@ export function openTradeModal(counterFrom) {
           const nm = el("span", { class: "trade-prop-name" });
           setBilingual(nm, "spaces", String(idx), null, true);
           chip.append(nm);
+          const edgeTxt = spaceEdgeBadge(idx);
+          if (edgeTxt) {
+            chip.append(el("span", { class: "trade-edge-tag", text: edgeTxt }));
+          }
           if (isMort) {
             chip.append(el("span", { class: "trade-mort-tag", text: t("ui", "trade_mortgaged_badge") }));
           }
@@ -157,8 +171,15 @@ export function openTradeModal(counterFrom) {
       wrap.append(el("div", { class: "trade-fee-note", text: "⚠️ " + t("ui", "trade_fee_notice") }));
     }
 
+    const hasAnyProp = draft.offer_props.size > 0 || draft.request_props.size > 0;
     wrap.append(el("div", { class: "modal-actions", style: "margin-top:14px" }, [
       el("button", { class: "btn ghost", type: "button", text: t("ui", "cancel"), onclick: hideModal }),
+      hasAnyProp ? el("button", {
+        class: "btn blue small",
+        type: "button",
+        text: "👁 " + t("ui", "trade_peek_board"),
+        onclick: () => enterTradePeek(),
+      }) : null,
       el("button", {
         class: "btn primary",
         type: "button",
@@ -183,6 +204,28 @@ export function openTradeModal(counterFrom) {
 
   renderModalBody();
   showModal(isCounter ? tf("ui", "trade_counter_title", { name: playerName(draft.to) }) : t("ui", "trade_title"), wrap);
+}
+
+export function enterTradePeek() {
+  App.tradePeekActive = true;
+  $("#modal").classList.add("hidden");
+  const bar = $("#trade-peek-bar");
+  if (bar) {
+    const leg = $("#trade-peek-legend");
+    if (leg) leg.textContent = "🟢 " + t("ui", "trade_hl_give") + " · 🟠 " + t("ui", "trade_hl_want");
+    const back = $("#btn-trade-peek-back");
+    if (back) back.textContent = t("ui", "trade_peek_back");
+    bar.classList.remove("hidden");
+  }
+  applyTradeHighlights();
+}
+
+export function exitTradePeek() {
+  App.tradePeekActive = false;
+  const bar = $("#trade-peek-bar");
+  if (bar) bar.classList.add("hidden");
+  $("#modal").classList.remove("hidden");
+  syncOverlayViewport();
 }
 
 export function openWorldEventModal() {
@@ -228,6 +271,17 @@ export function openWorldEventModal() {
       ]),
       el("p", { class: "we-card-desc", text: worldEventText(pwe.id, "warning", { side: sideLabel }) }),
     ]));
+  }
+
+  const sett = st.last_world_event_settlement;
+  if (sett) {
+    const sNode = buildSettlementNode(sett);
+    if (sNode) {
+      wrap.append(el("div", { class: "we-card settlement-card" }, [
+        el("div", { class: "we-card-title", style: "margin-bottom:6px", text: "📋 " + t("ui", "we_settlement_title") + " · " + worldEventText(sett.event_id, "name") }),
+        sNode,
+      ]));
+    }
   }
 
   wrap.append(el("div", { class: "modal-actions", style: "margin-top:14px" }, [
@@ -315,7 +369,16 @@ export function showModal(title, bodyNode) {
   $("#modal").classList.remove("hidden");
   syncOverlayViewport();
 }
-export function hideModal() { $("#modal").classList.add("hidden"); }
+export function hideModal() {
+  $("#modal").classList.add("hidden");
+  App.tradePeekActive = false;
+  const bar = $("#trade-peek-bar");
+  if (bar) bar.classList.add("hidden");
+  if (App.tradeHighlight) {
+    App.tradeHighlight = null;
+    applyTradeHighlights();
+  }
+}
 
 export function confirmDialog(title, text, onConfirm) {
   const body = el("div");
@@ -479,6 +542,33 @@ export function openPropertyModal(index) {
         class: "btn small blue", type: "button", text: tf("ui", "btn_unmortgage", { amount: cost }),
         onclick: () => { postAction({ type: "unmortgage", space: index }); hideModal(); },
       })]);
+    }
+    if (acts.can_auction && acts.can_auction.includes(index)) {
+      const defaultMin = Math.max(1, sp.mortgage_value || Math.floor(sp.price / 2));
+      const maxStart = Math.max(sp.price, Math.floor(sp.price * 1.5));
+      const minInput = el("input", {
+        type: "number",
+        class: "auction-min-input",
+        min: "1",
+        max: String(maxStart),
+        value: String(defaultMin),
+        title: t("ui", "auction_min_label"),
+      });
+      const startBtn = el("button", {
+        class: "btn small blue",
+        type: "button",
+        text: "🔨 " + t("ui", "btn_public_auction"),
+        onclick: () => {
+          const val = Math.max(1, Math.min(maxStart, parseInt(minInput.value, 10) || defaultMin));
+          hideModal();
+          confirmDialog(
+            t("ui", "confirm_public_auction_title"),
+            tf("ui", "confirm_public_auction_body", { space: spaceName(index), amount: val }),
+            () => postAction({ type: "start_property_auction", space: index, min_bid: val })
+          );
+        },
+      });
+      addRow(t("ui", "btn_public_auction"), tf("ui", "auction_min_hint", { min: defaultMin, max: maxStart }), [minInput, startBtn]);
     }
     if (perms.childNodes.length) body.append(perms);
   }

@@ -149,12 +149,12 @@ class TestStep2Features(unittest.TestCase):
         self.assertEqual(g.free_parking_pool, 0)
         self.assertEqual(g.players[1].cash, cash_before + 200)
 
-        # Double GO: player 1 at 36 rolls 1+3=4 -> lands exactly on 0 -> +$400
+        # Exact GO landing: player 1 at 36 rolls 1+3=4 -> lands exactly on 0 -> +$300
         g.players[1].position = 36
         cash_before = g.players[1].cash
         roll(g, 1, 3)
         self.assertEqual(g.players[1].position, 0)
-        self.assertEqual(g.players[1].cash, cash_before + 400)
+        self.assertEqual(g.players[1].cash, cash_before + 300)
 
 
 if __name__ == "__main__":

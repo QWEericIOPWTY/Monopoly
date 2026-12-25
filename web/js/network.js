@@ -2,7 +2,7 @@
 import { App, $, $$, saveRoomAuth } from "./state.js";
 import { t, tf, errorText } from "./i18n.js";
 import { updateBoard } from "./board.js";
-import { myClaimedSeat, renderPlayers, renderCenter, renderSpectatorBar } from "./panels.js";
+import { myClaimedSeat, renderPlayers, renderCenter, renderSpectatorBar, renderChat, showChatPopup, updateChatBadges } from "./panels.js";
 import { spawnFloatingEmote } from "./effects.js";
 import { refreshState } from "./setup.js";
 import { applyPayload } from "../app.js";
@@ -226,6 +226,12 @@ export function connectSSE() {
         if (item && item.emote) handleIncomingEmote(item);
       } catch (_) {}
     });
+    es.addEventListener("chat", (evt) => {
+      try {
+        const item = JSON.parse(evt.data);
+        if (item && item.text) handleIncomingChat(item);
+      } catch (_) {}
+    });
     es.onerror = () => {
       App.sseConnected = false;
       updateConnPill();
@@ -250,6 +256,66 @@ export function handleIncomingEmote(item) {
   spawnFloatingEmote(item);
 }
 
+export function syncChatFromList(list, allowPopup) {
+  if (!Array.isArray(list)) return;
+  const prevLast = App.lastChatId;
+  const incoming = [];
+  for (const item of list) {
+    if (!item || typeof item.id !== "number") continue;
+    if (item.id > App.lastChatId) {
+      App.lastChatId = item.id;
+      if (prevLast > 0 || allowPopup) incoming.push(item);
+    }
+  }
+  App.chatMessages = list.slice(-60);
+  if (incoming.length) {
+    const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+    const chatOpen = vw <= 768 ? (App.mobileDrawer === "chat") : (App.sideTab === "chat");
+    if (!chatOpen) {
+      App.unreadChat += incoming.length;
+      showChatPopup(incoming[incoming.length - 1]);
+    }
+    updateChatBadges();
+  }
+  renderChat();
+}
+
+export function handleIncomingChat(item) {
+  if (!item || typeof item.id !== "number") return;
+  if (item.id <= App.lastChatId) return;
+  App.lastChatId = item.id;
+  App.chatMessages.push(item);
+  if (App.chatMessages.length > 60) App.chatMessages = App.chatMessages.slice(-60);
+  const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+  const chatOpen = vw <= 768 ? (App.mobileDrawer === "chat") : (App.sideTab === "chat");
+  if (!chatOpen) {
+    App.unreadChat += 1;
+    showChatPopup(item);
+  }
+  updateChatBadges();
+  renderChat();
+}
+
+export async function sendChatMessage(text) {
+  const clean = String(text || "").trim();
+  if (!clean) return false;
+  const seat = myClaimedSeat();
+  try {
+    const res = await api("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: clean, player: seat !== null ? seat : (App.state ? App.state.current : null) }),
+    });
+    if (res && res.ok && res.message) {
+      handleIncomingChat(res.message);
+      return true;
+    }
+  } catch (err) {
+    toast(err.message || String(err), true);
+  }
+  return false;
+}
+
 export async function runLongPollLoop() {
   if (App.longPollRunning) return;
   App.longPollRunning = true;
@@ -271,6 +337,9 @@ export async function runLongPollLoop() {
         if (typeof payload.sync_seq === "number") App.syncSeq = payload.sync_seq;
         if (Array.isArray(payload.new_emotes)) {
           for (const em of payload.new_emotes) handleIncomingEmote(em);
+        }
+        if (Array.isArray(payload.chat)) {
+          syncChatFromList(payload.chat, true);
         }
         const curVer = App.state ? App.state.version : -1;
         const nextVer = payload.state ? payload.state.version : -1;

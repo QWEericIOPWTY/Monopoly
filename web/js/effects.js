@@ -2,7 +2,7 @@
 import { App, $, $$, el, playerTokenId } from "./state.js";
 import { Sound } from "./audio.js";
 import { tokenSvg } from "./svg.js";
-import { t, tf, setBilingual, spacePair, spaceName, playerName, pairOf, cardText, sideName, worldEventText } from "./i18n.js";
+import { t, tf, setBilingual, spacePair, spaceName, groupName, playerName, pairOf, cardText, sideName, worldEventText } from "./i18n.js";
 import { updateBoardTokens, showLandingPreview } from "./board.js";
 import { myClaimedSeat, renderDice, eventParams } from "./panels.js";
 import { syncOverlayViewport } from "./modals.js";
@@ -135,6 +135,60 @@ export function hideCardReveal() {
   }
 }
 
+export function buildSettlementNode(settlement) {
+  if (!settlement) return null;
+  const wrap = el("div", { class: "we-settlement" });
+  const ruleKey = settlement.rule_key ? ("we_rule_" + settlement.rule_key) : "";
+  const rp = settlement.rule_params || {};
+  const ruleParams = {
+    side: rp.side ? sideName(rp.side) : "",
+    space: typeof rp.space === "number" ? spaceName(rp.space) : "",
+  };
+  if (ruleKey && App.i18n && App.i18n.ui && App.i18n.ui[ruleKey]) {
+    wrap.append(el("div", { class: "we-sett-rule", text: tf("ui", ruleKey, ruleParams) }));
+  }
+  const items = Array.isArray(settlement.items) ? settlement.items : [];
+  if (items.length) {
+    const list = el("div", { class: "we-sett-list" });
+    for (const it of items) {
+      const pIdx = it.player;
+      const pl = App.state && App.state.players && App.state.players[pIdx];
+      let valText = "";
+      let valCls = "neutral";
+      if (typeof it.cash_delta === "number" && it.cash_delta !== 0) {
+        valText = (it.cash_delta > 0 ? "+$" : "-$") + Math.abs(it.cash_delta);
+        valCls = it.cash_delta > 0 ? "pos" : "neg";
+      } else if (typeof it.houses_delta === "number" && it.houses_delta !== 0) {
+        valText = tf("ui", "we_sett_houses_lost", { n: Math.abs(it.houses_delta) });
+        valCls = "neg";
+      } else if (it.unmortgaged && typeof it.space === "number") {
+        valText = "🔓 " + spaceName(it.space);
+        valCls = "pos";
+      } else if (it.freed) {
+        valText = "🔓 " + t("ui", "we_sett_freed");
+        valCls = "pos";
+      } else if (it.group) {
+        valText = "⚖️ " + groupName(it.group);
+        valCls = "neg";
+      } else if (typeof it.space === "number") {
+        valText = "📍 " + spaceName(it.space);
+        valCls = "pos";
+      }
+      if (!valText) continue;
+      const subTxt = (typeof it.net_worth === "number") ? (" (" + t("ui", "networth_col") + " $" + it.net_worth + ")") : "";
+      list.append(el("div", { class: "we-sett-row" }, [
+        el("span", { class: "we-sett-who" }, [
+          el("span", { class: "turn-dot", style: "background:" + (pl ? pl.color : "#64748b") }),
+          el("span", { text: playerName(pIdx) + subTxt }),
+        ]),
+        el("span", { class: "we-sett-val " + valCls, text: valText }),
+      ]));
+    }
+    if (list.childNodes.length) wrap.append(list);
+  }
+  return wrap.childNodes.length ? wrap : null;
+}
+
 export function showEventPopup(item) {
   if (App.eventAutoTimer) {
     clearTimeout(App.eventAutoTimer);
@@ -155,6 +209,17 @@ export function showEventPopup(item) {
     setBilingual($("#event-banner-sub"), "ui", item.subKey, item.subParams);
   }
   $("#event-banner-amount").textContent = item.amountText || "";
+  const detBox = $("#event-banner-details");
+  if (detBox) {
+    detBox.innerHTML = "";
+    const sNode = item.settlement ? buildSettlementNode(item.settlement) : null;
+    if (sNode) {
+      detBox.append(sNode);
+      detBox.classList.remove("hidden");
+    } else {
+      detBox.classList.add("hidden");
+    }
+  }
   const observer = isObserverForEvent(item.player);
   const autoMs = item.autoMs || (observer ? 2400 : 2800);
   $("#event-banner-ok").textContent = observer
@@ -198,6 +263,9 @@ const BROADCAST_META = {
   jail_freed: { icon: "🔓", kind: "money" },
   passed_go: { icon: "🏁", kind: "money" },
   tax_paid: { icon: "🧾", kind: "bad" },
+  assets_released: { icon: "💥", kind: "bad" },
+  player_auction_started: { icon: "🔨", kind: "special" },
+  rare_windfall: { icon: "🛢️", kind: "money" },
   free_parking_jackpot: { icon: "🏆", kind: "special" },
   trade_proposed: { icon: "🤝", kind: "special" },
   trade_countered: { icon: "🔄", kind: "special" },
@@ -358,19 +426,37 @@ export function triggerEffectsForEvents(newEvents, prevPlayers) {
       const evId = p.event_id || "";
       const def = ((App.meta && App.meta.world_events) || []).find((x) => x.id === evId);
       const awe = App.state && App.state.active_world_event;
-      const sideRaw = (awe && awe.params && awe.params.side) || "";
+      const sideRaw = (awe && awe.params && awe.params.side) || (p.settlement && p.settlement.rule_params && p.settlement.rule_params.side) || "";
       const sideLabel = sideRaw ? sideName(sideRaw) : "";
+      const sett = p.settlement || (App.state && App.state.last_world_event_settlement) || null;
       App.popupQueue.push({
         kind: "event",
         player: null,
-        theme: "theme-world-active",
+        theme: evId === "oil_strike" ? "theme-jackpot" : "theme-world-active",
         icon: (def && def.icon) || "🌍",
         titleText: t("ui", "we_started_popup_title") + " · " + worldEventText(evId, "name"),
         subText: worldEventText(evId, "desc", { side: sideLabel }),
         amountText: p.duration > 0 ? tf("ui", "we_active_badge", { name: worldEventText(evId, "name"), rounds: String(p.duration) }) : "",
-        autoMs: 3600,
-        sound: () => Sound.worldEvent(false),
+        settlement: sett,
+        autoMs: sett && sett.items && sett.items.length ? 4800 : 3600,
+        sound: () => evId === "oil_strike" ? Sound.win() : Sound.worldEvent(false),
       });
+    } else if (ev.type === "rare_windfall") {
+      App.popupQueue.push({
+        kind: "event",
+        player: p.player,
+        theme: "theme-jackpot",
+        icon: "🛢️",
+        titleKey: "popup_oil_title",
+        subKey: "popup_oil_sub",
+        subParams: { player: playerName(p.player), amount: p.amount },
+        amountText: "+$" + p.amount,
+        autoMs: 3600,
+        sound: () => Sound.win(),
+      });
+      const rPl = App.state && App.state.players && App.state.players[p.player];
+      spawnMoneyFloat(rPl ? rPl.position : 0, +p.amount, floatDelay);
+      floatDelay += 180;
     } else if (ev.type === "auction_won") {
       App.popupQueue.push({
         kind: "event",

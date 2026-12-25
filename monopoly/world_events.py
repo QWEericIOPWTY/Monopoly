@@ -191,6 +191,18 @@ WORLD_EVENT_DEFS: tuple[dict[str, Any], ...] = (
         "destructive": False,
         "requires_assets": True,
     },
+    # ---- Ultra-rare Jackpot -----------------------------------------------
+    {
+        "id": "oil_strike",
+        "icon": "🛢️",
+        "category": "rare",
+        "polarity": "positive",
+        "duration": 0,
+        "theme": None,
+        "destructive": False,
+        "requires_assets": False,
+        "rare": True,
+    },
 )
 
 WORLD_EVENT_BY_ID: dict[str, dict[str, Any]] = {e["id"]: e for e in WORLD_EVENT_DEFS}

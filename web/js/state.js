@@ -54,6 +54,11 @@ export const App = {
   syncSeq: 0,
   lastEmoteId: 0,
   seenEmoteIds: new Set(),
+  chatMessages: [],
+  lastChatId: 0,
+  unreadChat: 0,
+  tradeHighlight: null, // { offer: Set<number>, request: Set<number> }
+  tradePeekActive: false,
   longPollRunning: false,
   longPollHealthy: false,
 };

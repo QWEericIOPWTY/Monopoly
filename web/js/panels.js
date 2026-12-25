@@ -244,9 +244,70 @@ export function setSideTab(tab) {
   $("#tab-overview").setAttribute("aria-selected", tab === "overview" ? "true" : "false");
   $("#tab-assets").classList.toggle("active", tab === "assets");
   $("#tab-assets").setAttribute("aria-selected", tab === "assets" ? "true" : "false");
+  if ($("#tab-chat")) {
+    $("#tab-chat").classList.toggle("active", tab === "chat");
+    $("#tab-chat").setAttribute("aria-selected", tab === "chat" ? "true" : "false");
+  }
   $("#pane-overview").classList.toggle("hidden", tab !== "overview");
   $("#pane-assets").classList.toggle("hidden", tab !== "assets");
+  if ($("#pane-chat")) $("#pane-chat").classList.toggle("hidden", tab !== "chat");
   if (tab === "assets") renderAssetsManager();
+  if (tab === "chat") {
+    App.unreadChat = 0;
+    updateChatBadges();
+    renderChat();
+  }
+}
+
+export function updateChatBadges() {
+  const show = App.unreadChat > 0;
+  const label = App.unreadChat > 9 ? "9+" : String(App.unreadChat || "");
+  for (const id of ["#chat-badge-desk", "#chat-badge-mob"]) {
+    const b = $(id);
+    if (!b) continue;
+    b.classList.toggle("hidden", !show);
+    b.textContent = show ? label : "";
+  }
+}
+
+export function renderChat() {
+  const list = $("#chat-list");
+  if (!list) return;
+  list.innerHTML = "";
+  const msgs = App.chatMessages || [];
+  if (!msgs.length) {
+    list.append(el("div", { class: "chat-empty muted small", text: t("ui", "chat_empty") }));
+    return;
+  }
+  const me = myClaimedSeat();
+  for (const m of msgs) {
+    const isMine = me !== null && m.player === me;
+    const row = el("div", { class: "chat-msg" + (isMine ? " mine" : "") }, [
+      el("div", { class: "chat-msg-head" }, [
+        el("span", { class: "turn-dot", style: "background:" + (m.color || "#0EA5E9") }),
+        el("span", { class: "chat-msg-name", text: m.name || "Guest" }),
+      ]),
+      el("div", { class: "chat-msg-body", text: m.text }),
+    ]);
+    list.append(row);
+  }
+  list.scrollTop = list.scrollHeight;
+}
+
+export function showChatPopup(item) {
+  const host = $("#chat-popups");
+  if (!host || !item || !item.text) return;
+  const pill = el("div", { class: "chat-popup-pill" }, [
+    el("span", { class: "turn-dot", style: "background:" + (item.color || "#0EA5E9") }),
+    el("strong", { text: (item.name || "Guest") + ": " }),
+    el("span", { text: item.text }),
+  ]);
+  host.append(pill);
+  while (host.children.length > 2) host.firstChild.remove();
+  setTimeout(() => {
+    pill.classList.add("fade-out");
+    setTimeout(() => pill.remove(), 260);
+  }, 3000);
 }
 
 // ---------------------------------------------------------------------------
@@ -503,7 +564,8 @@ export function renderCenter() {
     const sp = App.meta.spaces[auc.space];
     const bidder = auc.current_bidder;
     const bidderObj = st.players[bidder];
-    const minBid = Math.max(1, (auc.current_bid || 0) + 1);
+    const startMin = Math.max(1, Number(auc.min_bid || 1));
+    const minBid = (auc.current_bid || 0) === 0 ? startMin : (auc.current_bid + 1);
     if (!canActMain) {
       box.append(makeActingBanner(bidder));
     }
@@ -512,9 +574,14 @@ export function renderCenter() {
     if (sp && sp.group) {
       propBar.append(el("span", { class: "auction-swatch", style: "background:" + groupColor(sp.group) }));
     }
+    const nameSpan = el("span", { class: "auction-prop-name", text: spaceName(auc.space) });
+    propBar.append(nameSpan);
+    if (auc.seller !== null && auc.seller !== undefined) {
+      propBar.append(el("span", { class: "auction-seller-tag", text: tf("ui", "auction_seller_tag", { player: playerName(auc.seller) }) }));
+    }
     const infoText = auc.highest_bidder !== null && auc.highest_bidder !== undefined
       ? tf("ui", "auction_current", { amount: auc.current_bid, bidder: playerName(auc.highest_bidder) })
-      : t("ui", "auction_none");
+      : (startMin > 1 ? tf("ui", "auction_start_min", { amount: startMin }) : t("ui", "auction_none"));
     aucBox.append(propBar, el("div", { class: "auction-bid-info", text: infoText }));
     const turnPill = el("div", { class: "auction-turn-pill" }, [
       el("span", { class: "turn-dot", style: "background:" + (bidderObj ? bidderObj.color : "#334155") }),
@@ -526,7 +593,9 @@ export function renderCenter() {
     if (bidderObj && bidderObj.cash >= minBid) {
       const quickRow = el("div", { class: "auction-quick-row" });
       for (const inc of [10, 50, 100]) {
-        const targetBid = auc.current_bid === 0 ? Math.max(minBid, inc) : auc.current_bid + inc;
+        const targetBid = (auc.current_bid || 0) === 0
+          ? (inc === 10 ? minBid : minBid + inc)
+          : auc.current_bid + inc;
         if (targetBid <= bidderObj.cash) {
           quickRow.append(el("button", {
             class: lockCls("btn primary small", canActMain),
@@ -543,7 +612,7 @@ export function renderCenter() {
         type: "number",
         min: String(minBid),
         max: String(bidderObj.cash),
-        value: String(Math.min(bidderObj.cash, Math.max(minBid, (auc.current_bid || 0) + 10))),
+        value: String(Math.min(bidderObj.cash, (auc.current_bid || 0) === 0 ? minBid : auc.current_bid + 10)),
         ...(canActMain ? {} : { disabled: "disabled" }),
       });
       const customBtn = el("button", {
@@ -834,11 +903,21 @@ export function setMobileDrawer(which) {
     App.sideTab = "assets";
     $("#pane-overview").classList.add("hidden");
     $("#pane-assets").classList.remove("hidden");
+    if ($("#pane-chat")) $("#pane-chat").classList.add("hidden");
     renderAssetsManager();
+  } else if (which === "chat") {
+    App.sideTab = "chat";
+    $("#pane-overview").classList.add("hidden");
+    $("#pane-assets").classList.add("hidden");
+    if ($("#pane-chat")) $("#pane-chat").classList.remove("hidden");
+    App.unreadChat = 0;
+    updateChatBadges();
+    renderChat();
   } else {
     App.sideTab = "overview";
     $("#pane-overview").classList.remove("hidden");
     $("#pane-assets").classList.add("hidden");
+    if ($("#pane-chat")) $("#pane-chat").classList.add("hidden");
     if (playersPanel) playersPanel.style.display = which === "players" ? "" : "none";
     if (logPanel) logPanel.style.display = which === "log" ? "" : "none";
   }

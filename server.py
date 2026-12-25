@@ -112,6 +112,8 @@ class App:
         self.sse_clients: list[queue.Queue[str]] = []
         self.recent_emotes: list[dict[str, Any]] = []
         self.next_emote_id: int = 1
+        self.chat_messages: list[dict[str, Any]] = []
+        self.next_chat_id: int = 1
         self.game_id: str = secrets.token_hex(6)
         self.game_started_seq: int = 0
         self.turn_started_at: float = time.time()
@@ -152,7 +154,10 @@ class App:
                     pass
 
     def push_emote(self, emote: str, seat_token: str = "", player_idx: int | None = None) -> dict[str, Any]:
-        allowed = {"😂", "💸", "😈", "🎉", "😱", "🔥", "🙏", "👍"}
+        allowed = {
+            "😂", "💸", "😈", "🎉", "😱", "🔥", "🙏", "👍",
+            "😎", "😭", "🤡", "💀", "🤝", "🤑", "👀", "❤️",
+        }
         if emote not in allowed:
             raise GameError("bad_request")
         sender_idx: int | None = None
@@ -184,6 +189,40 @@ class App:
         self.broadcast_sse("emote", item)
         return item
 
+    def push_chat(self, text: str, seat_token: str = "", player_idx: int | None = None, is_host: bool = False) -> dict[str, Any]:
+        clean = str(text or "").strip()
+        if not clean:
+            raise GameError("bad_request")
+        clean = clean[:160]
+        sender_idx: int | None = None
+        if seat_token:
+            for idx, info in self.seats.items():
+                if info["token"] == seat_token:
+                    sender_idx = idx
+                    break
+        if sender_idx is None and player_idx is not None and self.game and 0 <= player_idx < len(self.game.players):
+            sender_idx = player_idx
+        sender_name = "Host" if is_host else "Guest"
+        sender_color = "#0EA5E9" if is_host else "#64748B"
+        if self.game and sender_idx is not None and 0 <= sender_idx < len(self.game.players):
+            pl = self.game.players[sender_idx]
+            sender_name = pl.name
+            sender_color = pl.color
+        item = {
+            "id": self.next_chat_id,
+            "text": clean,
+            "player": sender_idx,
+            "name": sender_name,
+            "color": sender_color,
+            "ts": int(time.time() * 1000),
+        }
+        self.next_chat_id += 1
+        self.chat_messages.append(item)
+        if len(self.chat_messages) > 60:
+            self.chat_messages = self.chat_messages[-60:]
+        self.broadcast_sse("chat", item)
+        return item
+
     def snapshot_payload(self) -> dict[str, Any]:
         assert self.game is not None
         timer = getattr(self.game, "turn_timer", 0) or 0
@@ -197,6 +236,7 @@ class App:
             "events": list(self.game.events),
             "available_actions": self.game.available_actions(),
             "seats": self.public_seats(),
+            "chat": list(self.chat_messages),
             "turn_deadline": deadline,
             "server_now": int(time.time() * 1000),
         }
@@ -854,6 +894,7 @@ class Handler(BaseHTTPRequestHandler):
                         "events": [],
                         "available_actions": None,
                         "seats": [],
+                        "chat": list(self.app.chat_messages),
                         "new_emotes": new_emotes,
                     })
                 my_seat = self.app.seat_for_token(seat_token)
@@ -871,6 +912,7 @@ class Handler(BaseHTTPRequestHandler):
                         "sync_seq": self.app.state_seq,
                         "version": self.app.game.version,
                         "seats": self.app.public_seats(seat_token),
+                        "chat": list(self.app.chat_messages),
                         "new_emotes": new_emotes,
                     })
                 payload = self.app.snapshot_payload()
@@ -1071,6 +1113,24 @@ class Handler(BaseHTTPRequestHandler):
                 with self.app.lock:
                     item = self.app.push_emote(str(body["emote"]), seat_token=seat_token, player_idx=p_idx)
                 return self._json({"ok": True, "emote": item})
+            if path == "/api/chat":
+                try:
+                    body = self._read_json()
+                except GameError:
+                    return self._error("bad_request", 400)
+                if not isinstance(body, dict) or not str(body.get("text") or "").strip():
+                    return self._error("bad_request", 400)
+                seat_token = self.headers.get("X-Seat-Token") or ""
+                p_idx = body.get("player")
+                if p_idx is not None:
+                    try:
+                        p_idx = int(p_idx)
+                    except (TypeError, ValueError):
+                        p_idx = None
+                is_host = self._is_host_request()
+                with self.app.lock:
+                    item = self.app.push_chat(str(body["text"]), seat_token=seat_token, player_idx=p_idx, is_host=is_host)
+                return self._json({"ok": True, "message": item})
             if path == "/api/slots/save":
                 if not self._is_host_request():
                     return self._error("host_only", 403)

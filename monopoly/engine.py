@@ -33,6 +33,7 @@ from .world_events import (
 )
 
 PASS_GO_BONUS = 200
+EXACT_GO_BONUS = 300
 JAIL_FINE = 50
 START_HOUSES = 32
 START_HOTELS = 12
@@ -70,6 +71,8 @@ DEFAULT_HOUSE_RULES: dict[str, bool] = {
     "free_parking_jackpot": False,
     "double_go": False,
     "quick_start": False,
+    "bankruptcy_unowned": False,
+    "rank_balance": False,
 }
 
 DECISION_PHASES = ("awaiting_roll", "awaiting_jail_choice", "awaiting_buy", "awaiting_turn_end")
@@ -95,6 +98,7 @@ ACTION_TYPES = (
     "counter_trade",
     "bid",
     "pass_auction",
+    "start_property_auction",
 )
 
 
@@ -185,6 +189,7 @@ class Game:
         self.world_events: str = world_events if world_events in VALID_WORLD_EVENTS else "off"
         self.pending_world_event: dict[str, Any] | None = None
         self.active_world_event: dict[str, Any] | None = None
+        self.last_world_event_settlement: dict[str, Any] | None = None
         self.world_event_history: list[str] = []
         self.world_event_neg_streak: int = 0
         self.next_world_event_round: int = 0
@@ -194,6 +199,7 @@ class Game:
         self.free_parking_pool: int = 0
         self.pending_trade: dict[str, Any] | None = None
         self.auction: dict[str, Any] | None = None
+        self.player_auctions_this_turn: int = 0
         self.net_worth_history: list[dict[str, Any]] = []
 
         if self.house_rules["quick_start"]:
@@ -361,6 +367,7 @@ class Game:
         p = self.players[self.current]
         self.doubles_count = 0
         self.buy_space = None
+        self.player_auctions_this_turn = 0
         self._emit("turn_start", {"player": self.current})
         self.phase = "awaiting_jail_choice" if p.in_jail else "awaiting_roll"
 
@@ -481,6 +488,8 @@ class Game:
         recent = set(self.world_event_history[-3:])
         pool: list[dict[str, Any]] = []
         for ev in WORLD_EVENT_DEFS:
+            if ev.get("rare"):
+                continue
             if ev["theme"] is not None and ev["theme"] != self.theme:
                 continue
             if ev["destructive"] and not allow_destructive:
@@ -546,7 +555,7 @@ class Game:
             pool = self._eligible_world_events()
             if not pool:
                 return
-            chosen = self.rng.choice(pool)
+            chosen = self._pick_world_event(pool)
             params: dict[str, Any] = {}
             if chosen["id"] == "earthquake":
                 params["side"] = self._pick_earthquake_side()
@@ -565,6 +574,32 @@ class Game:
                 "round": trigger_round,
                 "side": params.get("side", ""),
             })
+
+    def _pick_world_event(self, pool: list[dict[str, Any]]) -> dict[str, Any]:
+        # Ultra-rare jackpot (~5% chance when rank_balance enabled and round >= 4)
+        oil_def = WORLD_EVENT_BY_ID.get("oil_strike")
+        if (
+            oil_def is not None
+            and self.house_rules.get("rank_balance")
+            and self.round_number >= 4
+            and "oil_strike" not in self.world_event_history[-4:]
+            and self.rng.random() < 0.05
+        ):
+            return oil_def
+        if not self.house_rules.get("rank_balance"):
+            return self.rng.choice(pool)
+        alive = self._alive_indexes()
+        if len(alive) < 2:
+            return self.rng.choice(pool)
+        worths = [self._net_worth(i) for i in alive]
+        avg_w = sum(worths) / len(worths)
+        leader_w = max(worths)
+        if avg_w <= 0 or leader_w <= avg_w * 1.35:
+            return self.rng.choice(pool)
+        # Mildly boost equalizer events when leader pulls far ahead
+        equalizers = {"wealth_tax_stimulus", "antitrust_audit", "financial_crisis", "rent_cap", "bailout_grant", "silicon_valley_angel"}
+        weights = [1.5 if ev["id"] in equalizers else 1.0 for ev in pool]
+        return self.rng.choices(pool, weights=weights, k=1)[0]
 
     def _activate_world_event(self, ev_spec: dict[str, Any]) -> None:
         ev_id = str(ev_spec["id"])
@@ -587,21 +622,30 @@ class Game:
 
         charges: list[dict[str, Any]] = []
         activate_ongoing = duration > 0
+        settlement_items: list[dict[str, Any]] = []
+        settlement_rule_key: str = ev_id
+        settlement_rule_params: dict[str, Any] = {}
 
         if ev_id == "financial_crisis":
+            if self.features["assets"]:
+                settlement_rule_key = "financial_crisis_assets"
+            else:
+                settlement_rule_key = "financial_crisis_networth"
             for idx in alive:
+                nw = self._net_worth(idx)
                 if self.features["assets"]:
                     houses = sum(self.props[s].houses for s in PROPERTY_INDEXES if self.props[s].owner == idx and 0 < self.props[s].houses < 5)
                     hotels = sum(1 for s in PROPERTY_INDEXES if self.props[s].owner == idx and self.props[s].houses == 5)
                     tax = houses * 25 + hotels * 100
                 else:
-                    excess = max(0, self.players[idx].cash - 1000)
-                    tax = round_10(excess)
+                    excess = max(0, nw - 1500)
+                    tax = min(350, (excess * 10) // 100)
                 if tax > 0:
                     charges.append({
                         "op": "charge", "debtor": idx, "creditor": None,
                         "amount": tax, "kind": "world_event", "event_id": ev_id,
                     })
+                    settlement_items.append({"player": idx, "cash_delta": -tax, "net_worth": nw})
 
         elif ev_id == "antitrust_audit":
             worths = [(idx, self._net_worth(idx)) for idx in alive]
@@ -615,38 +659,51 @@ class Game:
                 best_group = max(owned_monopolies, key=lambda g: sum(BOARD[i].price for i in GROUPS[g]))
                 params["target_player"] = leader_idx
                 params["group"] = best_group
+                settlement_items.append({"player": leader_idx, "group": best_group})
             else:
                 # Balanced board fallback: $50 tax rebate to everyone
                 activate_ongoing = False
                 duration = 0
                 params["fallback_rebate"] = True
+                settlement_rule_key = "antitrust_fallback"
                 for idx in alive:
                     self.players[idx].cash += 50
                     self._emit("world_event_payout", {"player": idx, "amount": 50, "event_id": ev_id})
+                    settlement_items.append({"player": idx, "cash_delta": 50})
 
         elif ev_id == "wealth_tax_stimulus":
+            deltas: dict[int, int] = {idx: 0 for idx in alive}
+            nws: dict[int, int] = {idx: self._net_worth(idx) for idx in alive}
             for idx in alive:
-                excess = max(0, self.players[idx].cash - 800)
-                tax = (excess * 15) // 100
+                excess = max(0, nws[idx] - 1500)
+                tax = min(350, (excess * 10) // 100)
                 if tax > 0:
                     charges.append({
                         "op": "charge", "debtor": idx, "creditor": None,
                         "amount": tax, "kind": "world_event", "event_id": ev_id,
                         "free_parking_half": True,
                     })
-            ranked = sorted(alive, key=lambda i: (self._net_worth(i), i))
+                    deltas[idx] -= tax
+            ranked = sorted(alive, key=lambda i: (nws[i], i))
             recipients = ranked[:2] if len(ranked) >= 4 else ranked[:1]
             for idx in recipients:
                 self.players[idx].cash += 150
                 self._emit("world_event_payout", {"player": idx, "amount": 150, "event_id": ev_id})
+                deltas[idx] += 150
+            for idx in alive:
+                if deltas[idx] != 0:
+                    settlement_items.append({"player": idx, "cash_delta": deltas[idx], "net_worth": nws[idx]})
 
         elif ev_id == "earthquake":
             side = str(params.get("side") or self._pick_earthquake_side())
             params["side"] = side
+            settlement_rule_params["side"] = side
             damaged = 0
+            dmg_by_player: dict[int, int] = {}
             for sp_idx in BOARD_SIDES.get(side, ()):
                 st = self.props.get(sp_idx)
                 if st and st.houses > 0:
+                    owner_idx = st.owner
                     if st.houses == 5:
                         if self.features["bank_limit"]:
                             self.bank_hotels += 1
@@ -660,7 +717,11 @@ class Game:
                         if self.features["bank_limit"]:
                             self.bank_houses += 1
                     damaged += 1
+                    if owner_idx is not None:
+                        dmg_by_player[owner_idx] = dmg_by_player.get(owner_idx, 0) + 1
             params["damaged"] = damaged
+            for p_idx, cnt in dmg_by_player.items():
+                settlement_items.append({"player": p_idx, "houses_delta": -cnt})
             self._emit("world_event_earthquake", {"side": side, "damaged": damaged})
 
         elif ev_id == "blizzard":
@@ -670,6 +731,7 @@ class Game:
                     p.in_jail = False
                     p.jail_turns = 0
                     self._emit("left_jail", {"player": idx, "reason": "world_event"})
+                    settlement_items.append({"player": idx, "freed": True})
             if not self.players[self.current].in_jail and self.phase == "awaiting_jail_choice":
                 self.phase = "awaiting_roll"
 
@@ -686,7 +748,12 @@ class Game:
             ]
             cand_any = [i for i in PROPERTY_INDEXES if BOARD[i].kind == "street"]
             choices = cand_bottom or cand_owned or cand_any
-            params["space"] = self.rng.choice(choices)
+            chosen_sp = self.rng.choice(choices)
+            params["space"] = chosen_sp
+            settlement_rule_params["space"] = chosen_sp
+            owner_idx = self.props[chosen_sp].owner
+            if owner_idx is not None:
+                settlement_items.append({"player": owner_idx, "space": chosen_sp})
 
         elif ev_id == "construction_boom":
             params["builds_used"] = {}
@@ -702,10 +769,12 @@ class Game:
                 self.props[best_sp].mortgaged = False
                 params["player"] = poorest
                 params["space"] = best_sp
+                settlement_items.append({"player": poorest, "space": best_sp, "unmortgaged": True})
                 self._emit("world_event_unmortgaged", {"player": poorest, "space": best_sp})
             else:
                 self.players[poorest].cash += 200
                 params["player"] = poorest
+                settlement_items.append({"player": poorest, "cash_delta": 200})
                 self._emit("world_event_payout", {"player": poorest, "amount": 200, "event_id": ev_id})
 
         elif ev_id == "bank_foreclosure":
@@ -714,6 +783,7 @@ class Game:
                 unowned.sort(key=lambda i: BOARD[i].price, reverse=True)
                 target_sp = self.rng.choice(unowned[: min(3, len(unowned))])
                 params["space"] = target_sp
+                settlement_rule_params["space"] = target_sp
                 n = len(self.players)
                 eligible = [
                     (self.current + step) % n
@@ -729,30 +799,79 @@ class Game:
                     "resume_phase": self.phase,
                 }
                 self.phase = "awaiting_auction"
-                self._emit("world_event_started", {"event_id": ev_id, "duration": 0})
+                settlement = {
+                    "event_id": ev_id,
+                    "icon": defn["icon"],
+                    "round": self.round_number,
+                    "rule_key": settlement_rule_key,
+                    "rule_params": settlement_rule_params,
+                    "items": settlement_items,
+                }
+                self.last_world_event_settlement = settlement
+                self._emit("world_event_started", {"event_id": ev_id, "duration": 0, "settlement": settlement})
                 self._emit("auction_started", {"space": target_sp})
                 self._schedule_next_world_event(0)
                 return
 
         elif ev_id == "wall_street_dividend":
             leader = max(alive, key=lambda i: self._net_worth(i))
+            deltas = {idx: 0 for idx in alive}
             for idx in alive:
                 cnt = sum(1 for s in PROPERTY_INDEXES if self.props[s].owner == idx)
                 div = min(200, cnt * 25)
                 if div > 0:
                     self.players[idx].cash += div
                     self._emit("world_event_payout", {"player": idx, "amount": div, "event_id": ev_id})
+                    deltas[idx] += div
             if any(self.props[s].owner == leader for s in PROPERTY_INDEXES):
                 charges.append({
                     "op": "charge", "debtor": leader, "creditor": None,
                     "amount": 100, "kind": "world_event", "event_id": ev_id,
                 })
+                deltas[leader] -= 100
+            for idx in alive:
+                if deltas[idx] != 0:
+                    settlement_items.append({"player": idx, "cash_delta": deltas[idx]})
 
         elif ev_id == "silicon_valley_angel":
             target = min(alive, key=lambda i: (self.players[i].cash, self._net_worth(i), i))
             self.players[target].cash += 250
             params["player"] = target
+            settlement_items.append({"player": target, "cash_delta": 250})
             self._emit("world_event_payout", {"player": target, "amount": 250, "event_id": ev_id})
+
+        elif ev_id == "oil_strike":
+            # Rank-weighted lucky winner: lower-ranked players have higher odds & slightly larger bonus
+            ranked = sorted(alive, key=lambda i: (self._net_worth(i), i))
+            n_alive = len(ranked)
+            weights = [max(1.0, (n_alive - pos) * 1.4) for pos in range(n_alive)]
+            lucky = self.rng.choices(ranked, weights=weights, k=1)[0]
+            rank_pos = ranked.index(lucky)  # 0 = poorest, n_alive-1 = richest
+            if n_alive >= 2 and rank_pos == n_alive - 1:
+                bonus = 350
+            elif rank_pos == 0:
+                bonus = 500
+            else:
+                bonus = 450
+            owned = [i for i in PROPERTY_INDEXES if self.props[i].owner == lucky]
+            strike_sp = self.rng.choice(owned) if owned else None
+            self.players[lucky].cash += bonus
+            params["player"] = lucky
+            params["amount"] = bonus
+            if strike_sp is not None:
+                params["space"] = strike_sp
+            settlement_items.append({"player": lucky, "cash_delta": bonus, **({"space": strike_sp} if strike_sp is not None else {})})
+            self._emit("world_event_payout", {"player": lucky, "amount": bonus, "event_id": ev_id})
+
+        settlement = {
+            "event_id": ev_id,
+            "icon": defn["icon"],
+            "round": self.round_number,
+            "rule_key": settlement_rule_key,
+            "rule_params": settlement_rule_params,
+            "items": settlement_items,
+        }
+        self.last_world_event_settlement = settlement
 
         # Set ongoing active event if applicable
         if activate_ongoing and duration > 0:
@@ -764,9 +883,10 @@ class Game:
                 "remaining_rounds": duration,
                 "duration": duration,
                 "params": params,
+                "settlement": settlement,
             }
 
-        self._emit("world_event_started", {"event_id": ev_id, "duration": duration})
+        self._emit("world_event_started", {"event_id": ev_id, "duration": duration, "settlement": settlement})
         self._schedule_next_world_event(duration)
 
         if charges:
@@ -870,7 +990,7 @@ class Game:
             self._emit("left_jail", {"player": self.current, "reason": tok.get("reason", "bail")})
 
     def _award_go(self, player_idx: int, landed_on_go: bool = False) -> None:
-        amount = PASS_GO_BONUS * 2 if (landed_on_go and self.house_rules["double_go"]) else PASS_GO_BONUS
+        amount = EXACT_GO_BONUS if (landed_on_go and self.house_rules["double_go"]) else PASS_GO_BONUS
         if self._active_event_id() == "spring_festival_rush":
             amount += 100
         self.players[player_idx].cash += amount
@@ -990,6 +1110,15 @@ class Game:
         self._emit("move", {"player": player_idx, "from": old, "to": best})
         return best
 
+    @staticmethod
+    def _is_positive_card(card: dict[str, Any]) -> bool:
+        eff = card["effect"]
+        if eff in ("get_out_of_jail_free", "collect_from_each_player"):
+            return True
+        if eff == "bank_money":
+            return int(card["params"].get("amount", 0)) > 0
+        return False
+
     def _exec_card(self, tok: dict[str, Any]) -> None:
         deck_name = tok["deck"]
         player_idx = tok["player"]
@@ -997,7 +1126,36 @@ class Game:
         deck = self.decks[deck_name]
         if not deck:
             return
-        card_id = deck.pop(0)
+        # Gentle rank-based balance + ultra-rare Oil Strike jackpot on Chance
+        alive = self._alive_indexes()
+        if self.house_rules.get("rank_balance") and len(alive) >= 2:
+            ranked = sorted(alive, key=lambda i: (self._net_worth(i), i))
+            rank_pos = ranked.index(player_idx)  # 0 = last place, -1 = leader
+            if deck_name == "chance" and self.round_number >= 3:
+                oil_prob = 0.025 if rank_pos == len(ranked) - 1 else (0.06 if rank_pos == 0 else 0.04)
+                if self.rng.random() < oil_prob:
+                    bonus = 300 if rank_pos == len(ranked) - 1 else (450 if rank_pos == 0 else 400)
+                    player.cash += bonus
+                    self._emit("rare_windfall", {"player": player_idx, "amount": bonus, "kind": "oil_strike"})
+                    return
+            # Mildly bias choice among top 3 cards in deck (leader 0.8x positive, last 1.3x positive)
+            window = min(3, len(deck))
+            if window >= 2 and (rank_pos == 0 or rank_pos == len(ranked) - 1):
+                cands = deck[:window]
+                weights = []
+                for cid in cands:
+                    pos_card = self._is_positive_card(CARD_BY_ID[cid])
+                    if rank_pos == len(ranked) - 1:
+                        weights.append(0.8 if pos_card else 1.0)
+                    else:
+                        weights.append(1.3 if pos_card else 1.0)
+                chosen_id = self.rng.choices(cands, weights=weights, k=1)[0]
+                deck.remove(chosen_id)
+                card_id = chosen_id
+            else:
+                card_id = deck.pop(0)
+        else:
+            card_id = deck.pop(0)
         card = CARD_BY_ID[card_id]
         effect = card["effect"]
         params = card["params"]
@@ -1147,33 +1305,62 @@ class Game:
         fee_tokens: list[dict[str, Any]] = []
         if creditor is not None and creditor != debtor_idx and not payees:
             cred = self.players[creditor]
-            debtor.cash, cred.cash = 0, cred.cash + debtor.cash
-            transferred: list[int] = []
-            for i in PROPERTY_INDEXES:
-                st = self.props[i]
-                if st.owner == debtor_idx:
-                    st.owner = creditor
-                    transferred.append(i)
-            if debtor.jail_cards:
-                cred.jail_cards.extend(debtor.jail_cards)
-                debtor.jail_cards = []
-            debtor.alive = False
-            self.round_pending = [i for i in self.round_pending if i != debtor_idx or self.players[i].alive]
-            self._emit("bankrupt", {
-                "player": debtor_idx, "creditor": creditor, "to_bank": False, "creditors": [],
-            })
-            self._emit("assets_transferred", {"from": debtor_idx, "to": creditor, "count": len(transferred)})
-            # full-mode transfer fee on mortgaged properties received
-            if self.features["unmortgage_interest"]:
-                for i in transferred:
+            if self.house_rules.get("bankruptcy_unowned"):
+                # Release all properties back to unowned; creditor gets debtor's remaining cash + 40% bank liquidation compensation
+                released: list[int] = []
+                comp = 0
+                for i in PROPERTY_INDEXES:
                     st = self.props[i]
-                    if st.mortgaged:
-                        fee = round_10(BOARD[i].mortgage_value)
-                        if fee > 0:
-                            fee_tokens.append({
-                                "op": "charge", "debtor": creditor, "creditor": None,
-                                "amount": fee, "kind": "transfer_fee", "space": i,
-                            })
+                    if st.owner == debtor_idx:
+                        comp += (BOARD[i].price * 40) // 100
+                        st.owner = None
+                        st.houses = 0
+                        st.mortgaged = False
+                        released.append(i)
+                payout = debtor.cash + comp
+                debtor.cash = 0
+                cred.cash += payout
+                for card in debtor.jail_cards:
+                    deck = self.decks.get(card["deck"])
+                    if deck is not None:
+                        deck.append(card["id"])
+                debtor.jail_cards = []
+                debtor.alive = False
+                self.round_pending = [i for i in self.round_pending if i != debtor_idx or self.players[i].alive]
+                self._emit("bankrupt", {
+                    "player": debtor_idx, "creditor": creditor, "to_bank": False, "creditors": [],
+                })
+                self._emit("assets_released", {
+                    "player": debtor_idx, "creditor": creditor, "count": len(released), "compensation": payout,
+                })
+            else:
+                debtor.cash, cred.cash = 0, cred.cash + debtor.cash
+                transferred: list[int] = []
+                for i in PROPERTY_INDEXES:
+                    st = self.props[i]
+                    if st.owner == debtor_idx:
+                        st.owner = creditor
+                        transferred.append(i)
+                if debtor.jail_cards:
+                    cred.jail_cards.extend(debtor.jail_cards)
+                    debtor.jail_cards = []
+                debtor.alive = False
+                self.round_pending = [i for i in self.round_pending if i != debtor_idx or self.players[i].alive]
+                self._emit("bankrupt", {
+                    "player": debtor_idx, "creditor": creditor, "to_bank": False, "creditors": [],
+                })
+                self._emit("assets_transferred", {"from": debtor_idx, "to": creditor, "count": len(transferred)})
+                # full-mode transfer fee on mortgaged properties received
+                if self.features["unmortgage_interest"]:
+                    for i in transferred:
+                        st = self.props[i]
+                        if st.mortgaged:
+                            fee = round_10(BOARD[i].mortgage_value)
+                            if fee > 0:
+                                fee_tokens.append({
+                                    "op": "charge", "debtor": creditor, "creditor": None,
+                                    "amount": fee, "kind": "transfer_fee", "space": i,
+                                })
         else:
             # to bank or split among multiple creditors (pay_each_player)
             alive_others = [i for i in self._alive_indexes() if i != debtor_idx]
@@ -1253,6 +1440,7 @@ class Game:
             "counter_trade": self._act_counter_trade,
             "bid": self._act_bid,
             "pass_auction": self._act_pass_auction,
+            "start_property_auction": self._act_start_property_auction,
         }.get(kind)
         if handler is None:
             raise GameError("invalid_action")
@@ -1644,21 +1832,91 @@ class Game:
         self._process()
 
     # ---- auctions & trading -------------------------------------------
+    def _can_auction_owned_rules(self, actor: int, space_idx: int) -> bool:
+        if self.phase not in ("awaiting_roll", "awaiting_jail_choice", "awaiting_turn_end", "awaiting_funds"):
+            return False
+        if self.auction is not None or self.pending_trade is not None:
+            return False
+        if self.player_auctions_this_turn >= 1:
+            return False
+        if len(self._alive_indexes()) < 2:
+            return False
+        sp = BOARD[space_idx]
+        st = self.props[space_idx]
+        return (
+            sp.is_property
+            and st.owner == actor
+            and not st.mortgaged
+            and st.houses == 0
+            and not self._group_has_buildings(space_idx)
+        )
+
+    def _act_start_property_auction(self, action: dict[str, Any]) -> None:
+        if self.phase not in ("awaiting_roll", "awaiting_jail_choice", "awaiting_turn_end", "awaiting_funds"):
+            raise GameError("not_allowed")
+        if self.auction is not None or self.pending_trade is not None:
+            raise GameError("not_allowed")
+        if self.player_auctions_this_turn >= 1:
+            raise GameError("not_allowed")
+        actor = self._resolve_asset_actor()
+        space_idx = self._require_owned_space(action, actor)
+        sp = BOARD[space_idx]
+        st = self.props[space_idx]
+        if st.mortgaged:
+            raise GameError("already_mortgaged")
+        if st.houses > 0 or self._group_has_buildings(space_idx):
+            raise GameError("has_buildings")
+        eligible = self._opponents_in_order(actor)
+        if not eligible:
+            raise GameError("not_allowed")
+        raw_min = action.get("min_bid")
+        if raw_min is None:
+            min_bid = max(1, sp.mortgage_value)
+        else:
+            if isinstance(raw_min, bool):
+                raise GameError("invalid_bid")
+            try:
+                min_bid = int(raw_min)
+            except (TypeError, ValueError):
+                raise GameError("invalid_bid")
+            max_start = max(sp.price, int(sp.price * 1.5))
+            if min_bid < 1 or min_bid > max_start:
+                raise GameError("invalid_bid")
+        self.player_auctions_this_turn += 1
+        self.auction = {
+            "space": space_idx,
+            "seller": actor,
+            "min_bid": min_bid,
+            "current_bid": 0,
+            "highest_bidder": None,
+            "active_bidders": eligible,
+            "current_bidder": eligible[0],
+            "resume_phase": self.phase,
+        }
+        self.phase = "awaiting_auction"
+        self._emit("player_auction_started", {"player": actor, "space": space_idx, "min_bid": min_bid})
+
     def _settle_auction(self) -> None:
         assert self.auction is not None
         auc = self.auction
         space_idx = auc["space"]
         winner = auc["highest_bidder"]
         amount = auc["current_bid"]
+        seller = auc.get("seller")
         self.auction = None
         if winner is not None and amount > 0:
             self.players[winner].cash -= amount
+            if seller is not None:
+                self.players[int(seller)].cash += amount
             self.props[space_idx].owner = winner
             self._emit("auction_won", {"player": winner, "space": space_idx, "amount": amount})
         else:
             self._emit("auction_unsold", {"space": space_idx})
         self.phase = str(auc.get("resume_phase") or "awaiting_turn_end")
-        self._process()
+        if self.phase == "awaiting_funds":
+            self._after_funds_change()
+        else:
+            self._process()
 
     def _act_bid(self, action: dict[str, Any]) -> None:
         if self.phase != "awaiting_auction" or self.auction is None:
@@ -1674,7 +1932,8 @@ class Game:
             amount = int(raw_amount)
         except (TypeError, ValueError):
             raise GameError("invalid_bid")
-        min_bid = max(1, int(auc["current_bid"]) + 1)
+        start_min = max(1, int(auc.get("min_bid", 1) or 1))
+        min_bid = start_min if int(auc["current_bid"]) == 0 else int(auc["current_bid"]) + 1
         if amount < min_bid:
             raise GameError("bid_too_low")
         if self.players[bidder].cash < amount:
@@ -1876,6 +2135,7 @@ class Game:
             "can_sell": [],
             "can_mortgage": [],
             "can_unmortgage": [],
+            "can_auction": [],
             "buy_space": self.buy_space,
             "can_trade": self.phase in ("awaiting_roll", "awaiting_jail_choice", "awaiting_turn_end", "awaiting_funds") and len(self._alive_indexes()) >= 2,
         }
@@ -1883,7 +2143,8 @@ class Game:
             return result
         if self.phase == "awaiting_auction" and self.auction is not None:
             bidder = int(self.auction["current_bidder"])
-            min_bid = max(1, int(self.auction["current_bid"]) + 1)
+            start_min = max(1, int(self.auction.get("min_bid", 1) or 1))
+            min_bid = start_min if int(self.auction["current_bid"]) == 0 else int(self.auction["current_bid"]) + 1
             result["actor"] = bidder
             result["primary"] = ["bid", "pass_auction"] if self.players[bidder].cash >= min_bid else ["pass_auction"]
             result["auction"] = {**self.auction, "min_bid": min_bid}
@@ -1940,6 +2201,8 @@ class Game:
             result["build_costs"] = {str(i): self._build_cost(i) for i in result["can_build"]}
             result["mortgage_values"] = {str(i): self._mortgage_payout(i) for i in result["can_mortgage"]}
             result["redeem_costs"] = {str(i): self._redeem_cost(i) for i in result["can_unmortgage"]}
+        if result["actor"] is not None:
+            result["can_auction"] = [i for i in PROPERTY_INDEXES if self._can_auction_owned_rules(result["actor"], i)]
         return result
 
     def public_state(self) -> dict[str, Any]:
@@ -1999,6 +2262,7 @@ class Game:
             "world_events": self.world_events,
             "pending_world_event": copy.deepcopy(self.pending_world_event),
             "active_world_event": copy.deepcopy(self.active_world_event),
+            "last_world_event_settlement": copy.deepcopy(self.last_world_event_settlement),
             "world_event_history": list(self.world_event_history),
             "world_event_neg_streak": self.world_event_neg_streak,
             "next_world_event_round": self.next_world_event_round,
@@ -2006,6 +2270,7 @@ class Game:
             "free_parking_pool": self.free_parking_pool,
             "pending_trade": dict(self.pending_trade) if self.pending_trade is not None else None,
             "auction": dict(self.auction) if self.auction is not None else None,
+            "player_auctions_this_turn": self.player_auctions_this_turn,
             "rng": self._rng_state_json(),
         }
 
@@ -2054,6 +2319,8 @@ class Game:
         game.pending_world_event = copy.deepcopy(raw_pwe) if isinstance(raw_pwe, dict) else None
         raw_awe = snapshot.get("active_world_event")
         game.active_world_event = copy.deepcopy(raw_awe) if isinstance(raw_awe, dict) else None
+        raw_lws = snapshot.get("last_world_event_settlement")
+        game.last_world_event_settlement = copy.deepcopy(raw_lws) if isinstance(raw_lws, dict) else None
         raw_weh = snapshot.get("world_event_history")
         game.world_event_history = [str(x) for x in raw_weh] if isinstance(raw_weh, list) else []
         game.world_event_neg_streak = int(snapshot.get("world_event_neg_streak", 0) or 0)
@@ -2065,6 +2332,7 @@ class Game:
         game.pending_trade = dict(raw_trade) if isinstance(raw_trade, dict) else None
         raw_auction = snapshot.get("auction")
         game.auction = dict(raw_auction) if isinstance(raw_auction, dict) else None
+        game.player_auctions_this_turn = int(snapshot.get("player_auctions_this_turn", 0) or 0)
         game.events = list(events or [])
         rng = random.Random()
         rng_state = snapshot.get("rng")

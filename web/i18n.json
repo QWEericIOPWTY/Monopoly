@@ -762,9 +762,9 @@
       "ru": "Джекпот на Бесплатной парковке"
     },
     "rule_double_go": {
-      "zh": "停在起点双倍薪水（$400）",
-      "en": "Double GO salary ($400)",
-      "ru": "Двойная зарплата на Старте ($400)"
+      "zh": "精准落起点得 $300",
+      "en": "Exact GO Landing ($300)",
+      "ru": "Точное попадание на Старт ($300)"
     },
     "rule_quick_start": {
       "zh": "快速开局（每人发 2 块地）",
@@ -1610,6 +1610,211 @@
       "zh": "当前云端房间已满，请稍后再试",
       "en": "Server room capacity reached. Please try again later.",
       "ru": "Достигнут лимит комнат на сервере. Попробуйте позже."
+    },
+    "rule_bankruptcy_unowned": {
+      "zh": "破产地产回归无主地",
+      "en": "Bankrupt Properties Go Unowned",
+      "ru": "Участки банкрота освобождаются"
+    },
+    "rule_rank_balance": {
+      "zh": "排名动态平衡与稀有彩蛋",
+      "en": "Rank Balance & Rare Windfalls",
+      "ru": "Баланс по рейтингу и редкие события"
+    },
+    "tab_chat": {
+      "zh": "💬 聊天",
+      "en": "💬 Chat",
+      "ru": "💬 Чат"
+    },
+    "chat_panel": {
+      "zh": "房间聊天",
+      "en": "Room Chat",
+      "ru": "Чат комнаты"
+    },
+    "mobile_tab_chat": {
+      "zh": "聊天",
+      "en": "Chat",
+      "ru": "Чат"
+    },
+    "chat_placeholder": {
+      "zh": "输入消息…",
+      "en": "Type a message…",
+      "ru": "Введите сообщение…"
+    },
+    "chat_send": {
+      "zh": "发送",
+      "en": "Send",
+      "ru": "Отпр."
+    },
+    "chat_empty": {
+      "zh": "暂无消息，打个招呼吧！",
+      "en": "No messages yet — say hi!",
+      "ru": "Пока нет сообщений!"
+    },
+    "edge_bottom": {
+      "zh": "下",
+      "en": "Btm",
+      "ru": "Низ"
+    },
+    "edge_left": {
+      "zh": "左",
+      "en": "Left",
+      "ru": "Лево"
+    },
+    "edge_top": {
+      "zh": "上",
+      "en": "Top",
+      "ru": "Верх"
+    },
+    "edge_right": {
+      "zh": "右",
+      "en": "Right",
+      "ru": "Право"
+    },
+    "trade_hl_give": {
+      "zh": "出",
+      "en": "GIVE",
+      "ru": "ОТД"
+    },
+    "trade_hl_want": {
+      "zh": "要",
+      "en": "WANT",
+      "ru": "ПРОШ"
+    },
+    "trade_peek_board": {
+      "zh": "查看棋盘",
+      "en": "Peek Board",
+      "ru": "На карту"
+    },
+    "trade_peek_back": {
+      "zh": "返回交易",
+      "en": "Back to Trade",
+      "ru": "К обмену"
+    },
+    "btn_public_auction": {
+      "zh": "公开拍卖",
+      "en": "Public Auction",
+      "ru": "Аукцион"
+    },
+    "auction_min_label": {
+      "zh": "起拍价",
+      "en": "Starting bid",
+      "ru": "Нач. ставка"
+    },
+    "auction_min_hint": {
+      "zh": "起拍范围 ${min}–${max}",
+      "en": "Start ${min}–${max}",
+      "ru": "Ставка ${min}–${max}"
+    },
+    "auction_seller_tag": {
+      "zh": "卖家：{player}",
+      "en": "Seller: {player}",
+      "ru": "Продавец: {player}"
+    },
+    "auction_start_min": {
+      "zh": "起拍价 ${amount}（暂无出价）",
+      "en": "Starting bid ${amount} (no bids)",
+      "ru": "Нач. ставка ${amount} (нет ставок)"
+    },
+    "confirm_public_auction_title": {
+      "zh": "发起公开拍卖",
+      "en": "Start Public Auction",
+      "ru": "Начать аукцион"
+    },
+    "confirm_public_auction_body": {
+      "zh": "确定将 {space} 以 ${amount} 起拍价向其他玩家公开拍卖？若无人出价将退回。",
+      "en": "Auction {space} publicly starting at ${amount}? It returns to you if unsold.",
+      "ru": "Выставить {space} на аукцион от ${amount}? Вернётся вам, если никто не купит."
+    },
+    "we_settlement_title": {
+      "zh": "最近事件结算",
+      "en": "Latest Event Settlement",
+      "ru": "Итоги события"
+    },
+    "we_sett_houses_lost": {
+      "zh": "-{n} 栋建筑",
+      "en": "-{n} bldg",
+      "ru": "-{n} стр."
+    },
+    "we_sett_freed": {
+      "zh": "免费出狱",
+      "en": "Freed",
+      "ru": "Свободен"
+    },
+    "popup_oil_title": {
+      "zh": "地下挖出石油！",
+      "en": "Oil Strike!",
+      "ru": "Нефтяной фонтан!"
+    },
+    "popup_oil_sub": {
+      "zh": "{player} 意外挖出石油，获得 ${amount}！",
+      "en": "{player} struck oil and won ${amount}!",
+      "ru": "{player} нашёл нефть и получил ${amount}!"
+    },
+    "we_rule_financial_crisis_assets": {
+      "zh": "规则：每栋房屋 $25 · 每家酒店 $100",
+      "en": "Rule: $25/house · $100/hotel",
+      "ru": "Правило: $25/дом · $100/отель"
+    },
+    "we_rule_financial_crisis_networth": {
+      "zh": "规则：总资产超 $1500 部分征 10%（上限 $350）",
+      "en": "Rule: 10% on net worth over $1500 (cap $350)",
+      "ru": "Правило: 10% с активов > $1500 (макс. $350)"
+    },
+    "we_rule_antitrust_audit": {
+      "zh": "规则：领跑者最高色组本轮免租",
+      "en": "Rule: Leader top monopoly rent waived",
+      "ru": "Правило: топ-монополия лидера без ренты"
+    },
+    "we_rule_antitrust_fallback": {
+      "zh": "规则：局势均衡，全员退税 +$50",
+      "en": "Rule: Balanced board, +$50 rebate to all",
+      "ru": "Правило: баланс сил, всем возврат +$50"
+    },
+    "we_rule_wealth_tax_stimulus": {
+      "zh": "规则：总资产超 $1500 部分征 10%（上限 $350）· 落后补贴 +$150",
+      "en": "Rule: 10% net-worth tax >$1500 (cap $350) · +$150 stimulus",
+      "ru": "Правило: налог 10% на активы >$1500 (макс. $350) · +$150 отстающим"
+    },
+    "we_rule_earthquake": {
+      "zh": "规则：{side} 区域建筑降级 1 级",
+      "en": "Rule: Buildings on {side} downgraded by 1",
+      "ru": "Правило: постройки ({side}) снижены на 1"
+    },
+    "we_rule_blizzard": {
+      "zh": "规则：在狱获释，铁路/水电与右侧免租",
+      "en": "Rule: Jailed freed; rail, utilities & east rent-free",
+      "ru": "Правило: выход из тюрьмы; ж/д, сети и восток без ренты"
+    },
+    "we_rule_world_expo": {
+      "zh": "规则：{space} 租金翻倍（持续 3 轮）",
+      "en": "Rule: {space} rent doubled (3 rounds)",
+      "ru": "Правило: аренда на {space} удвоена (3 раунда)"
+    },
+    "we_rule_bailout_grant": {
+      "zh": "规则：净资产最低者免费解押或获 $200",
+      "en": "Rule: Poorest player free unmortgage or +$200",
+      "ru": "Правило: беднейшему снятие залога или +$200"
+    },
+    "we_rule_bank_foreclosure": {
+      "zh": "规则：无主高价地 {space} 公开拍卖",
+      "en": "Rule: Unowned {space} put up for auction",
+      "ru": "Правило: свободный участок {space} на аукционе"
+    },
+    "we_rule_wall_street_dividend": {
+      "zh": "规则：每块地分红 $25（上限 $200）· 首富扣 $100",
+      "en": "Rule: $25/property (cap $200) · Leader -$100",
+      "ru": "Правило: $25/участок (макс. $200) · Лидер -$100"
+    },
+    "we_rule_silicon_valley_angel": {
+      "zh": "规则：现金最少者获天使投资 +$250",
+      "en": "Rule: Lowest-cash player receives +$250",
+      "ru": "Правило: игроку с минимумом наличных +$250"
+    },
+    "we_rule_oil_strike": {
+      "zh": "规则：超稀有彩蛋！幸运玩家地下挖出石油（落后加成）",
+      "en": "Rule: Ultra-rare jackpot! Lucky player strikes oil",
+      "ru": "Правило: редкое событие! Счастливчик нашёл нефть"
     }
   },
   "spaces": {
@@ -2348,6 +2553,21 @@
       "zh": "{player} 停在 {space}，因【{event_name}】免交租金",
       "en": "{player} landed on {space} — rent waived by [{event_name}]",
       "ru": "{player} на «{space}» — аренда отменена («{event_name}»)"
+    },
+    "assets_released": {
+      "zh": "{player} 破产，{count} 处地产回归无主地；{creditor} 获得清算补偿 ${compensation}",
+      "en": "{player} went bankrupt: {count} properties returned unowned; {creditor} received ${compensation}",
+      "ru": "{player} обанкротился: {count} участков освободились; {creditor} получил ${compensation}"
+    },
+    "player_auction_started": {
+      "zh": "{player} 将 {space} 挂牌公开拍卖（起拍价 ${min_bid}）",
+      "en": "{player} put {space} up for public auction (min bid ${min_bid})",
+      "ru": "{player} выставил {space} на аукцион (нач. ставка ${min_bid})"
+    },
+    "rare_windfall": {
+      "zh": "🛢️ 超级彩蛋！{player} 地下挖出石油，获得 ${amount}！",
+      "en": "🛢️ Rare jackpot! {player} struck oil and won ${amount}!",
+      "ru": "🛢️ Редкая удача! {player} нашёл нефть и получил ${amount}!"
     }
   },
   "actions": {
@@ -2450,6 +2670,11 @@
       "zh": "修改还价",
       "en": "Counter Offer",
       "ru": "Встречное"
+    },
+    "start_property_auction": {
+      "zh": "公开拍卖地产",
+      "en": "Public Auction",
+      "ru": "Выставить на аукцион"
     }
   },
   "reasons": {
@@ -2873,14 +3098,14 @@
         "ru": "Налог на богатство и субсидии"
       },
       "warning": {
-        "zh": "财税改革预告！下回合现金超  部分将征 15% 税，并向垫底玩家发放  补贴",
-        "en": "Fiscal reform ahead! Next round: 15% tax on cash above  +  stimulus to trailing players",
-        "ru": "Налоговая реформа! В следующем раунде: налог 15% на наличные выше  и субсидия  отстающим"
+        "zh": "下回合将按总资产征富人税（超 $1500 部分收 10%，上限 $350），落后玩家将获补贴",
+        "en": "Next round: 10% net-worth tax over $1500 (cap $350); trailing players get stimulus",
+        "ru": "След. раунд: налог 10% на активы >$1500 (макс. $350), отстающим субсидия"
       },
       "desc": {
-        "zh": "即时生效：现金超  的部分征 15% 税（开启奖池则一半入池），净资产靠后的玩家领  补贴",
-        "en": "Instant: 15% tax on cash over  (half to Free Parking if enabled); trailing player(s) receive ",
-        "ru": "Мгновенно: налог 15% на сумму сверх ; отстающие игроки получают субсидию "
+        "zh": "按总资产超 $1500 部分征收 10% 资产税（上限 $350），同时向净资产靠后的玩家发放 $150 补贴！",
+        "en": "10% tax on net worth above $1500 (capped at $350), while trailing players receive a $150 stimulus!",
+        "ru": "Налог 10% на активы выше $1500 (макс. $350), а отстающие игроки получают $150!"
       }
     },
     "rent_cap": {
@@ -3102,6 +3327,23 @@
         "zh": "欧洲地图彩蛋（2 回合）：抵押按地价 60% 放款，赎回免 10% 利息",
         "en": "Europe Event (2 rounds): mortgage pays 60% of price; unmortgage has 0% interest",
         "ru": "Событие Европы (2 раунда): залог — 60% цены, выкуп — без комиссии"
+      }
+    },
+    "oil_strike": {
+      "name": {
+        "zh": "地下挖出石油",
+        "en": "Oil Strike Jackpot",
+        "ru": "Нефтяной фонтан"
+      },
+      "warning": {
+        "zh": "地质局勘探到高价值油气异常，下回合可能有玩家挖出石油！",
+        "en": "Geologists spotted oil reserves — someone may strike oil next round!",
+        "ru": "Геологи нашли признаки нефти — в след. раунде кто-то сорвёт куш!"
+      },
+      "desc": {
+        "zh": "超级彩蛋！幸运玩家在名下土地挖出石油，直接获得巨额横财（落后玩家几率与奖金更高）！",
+        "en": "Ultra-rare jackpot! A lucky player struck oil for a massive cash windfall!",
+        "ru": "Редкая удача! Счастливчик нашёл нефть и получил крупную премию!"
       }
     }
   }

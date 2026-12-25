@@ -2,11 +2,11 @@
 import { App, $, $$, LS_LANG, VIBRANT_PLAYER_COLORS, TOKEN_IDS } from "./js/state.js";
 import { loadSoundPref, toggleSound } from "./js/audio.js";
 import { t, detectLang, saveGameSeen, setLang, errorText } from "./js/i18n.js";
-import { toast, hideToast, api, postAction, setBusyUI, updateHostGuestFlags, updateLanButtonState, startLanPolling, sendEmote, syncLatestStateFromServer, reconnectSSE } from "./js/network.js";
+import { toast, hideToast, api, postAction, setBusyUI, updateHostGuestFlags, updateLanButtonState, startLanPolling, sendEmote, sendChatMessage, syncChatFromList, syncLatestStateFromServer, reconnectSSE } from "./js/network.js";
 import { clearAnimTimers, hideCardReveal, hideEventPopup, triggerEffectsForEvents, triggerYourTurnAlert } from "./js/effects.js";
 import { buildBoard, updateBoard, clampBoardPan, applyBoardZoom, fitBoardToViewport } from "./js/board.js";
 import { renderPlayers, renderAssetsManager, setSideTab, renderCenter, renderLog, renderSpectatorBar, myClaimedSeat, isActionAllowedForMe, syncMobileActionBar, syncMobileDockHeight, setMobileDrawer } from "./js/panels.js";
-import { syncOverlayViewport, hideModal, showGameOverModal, openSaveSlotsModal, openLanModal, openGuestSeatModal, openCloudInviteModal, openMobileMoreModal, exportSave, importSaveFile } from "./js/modals.js";
+import { syncOverlayViewport, hideModal, exitTradePeek, showGameOverModal, openSaveSlotsModal, openLanModal, openGuestSeatModal, openCloudInviteModal, openMobileMoreModal, exportSave, importSaveFile } from "./js/modals.js";
 import { applyChrome, defaultPlayerName, resetSetupPlayers, renderSetup, renderLobby, createCloudRoom, joinCloudRoom, startGame, newGameFlow, initDarkMode, toggleDarkMode, startTurnTimerLoop, updateTurnTimerDisplay } from "./js/setup.js";
 
 export function applyPayload(payload, animate) {
@@ -31,6 +31,7 @@ export function applyPayload(payload, animate) {
     }
   }
   if (Array.isArray(payload.seats)) App.seats = payload.seats;
+  if (Array.isArray(payload.chat)) syncChatFromList(payload.chat, animate);
   App.state = payload.state;
   App.events = payload.events || [];
   App.actions = payload.available_actions;
@@ -312,6 +313,31 @@ export function bindEvents() {
   $("#btn-start").addEventListener("click", startGame);
   $("#tab-overview").addEventListener("click", () => setSideTab("overview"));
   $("#tab-assets").addEventListener("click", () => setSideTab("assets"));
+  if ($("#tab-chat")) $("#tab-chat").addEventListener("click", () => setSideTab("chat"));
+  const chatForm = $("#chat-form");
+  if (chatForm) {
+    chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const inp = $("#chat-input");
+      if (!inp) return;
+      const txt = inp.value.trim();
+      if (!txt) return;
+      inp.value = "";
+      await sendChatMessage(txt);
+    });
+  }
+  if ($("#btn-trade-peek-back")) {
+    $("#btn-trade-peek-back").addEventListener("click", exitTradePeek);
+  }
+  const emoteMoreBtn = $("#btn-emote-more");
+  if (emoteMoreBtn) {
+    emoteMoreBtn.addEventListener("click", () => {
+      const extras = $$("#emote-bar .emote-extra");
+      const opening = extras.length && extras[0].classList.contains("hidden");
+      for (const b of extras) b.classList.toggle("hidden", !opening);
+      emoteMoreBtn.textContent = opening ? "−" : "＋";
+    });
+  }
   $("#modal-close").addEventListener("click", hideModal);
   $("#modal").addEventListener("click", (e) => { if (e.target === $("#modal")) hideModal(); });
   $("#card-reveal-ok").addEventListener("click", hideCardReveal);

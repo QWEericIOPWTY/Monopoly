@@ -38,9 +38,9 @@ class TestI18n(unittest.TestCase):
         self.assertEqual(len(self.data["spaces"]), 40)
         self.assertEqual(len(self.data["groups"]), len(GROUPS))
         self.assertEqual(len(self.data["cards"]), len(ALL_CARDS))
-        self.assertEqual(len(self.data["events"]), 64)
-        self.assertEqual(len(self.data["actions"]), 20)
-        self.assertEqual(len(self.data["world_events"]), 16)
+        self.assertEqual(len(self.data["events"]), 67)
+        self.assertEqual(len(self.data["actions"]), 21)
+        self.assertEqual(len(self.data["world_events"]), 17)
 
     def test_world_events_all_translated(self):
         from monopoly.world_events import WORLD_EVENT_DEFS

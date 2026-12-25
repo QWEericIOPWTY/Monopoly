@@ -137,6 +137,8 @@
           <label class="rule-toggle"><input id="rule-free-parking" type="checkbox"><span id="label-rule-free-parking"></span></label>
           <label class="rule-toggle"><input id="rule-double-go" type="checkbox"><span id="label-rule-double-go"></span></label>
           <label class="rule-toggle"><input id="rule-quick-start" type="checkbox"><span id="label-rule-quick-start"></span></label>
+          <label class="rule-toggle"><input id="rule-bankruptcy-unowned" type="checkbox" checked><span id="label-rule-bankruptcy-unowned"></span></label>
+          <label class="rule-toggle"><input id="rule-rank-balance" type="checkbox" checked><span id="label-rule-rank-balance"></span></label>
         </div>
       </div>
       <div class="setup-cta-row">
@@ -183,6 +185,17 @@
             <button type="button" class="emote-btn" data-emote="🎉">🎉</button>
             <button type="button" class="emote-btn" data-emote="😱">😱</button>
             <button type="button" class="emote-btn" data-emote="🔥">🔥</button>
+            <button type="button" class="emote-btn" data-emote="🙏">🙏</button>
+            <button type="button" class="emote-btn" data-emote="👍">👍</button>
+            <button type="button" class="emote-btn emote-extra hidden" data-emote="😎">😎</button>
+            <button type="button" class="emote-btn emote-extra hidden" data-emote="😭">😭</button>
+            <button type="button" class="emote-btn emote-extra hidden" data-emote="🤡">🤡</button>
+            <button type="button" class="emote-btn emote-extra hidden" data-emote="💀">💀</button>
+            <button type="button" class="emote-btn emote-extra hidden" data-emote="🤝">🤝</button>
+            <button type="button" class="emote-btn emote-extra hidden" data-emote="🤑">🤑</button>
+            <button type="button" class="emote-btn emote-extra hidden" data-emote="👀">👀</button>
+            <button type="button" class="emote-btn emote-extra hidden" data-emote="❤️">❤️</button>
+            <button type="button" id="btn-emote-more" class="emote-more-btn" title="More">＋</button>
           </div>
         </div>
       </div>
@@ -200,6 +213,7 @@
       <div class="side-tabs" role="tablist">
         <button id="tab-overview" class="side-tab active" type="button" role="tab" aria-selected="true"></button>
         <button id="tab-assets" class="side-tab" type="button" role="tab" aria-selected="false"></button>
+        <button id="tab-chat" class="side-tab" type="button" role="tab" aria-selected="false"><span id="tab-chat-label"></span><span id="chat-badge-desk" class="unread-dot hidden"></span></button>
       </div>
 
       <div id="pane-overview" class="side-pane">
@@ -219,6 +233,17 @@
           <div id="assets-list" class="assets-list"></div>
         </div>
       </div>
+
+      <div id="pane-chat" class="side-pane hidden">
+        <div class="panel chat-panel">
+          <h3 id="chat-title"></h3>
+          <div id="chat-list" class="chat-list"></div>
+          <form id="chat-form" class="chat-form" autocomplete="off">
+            <input id="chat-input" type="text" maxlength="160" enterkeyhint="send">
+            <button id="chat-send" class="btn primary small" type="submit"></button>
+          </form>
+        </div>
+      </div>
     </aside>
     <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop hidden"></div>
     <div id="mobile-dock" class="mobile-dock">
@@ -226,6 +251,7 @@
         <button type="button" class="m-tab-btn" data-drawer="players">👥 <span id="m-tab-players"></span></button>
         <button type="button" class="m-tab-btn" data-drawer="assets">🏠 <span id="m-tab-assets"></span></button>
         <button type="button" class="m-tab-btn" data-drawer="log">📜 <span id="m-tab-log"></span></button>
+        <button type="button" class="m-tab-btn" data-drawer="chat">💬 <span id="m-tab-chat"></span><span id="chat-badge-mob" class="unread-dot hidden"></span></button>
         <button type="button" class="m-tab-btn m-emote-toggle" id="m-emote-toggle">😀</button>
       </div>
       <div id="mobile-emote-strip" class="mobile-emote-strip hidden">
@@ -235,6 +261,16 @@
         <button type="button" class="emote-btn" data-emote="🎉">🎉</button>
         <button type="button" class="emote-btn" data-emote="😱">😱</button>
         <button type="button" class="emote-btn" data-emote="🔥">🔥</button>
+        <button type="button" class="emote-btn" data-emote="🙏">🙏</button>
+        <button type="button" class="emote-btn" data-emote="👍">👍</button>
+        <button type="button" class="emote-btn" data-emote="😎">😎</button>
+        <button type="button" class="emote-btn" data-emote="😭">😭</button>
+        <button type="button" class="emote-btn" data-emote="🤡">🤡</button>
+        <button type="button" class="emote-btn" data-emote="💀">💀</button>
+        <button type="button" class="emote-btn" data-emote="🤝">🤝</button>
+        <button type="button" class="emote-btn" data-emote="🤑">🤑</button>
+        <button type="button" class="emote-btn" data-emote="👀">👀</button>
+        <button type="button" class="emote-btn" data-emote="❤️">❤️</button>
       </div>
       <div id="mobile-primary-actions" class="mobile-primary-actions"></div>
     </div>
@@ -261,9 +297,17 @@
     <div id="event-banner-title" class="event-banner-title"></div>
     <div id="event-banner-sub" class="event-banner-sub"></div>
     <div id="event-banner-amount" class="event-banner-amount"></div>
+    <div id="event-banner-details" class="event-banner-details hidden"></div>
     <div id="event-auto-bar" class="popup-auto-bar hidden"><div class="popup-auto-fill"></div></div>
     <button id="event-banner-ok" class="btn primary small" type="button"></button>
   </div>
+</div>
+
+<div id="chat-popups" class="chat-popups" aria-live="polite"></div>
+
+<div id="trade-peek-bar" class="trade-peek-bar hidden">
+  <span id="trade-peek-legend" class="trade-peek-legend"></span>
+  <button id="btn-trade-peek-back" class="btn primary small" type="button"></button>
 </div>
 
 <div id="modal" class="modal hidden">

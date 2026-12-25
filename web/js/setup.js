@@ -44,6 +44,7 @@ export function applyChrome() {
     $("#m-tab-players").textContent = t("ui", "mobile_tab_players");
     $("#m-tab-assets").textContent = t("ui", "mobile_tab_assets");
     $("#m-tab-log").textContent = t("ui", "mobile_tab_log");
+    if ($("#m-tab-chat")) $("#m-tab-chat").textContent = t("ui", "mobile_tab_chat");
   }
   $("#setup-title").textContent = t("ui", "setup_title");
   $("#setup-hint").textContent = t("ui", "setup_hint");
@@ -75,6 +76,8 @@ export function applyChrome() {
     $("#label-rule-free-parking").textContent = t("ui", "rule_free_parking");
     $("#label-rule-double-go").textContent = t("ui", "rule_double_go");
     $("#label-rule-quick-start").textContent = t("ui", "rule_quick_start");
+    if ($("#label-rule-bankruptcy-unowned")) $("#label-rule-bankruptcy-unowned").textContent = t("ui", "rule_bankruptcy_unowned");
+    if ($("#label-rule-rank-balance")) $("#label-rule-rank-balance").textContent = t("ui", "rule_rank_balance");
   }
   if ($("#theme-title")) {
     $("#theme-title").textContent = t("ui", "theme_title");
@@ -103,6 +106,10 @@ export function applyChrome() {
   updateConnPill();
   $("#players-title").textContent = t("ui", "players_panel");
   $("#log-title").textContent = t("ui", "log_panel");
+  if ($("#chat-title")) $("#chat-title").textContent = t("ui", "chat_panel");
+  if ($("#tab-chat-label")) $("#tab-chat-label").textContent = t("ui", "tab_chat");
+  if ($("#chat-input")) $("#chat-input").placeholder = t("ui", "chat_placeholder");
+  if ($("#chat-send")) $("#chat-send").textContent = t("ui", "chat_send");
   $("#loading").textContent = t("ui", "loading");
   $("#tab-overview").textContent = t("ui", "tab_overview");
   $("#tab-assets").textContent = t("ui", "tab_assets");
@@ -225,6 +232,8 @@ export async function startGame() {
           free_parking_jackpot: Boolean($("#rule-free-parking") && $("#rule-free-parking").checked),
           double_go: Boolean($("#rule-double-go") && $("#rule-double-go").checked),
           quick_start: Boolean($("#rule-quick-start") && $("#rule-quick-start").checked),
+          bankruptcy_unowned: Boolean($("#rule-bankruptcy-unowned") && $("#rule-bankruptcy-unowned").checked),
+          rank_balance: Boolean($("#rule-rank-balance") && $("#rule-rank-balance").checked),
         },
       }),
     });

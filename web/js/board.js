@@ -1,5 +1,5 @@
 // 40-space board DOM construction, ownership/building rendering, tokens, and zoom/pan.
-import { App, $, el, CELL_EDGE, BOARD_SIDES, groupColor, playerTokenId } from "./state.js";
+import { App, $, $$, el, CELL_EDGE, BOARD_SIDES, groupColor, playerTokenId } from "./state.js";
 import { t, tf, setBilingual, spaceName, playerName } from "./i18n.js";
 import { tokenSvg, buildingSvg, spaceSvgIcon } from "./svg.js";
 import { syncMobileDockHeight } from "./panels.js";
@@ -171,6 +171,54 @@ export function updateBoard() {
     }
   }
   updateBoardTokens();
+  applyTradeHighlights();
+}
+
+export function spaceEdgeBadge(spaceIdx) {
+  if (spaceIdx >= 1 && spaceIdx <= 9) return t("ui", "edge_bottom");
+  if (spaceIdx >= 11 && spaceIdx <= 19) return t("ui", "edge_left");
+  if (spaceIdx >= 21 && spaceIdx <= 29) return t("ui", "edge_top");
+  if (spaceIdx >= 31 && spaceIdx <= 39) return t("ui", "edge_right");
+  return "";
+}
+
+export function applyTradeHighlights() {
+  for (const c of $$(".cell.trade-hl-offer, .cell.trade-hl-request")) {
+    c.classList.remove("trade-hl-offer", "trade-hl-request");
+  }
+  for (const b of $$(".cell .trade-hl-badge")) b.remove();
+
+  let offerSet = null;
+  let reqSet = null;
+  if (App.tradeHighlight) {
+    offerSet = App.tradeHighlight.offer;
+    reqSet = App.tradeHighlight.request;
+  } else if (App.state && App.state.phase === "awaiting_trade_response" && App.state.pending_trade) {
+    const tr = App.state.pending_trade;
+    offerSet = new Set(tr.offer_props || []);
+    reqSet = new Set(tr.request_props || []);
+  }
+  if (!offerSet && !reqSet) return;
+  const giveTag = t("ui", "trade_hl_give");
+  const wantTag = t("ui", "trade_hl_want");
+  if (offerSet) {
+    for (const idx of offerSet) {
+      const c = document.querySelector('.cell[data-i="' + idx + '"]');
+      if (c) {
+        c.classList.add("trade-hl-offer");
+        c.append(el("span", { class: "trade-hl-badge offer", text: giveTag }));
+      }
+    }
+  }
+  if (reqSet) {
+    for (const idx of reqSet) {
+      const c = document.querySelector('.cell[data-i="' + idx + '"]');
+      if (c) {
+        c.classList.add("trade-hl-request");
+        c.append(el("span", { class: "trade-hl-badge request", text: wantTag }));
+      }
+    }
+  }
 }
 
 export function updateBoardTokens(hoppingPlayerIdx) {

@@ -4332,3 +4332,374 @@ html[data-theme="dark"] .rule-toggle {
   border-color: #334155;
   color: #F1F5F9;
 }
+
+/* ==========================================================================
+   V2.1: Room Chat, 16-Emoji Grid, Settlement Card, Trade Highlights, Auction
+   ========================================================================== */
+.unread-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  margin-left: 4px;
+  border-radius: 999px;
+  background: #EF4444;
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.chat-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 280px;
+}
+.chat-list {
+  flex: 1;
+  min-height: 180px;
+  max-height: 460px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 2px 10px;
+}
+.chat-empty {
+  text-align: center;
+  padding: 28px 10px;
+}
+.chat-msg {
+  background: #F8FAFC;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 12px;
+  padding: 7px 10px;
+  max-width: 92%;
+  align-self: flex-start;
+}
+.chat-msg.mine {
+  background: #ECFEFF;
+  border-color: #06B6D4;
+  align-self: flex-end;
+}
+.chat-msg-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 3px;
+}
+.chat-msg-name {
+  font-size: 11px;
+  font-weight: 800;
+  color: #334155;
+}
+.chat-msg-body {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0F172A;
+  word-break: break-word;
+  line-height: 1.35;
+}
+.chat-form {
+  display: flex;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid #E2E8F0;
+}
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 2px solid #CBD5E1;
+  border-radius: 10px;
+  font-size: 14px;
+  background: #FFFFFF;
+  color: #0F172A;
+}
+.chat-form input:focus {
+  outline: none;
+  border-color: #0D9488;
+}
+
+/* Floating top chat preview pills (non-blocking) */
+.chat-popups {
+  position: fixed;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  width: min(92vw, 380px);
+}
+.chat-popup-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  color: #F8FAFC;
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+.chat-popup-pill.fade-out {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+/* Expanded 16-emoji bar */
+.emote-bar {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.emote-more-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid #CBD5E1;
+  background: #F1F5F9;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.emote-more-btn:hover {
+  background: #E2E8F0;
+}
+.mobile-emote-strip {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+  padding: 6px 8px;
+}
+.mobile-emote-strip.hidden {
+  display: none;
+}
+.mobile-emote-strip .emote-btn {
+  width: 100%;
+  height: 34px;
+  font-size: 18px;
+  padding: 0;
+}
+
+/* World Event transparent settlement breakdown */
+.event-banner-details {
+  width: 100%;
+  margin: 8px 0 6px;
+  text-align: left;
+}
+.we-settlement {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid rgba(30, 41, 59, 0.18);
+  border-radius: 12px;
+  padding: 8px 10px;
+  color: #0F172A;
+}
+.we-sett-rule {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #475569;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px dashed #CBD5E1;
+}
+.we-sett-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.we-sett-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.we-sett-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.we-sett-val {
+  font-weight: 900;
+  flex-shrink: 0;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+.we-sett-val.pos {
+  background: #DCFCE7;
+  color: #15803D;
+}
+.we-sett-val.neg {
+  background: #FEE2E2;
+  color: #B91C1C;
+}
+.we-sett-val.neutral {
+  background: #E2E8F0;
+  color: #334155;
+}
+
+/* Trade board highlights & Peek Board pill */
+@keyframes tradePulseOffer {
+  0%, 100% { box-shadow: inset 0 0 0 3px #10B981, 0 0 10px rgba(16, 185, 129, 0.7); }
+  50% { box-shadow: inset 0 0 0 3.5px #059669, 0 0 16px rgba(16, 185, 129, 0.95); }
+}
+@keyframes tradePulseRequest {
+  0%, 100% { box-shadow: inset 0 0 0 3px #F59E0B, 0 0 10px rgba(245, 158, 11, 0.7); }
+  50% { box-shadow: inset 0 0 0 3.5px #D97706, 0 0 16px rgba(245, 158, 11, 0.95); }
+}
+.cell.trade-hl-offer {
+  z-index: 6;
+  animation: tradePulseOffer 1.2s ease-in-out infinite;
+}
+.cell.trade-hl-request {
+  z-index: 6;
+  animation: tradePulseRequest 1.2s ease-in-out infinite;
+}
+.trade-hl-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 8;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1.1;
+  padding: 1px 4px;
+  border-radius: 4px;
+  color: #FFFFFF;
+  pointer-events: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.trade-hl-badge.offer { background: #059669; }
+.trade-hl-badge.request { background: #D97706; }
+
+.trade-edge-tag {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: #E2E8F0;
+  color: #475569;
+  flex-shrink: 0;
+}
+.trade-peek-bar {
+  position: fixed;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 8px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.94);
+  color: #F8FAFC;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  max-width: 94vw;
+}
+.trade-peek-bar.hidden { display: none; }
+.trade-peek-legend {
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* Public auction inline controls */
+.auction-min-input {
+  width: 72px;
+  padding: 5px 6px;
+  border: 2px solid #CBD5E1;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+}
+.auction-prop-name {
+  font-weight: 900;
+  font-size: 13px;
+}
+.auction-seller-tag {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #DBEAFE;
+  color: #1D4ED8;
+  margin-left: 4px;
+}
+
+@media (max-width: 768px) {
+  #mobile-drawer-tabs .m-tab-btn {
+    padding: 6px 4px;
+    font-size: 11.5px;
+    gap: 2px;
+  }
+  .chat-form input,
+  .auction-min-input {
+    font-size: 16px;
+  }
+  .chat-list {
+    max-height: 44vh;
+  }
+  .trade-hl-badge {
+    font-size: 7.5px;
+    padding: 0.5px 3px;
+  }
+  .we-sett-row {
+    font-size: 12px;
+  }
+}
+
+html[data-theme="dark"] .chat-msg {
+  background: #1E293B;
+  border-color: #334155;
+}
+html[data-theme="dark"] .chat-msg.mine {
+  background: #134E4A;
+  border-color: #14B8A6;
+}
+html[data-theme="dark"] .chat-msg-name { color: #CBD5E1; }
+html[data-theme="dark"] .chat-msg-body { color: #F8FAFC; }
+html[data-theme="dark"] .chat-form { border-top-color: #334155; }
+html[data-theme="dark"] .chat-form input,
+html[data-theme="dark"] .auction-min-input {
+  background: #0F172A;
+  border-color: #475569;
+  color: #F8FAFC;
+}
+html[data-theme="dark"] .we-settlement {
+  background: rgba(15, 23, 42, 0.92);
+  border-color: #334155;
+  color: #F1F5F9;
+}
+html[data-theme="dark"] .we-sett-rule {
+  color: #94A3B8;
+  border-bottom-color: #334155;
+}
+html[data-theme="dark"] .trade-edge-tag {
+  background: #334155;
+  color: #E2E8F0;
+}
