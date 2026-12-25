@@ -1621,6 +1621,116 @@
       "en": "Rank Balance & Rare Windfalls",
       "ru": "Баланс по рейтингу и редкие события"
     },
+    "rule_stock_market": {
+      "zh": "城市股市（4 板块联动世界事件）",
+      "en": "City Stock Market (4 sectors linked to events)",
+      "ru": "Городская биржа (4 сектора и события)"
+    },
+    "assets_tab_props": {
+      "zh": "地产",
+      "en": "Properties",
+      "ru": "Недвижимость"
+    },
+    "assets_tab_stocks": {
+      "zh": "股市",
+      "en": "Stocks",
+      "ru": "Акции"
+    },
+    "stock_modal_title": {
+      "zh": "城市股市",
+      "en": "City Stock Market",
+      "ru": "Городская биржа"
+    },
+    "stock_pill_label": {
+      "zh": "股市",
+      "en": "Stocks",
+      "ru": "Биржа"
+    },
+    "stock_held_n": {
+      "zh": "持 {n}/{max} 股",
+      "en": "Held {n}/{max}",
+      "ru": "Есть {n}/{max}"
+    },
+    "stock_buy_btn": {
+      "zh": "+买 ${price}",
+      "en": "+Buy ${price}",
+      "ru": "+Купить ${price}"
+    },
+    "stock_sell_btn": {
+      "zh": "-卖 ${price}",
+      "en": "-Sell ${price}",
+      "ru": "-Продать ${price}"
+    },
+    "stock_slippage_tip": {
+      "zh": "本轮抢筹 +${extra}",
+      "en": "Demand +${extra}",
+      "ru": "Спрос +${extra}"
+    },
+    "stock_trades_left": {
+      "zh": "本回合剩余交易：{n} 次",
+      "en": "Trades left this turn: {n}",
+      "ru": "Сделок в этом ходу: {n}"
+    },
+    "stock_emergency_banner": {
+      "zh": "欠款急卖通道：不限次数，按现价 95% 即时变现",
+      "en": "Emergency liquidation: unlimited sells at 95% market price",
+      "ru": "Срочная продажа: без лимита, по 95% от цены"
+    },
+    "stock_emergency_btn": {
+      "zh": "📈 急卖股票变现",
+      "en": "📈 Sell Stocks Now",
+      "ru": "📈 Срочно продать акции"
+    },
+    "stock_value_short": {
+      "zh": "股票",
+      "en": "Stocks",
+      "ru": "Акции"
+    },
+    "stock_desc_transit": {
+      "zh": "稳健 · 关联基建/世博/春运，怕暴风雪",
+      "en": "Steady · Linked to boom/expo, hurt by blizzard",
+      "ru": "Умеренная · Рост в стройку/Экспо, спад в буран"
+    },
+    "stock_desc_energy": {
+      "zh": "防御 · 危机抗跌，挖出石油暴涨 +35%",
+      "en": "Defensive · Crisis-resistant, +35% on oil strike",
+      "ru": "Защитная · Устойчива к кризису, +35% при нефти"
+    },
+    "stock_desc_realestate": {
+      "zh": "联动 · 建房推涨，怕地震/危机/法拍",
+      "en": "Board-linked · Rises with builds, hurt by crisis/quake",
+      "ru": "Связана с полем · Рост от строек, спад в кризис"
+    },
+    "stock_desc_techfin": {
+      "zh": "高波动 · 利好暴涨，危机与富人税大跌",
+      "en": "Volatile · Surges on booms, drops on crisis/tax",
+      "ru": "Волатильная · Сильный рост в бум, спад в кризис"
+    },
+    "stock_close_broadcast": {
+      "zh": "股市收盘：{summary}",
+      "en": "Market close: {summary}",
+      "ru": "Закрытие биржи: {summary}"
+    },
+    "error_stock_market_disabled": {
+      "zh": "本局未开启城市股市",
+      "en": "Stock market is not enabled in this game",
+      "ru": "Биржа отключена в этой партии"
+    },
+    "error_stock_trade_limit": {
+      "zh": "每回合仅限交易 1 次股票",
+      "en": "You can only trade stocks once per turn",
+      "ru": "Можно совершать только 1 сделку с акциями за ход"
+    },
+    "error_stock_max_shares": {
+      "zh": "单只股票最多持有 5 股",
+      "en": "Maximum 5 shares per stock",
+      "ru": "Максимум 5 акций одного сектора"
+    },
+    "error_insufficient_shares": {
+      "zh": "持仓股数不足",
+      "en": "Not enough shares held",
+      "ru": "Недостаточно акций"
+    },
     "tab_chat": {
       "zh": "💬 聊天",
       "en": "💬 Chat",
@@ -2593,6 +2703,26 @@
       "zh": "🎲 开局掷骰定顺序：{order}",
       "en": "🎲 Opening turn order: {order}",
       "ru": "🎲 Порядок ходов: {order}"
+    },
+    "stock_bought": {
+      "zh": "{player} 以 ${price} 买入 {shares} 股 {stock}（共 ${total}）",
+      "en": "{player} bought {shares} share(s) of {stock} at ${price} (total ${total})",
+      "ru": "{player} купил(а) {shares} акц. {stock} по ${price} (итого ${total})"
+    },
+    "stock_sold": {
+      "zh": "{player} 以 ${price} 卖出 {shares} 股 {stock}（获 ${total}）",
+      "en": "{player} sold {shares} share(s) of {stock} at ${price} (received ${total})",
+      "ru": "{player} продал(а) {shares} акц. {stock} по ${price} (получено ${total})"
+    },
+    "stock_market_updated": {
+      "zh": "第 {round} 轮股市收盘调价",
+      "en": "Round {round} stock market prices updated",
+      "ru": "Котировки акций обновлены (раунд {round})"
+    },
+    "stock_liquidated": {
+      "zh": "{player} 破产清算全部股票，变现 ${amount}",
+      "en": "{player}'s stocks were liquidated for ${amount}",
+      "ru": "Акции {player} ликвидированы за ${amount}"
     }
   },
   "actions": {
@@ -2700,6 +2830,16 @@
       "zh": "公开拍卖地产",
       "en": "Public Auction",
       "ru": "Выставить на аукцион"
+    },
+    "buy_stock": {
+      "zh": "买入股票",
+      "en": "Buy stock",
+      "ru": "Купить акции"
+    },
+    "sell_stock": {
+      "zh": "卖出股票",
+      "en": "Sell stock",
+      "ru": "Продать акции"
     }
   },
   "reasons": {
@@ -3079,6 +3219,28 @@
       "zh": "东侧街区（绿/深蓝）",
       "en": "East Side (Green / Dark Blue)",
       "ru": "Восточная сторона (Зелёная / Синяя)"
+    }
+  },
+  "stocks": {
+    "transit": {
+      "us": {"zh": "联合铁路", "en": "Union Rail", "ru": "Юнион Рейл"},
+      "china": {"zh": "中铁基建", "en": "China Rail Infra", "ru": "Чайна Рейл Инфра"},
+      "europe": {"zh": "欧铁集团", "en": "EuroRail Group", "ru": "ЕвроРейл Групп"}
+    },
+    "energy": {
+      "us": {"zh": "艾克森能源", "en": "Apex Energy", "ru": "Апекс Энерджи"},
+      "china": {"zh": "国家能源", "en": "State Energy", "ru": "ГосЭнерго"},
+      "europe": {"zh": "北海能源", "en": "North Sea Energy", "ru": "Северное Море Энерго"}
+    },
+    "realestate": {
+      "us": {"zh": "曼哈顿地产", "en": "Manhattan REIT", "ru": "Манхэттен REIT"},
+      "china": {"zh": "陆家嘴置地", "en": "Lujiazui Land", "ru": "Луцзяцзуй Лэнд"},
+      "europe": {"zh": "欧洲置地", "en": "EuroLand REIT", "ru": "ЕвроЛэнд REIT"}
+    },
+    "techfin": {
+      "us": {"zh": "硅谷科技", "en": "Silicon Tech", "ru": "Силикон Тех"},
+      "china": {"zh": "科创互联", "en": "StarTech Fin", "ru": "СтарТех Фин"},
+      "europe": {"zh": "泛欧金科", "en": "PanEuro FinTech", "ru": "ПанЕвро ФинТех"}
     }
   },
   "world_events": {

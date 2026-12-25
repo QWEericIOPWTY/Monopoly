@@ -38,9 +38,10 @@ class TestI18n(unittest.TestCase):
         self.assertEqual(len(self.data["spaces"]), 40)
         self.assertEqual(len(self.data["groups"]), len(GROUPS))
         self.assertEqual(len(self.data["cards"]), len(ALL_CARDS))
-        self.assertEqual(len(self.data["events"]), 68)
-        self.assertEqual(len(self.data["actions"]), 21)
+        self.assertEqual(len(self.data["events"]), 72)
+        self.assertEqual(len(self.data["actions"]), 23)
         self.assertEqual(len(self.data["world_events"]), 17)
+        self.assertEqual(len(self.data["stocks"]), 4)
 
     def test_world_events_all_translated(self):
         from monopoly.world_events import WORLD_EVENT_DEFS
@@ -51,6 +52,16 @@ class TestI18n(unittest.TestCase):
                 for lang in LANGS:
                     val = entry[field].get(lang)
                     self.assertTrue(isinstance(val, str) and val.strip(), f"Missing {eid}.{field}.{lang}")
+
+    def test_stocks_all_translated(self):
+        from monopoly.stocks import STOCK_IDS
+        self.assertEqual(set(self.data["stocks"]), set(STOCK_IDS))
+        for sid, entry in self.data["stocks"].items():
+            for theme in ("us", "china", "europe"):
+                self.assertIn(theme, entry, f"Missing stock {sid}.{theme}")
+                for lang in LANGS:
+                    val = entry[theme].get(lang)
+                    self.assertTrue(isinstance(val, str) and val.strip(), f"Missing stock {sid}.{theme}.{lang}")
 
     def test_every_entry_translated_in_all_languages(self):
         for section in SECTIONS:

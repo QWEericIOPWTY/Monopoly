@@ -139,6 +139,7 @@
           <label class="rule-toggle"><input id="rule-quick-start" type="checkbox"><span id="label-rule-quick-start"></span></label>
           <label class="rule-toggle"><input id="rule-bankruptcy-unowned" type="checkbox" checked><span id="label-rule-bankruptcy-unowned"></span></label>
           <label class="rule-toggle"><input id="rule-rank-balance" type="checkbox" checked><span id="label-rule-rank-balance"></span></label>
+          <label class="rule-toggle"><input id="rule-stock-market" type="checkbox"><span id="label-rule-stock-market"></span></label>
         </div>
       </div>
       <div class="setup-cta-row">
@@ -229,6 +230,10 @@
 
       <div id="pane-assets" class="side-pane hidden">
         <div class="panel assets-panel">
+          <div id="assets-subtabs" class="assets-subtabs hidden">
+            <button type="button" id="assets-subtab-props" class="assets-subtab active"></button>
+            <button type="button" id="assets-subtab-stocks" class="assets-subtab"></button>
+          </div>
           <div id="assets-player-bar" class="assets-player-bar"></div>
           <div id="assets-list" class="assets-list"></div>
         </div>

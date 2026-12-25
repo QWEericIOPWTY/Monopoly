@@ -4796,3 +4796,252 @@ html[data-theme="dark"] .order-final-line {
     bottom: calc(var(--mobile-dock-h, 118px) + 56px);
   }
 }
+
+/* City Stock Market */
+.assets-subtabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.assets-subtab {
+  flex: 1;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 2px solid #CBD5E1;
+  background: #F8FAFC;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.assets-subtab.active {
+  border-color: #1E293B;
+  background: #FEF08A;
+  color: #1E293B;
+  box-shadow: 0 2px 0 #1E293B;
+}
+.we-pill.stock-pill {
+  background: #ECFDF5;
+  color: #065F46;
+  border-color: #10B981;
+}
+.stock-view {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.stock-banner {
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.stock-banner.info {
+  background: #EFF6FF;
+  color: #1D4ED8;
+  border: 1.5px solid #BFDBFE;
+}
+.stock-banner.emergency {
+  background: #FEF2F2;
+  color: #B91C1C;
+  border: 1.5px solid #FECACA;
+}
+.stock-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.stock-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 2px solid #CBD5E1;
+  background: #FFFFFF;
+}
+.stock-card-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.stock-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.stock-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.stock-title-wrap {
+  min-width: 0;
+}
+.stock-name {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #0F172A;
+  line-height: 1.2;
+}
+.stock-desc {
+  font-size: 11px;
+  color: #64748B;
+  line-height: 1.25;
+  margin-top: 2px;
+}
+.stock-quote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.stock-sparkline {
+  display: block;
+}
+.stock-price-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 48px;
+}
+.stock-price {
+  font-size: 14px;
+  font-weight: 900;
+  color: #0F172A;
+}
+.stock-chg {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+}
+.stock-chg.up {
+  background: #DCFCE7;
+  color: #15803D;
+}
+.stock-chg.down {
+  background: #FEE2E2;
+  color: #B91C1C;
+}
+.stock-chg.flat {
+  background: #F1F5F9;
+  color: #64748B;
+}
+.stock-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 5px;
+  border-top: 1px dashed #E2E8F0;
+}
+.stock-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.stock-held {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #334155;
+}
+.stock-slip {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: #FEF3C7;
+  color: #B45309;
+}
+.stock-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.stock-btn {
+  padding: 5px 9px !important;
+  font-size: 11.5px !important;
+  min-height: 30px;
+}
+.stock-line {
+  color: #047857 !important;
+  font-weight: 700;
+}
+html[data-theme="dark"] .assets-subtab {
+  background: #1E293B;
+  border-color: #334155;
+  color: #CBD5E1;
+}
+html[data-theme="dark"] .assets-subtab.active {
+  background: #0F766E;
+  border-color: #2DD4BF;
+  color: #F8FAFC;
+  box-shadow: 0 2px 0 #042F2E;
+}
+html[data-theme="dark"] .we-pill.stock-pill {
+  background: #064E3B;
+  color: #A7F3D0;
+  border-color: #10B981;
+}
+html[data-theme="dark"] .stock-banner.info {
+  background: #172554;
+  color: #93C5FD;
+  border-color: #1D4ED8;
+}
+html[data-theme="dark"] .stock-banner.emergency {
+  background: #450A0A;
+  color: #FCA5A5;
+  border-color: #DC2626;
+}
+html[data-theme="dark"] .stock-card {
+  background: #1E293B;
+  border-color: #334155;
+}
+html[data-theme="dark"] .stock-name,
+html[data-theme="dark"] .stock-price {
+  color: #F8FAFC;
+}
+html[data-theme="dark"] .stock-desc {
+  color: #94A3B8;
+}
+html[data-theme="dark"] .stock-held {
+  color: #E2E8F0;
+}
+html[data-theme="dark"] .stock-card-foot {
+  border-top-color: #334155;
+}
+html[data-theme="dark"] .stock-chg.up {
+  background: #14532D;
+  color: #86EFAC;
+}
+html[data-theme="dark"] .stock-chg.down {
+  background: #7F1D1D;
+  color: #FCA5A5;
+}
+html[data-theme="dark"] .stock-chg.flat {
+  background: #334155;
+  color: #CBD5E1;
+}
+html[data-theme="dark"] .stock-slip {
+  background: #78350F;
+  color: #FDE68A;
+}
+html[data-theme="dark"] .stock-line {
+  color: #6EE7B7 !important;
+}
+@media (max-width: 768px) {
+  .stock-card {
+    padding: 8px 9px;
+  }
+  .stock-sparkline {
+    width: 52px;
+    height: 18px;
+  }
+  .stock-desc {
+    font-size: 10.5px;
+  }
+}

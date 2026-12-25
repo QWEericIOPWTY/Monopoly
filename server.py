@@ -35,6 +35,7 @@ from monopoly import (
     PROPERTY_INDEXES,
     VALID_WORLD_EVENTS,
     WORLD_EVENT_DEFS,
+    STOCK_DEFS,
     Game,
     GameError,
 )
@@ -695,6 +696,7 @@ def _meta_payload() -> dict[str, Any]:
         "community_cards": [c["id"] for c in COMMUNITY_CARDS],
         "world_events": list(WORLD_EVENT_DEFS),
         "world_event_modes": list(VALID_WORLD_EVENTS),
+        "stocks": list(STOCK_DEFS),
         "default_colors": list(DEFAULT_COLORS),
         "constants": {"pass_go": 200, "jail_fine": 50, "start_houses": 32, "start_hotels": 12},
     }

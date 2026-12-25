@@ -1,10 +1,21 @@
 // Center panel, dice, player list, assets manager, event log, spectator bar, and mobile dock.
 import { App, $, $$, el, groupColor, playerTokenId } from "./state.js";
-import { t, tf, tRaw, setBilingual, spacePair, spaceName, groupName, playerName, pairOf, cardText, worldEventText, worldEventPair } from "./i18n.js";
+import { t, tf, tRaw, setBilingual, spacePair, spaceName, groupName, playerName, pairOf, cardText, worldEventText, worldEventPair, stockPair } from "./i18n.js";
 import { tokenSvg } from "./svg.js";
 import { postAction, setBusyUI } from "./network.js";
 import { animateCashCounter } from "./effects.js";
-import { confirmDialog, openPropertyModal, openTradeModal, openGuestSeatModal, openWorldEventModal } from "./modals.js";
+import { confirmDialog, openPropertyModal, openTradeModal, openGuestSeatModal, openWorldEventModal, openStockModal, buildStockMarketView } from "./modals.js";
+
+export function estimateStockValue(st, playerIdx) {
+  if (!st || !(st.house_rules && st.house_rules.stock_market) || !st.stocks || !st.stock_holdings) return 0;
+  const holdings = st.stock_holdings[String(playerIdx)] || {};
+  let total = 0;
+  for (const [sid, qty] of Object.entries(holdings)) {
+    const n = Number(qty || 0);
+    if (n > 0 && st.stocks[sid]) total += n * Number(st.stocks[sid].price || 0);
+  }
+  return total;
+}
 
 export function estimateNetWorth(st, playerIdx) {
   const p = st.players[playerIdx];
@@ -15,6 +26,7 @@ export function estimateNetWorth(st, playerIdx) {
     total += prop.mortgaged ? sp.mortgage_value : sp.price;
     if (prop.houses && sp.house_cost) total += prop.houses * sp.house_cost;
   }
+  total += estimateStockValue(st, playerIdx);
   return total;
 }
 
@@ -67,6 +79,13 @@ export function renderPlayers() {
       el("span", { text: t("ui", "net_worth_short") }),
       el("span", { text: "$" + estimateNetWorth(st, p.index) }),
     ]));
+    const stockVal = estimateStockValue(st, p.index);
+    if (stockVal > 0) {
+      card.append(el("div", { class: "line muted stock-line" }, [
+        el("span", { text: "📈 " + t("ui", "stock_value_short") }),
+        el("span", { text: "$" + stockVal }),
+      ]));
+    }
 
     if (p.in_jail) {
       card.append(el("div", { class: "line" }, [
@@ -106,6 +125,21 @@ export function renderAssetsManager() {
   const list = $("#assets-list");
   if (!st || !bar || !list) return;
 
+  const stockOn = Boolean(st.house_rules && st.house_rules.stock_market);
+  const subtabs = $("#assets-subtabs");
+  const subProps = $("#assets-subtab-props");
+  const subStocks = $("#assets-subtab-stocks");
+  if (!stockOn) App.assetsSubTab = "properties";
+  if (subtabs && subProps && subStocks) {
+    subtabs.classList.toggle("hidden", !stockOn);
+    subProps.textContent = "🏠 " + t("ui", "assets_tab_props");
+    subStocks.textContent = "📈 " + t("ui", "assets_tab_stocks");
+    subProps.classList.toggle("active", App.assetsSubTab !== "stocks");
+    subStocks.classList.toggle("active", App.assetsSubTab === "stocks");
+    subProps.onclick = () => { App.assetsSubTab = "properties"; renderAssetsManager(); };
+    subStocks.onclick = () => { App.assetsSubTab = "stocks"; renderAssetsManager(); };
+  }
+
   bar.innerHTML = "";
   const activeIdx = App.assetsPlayer !== null ? App.assetsPlayer : st.current;
   for (const p of st.players) {
@@ -121,6 +155,10 @@ export function renderAssetsManager() {
   }
 
   list.innerHTML = "";
+  if (stockOn && App.assetsSubTab === "stocks") {
+    list.append(buildStockMarketView(activeIdx, false));
+    return;
+  }
   const ownedByGroup = {};
   const groupTotals = {};
   for (const sp of App.meta.spaces) {
@@ -424,9 +462,10 @@ export function renderWorldEventBar() {
   const st = App.state;
   const pwe = st && st.pending_world_event;
   const awe = st && st.active_world_event;
+  const stockOn = Boolean(st && st.house_rules && st.house_rules.stock_market);
   for (const bar of bars) {
     bar.innerHTML = "";
-    if (!pwe && !awe) {
+    if (!pwe && !awe && !stockOn) {
       bar.classList.add("hidden");
       continue;
     }
@@ -449,6 +488,15 @@ export function renderWorldEventBar() {
         onclick: () => openWorldEventModal(),
       }, [
         el("span", { text: tf("ui", "we_warning_badge", { name: nm }) }),
+      ]));
+    }
+    if (stockOn) {
+      bar.append(el("button", {
+        type: "button",
+        class: "we-pill stock-pill",
+        onclick: () => openStockModal(),
+      }, [
+        el("span", { text: "📈 " + t("ui", "stock_pill_label") }),
       ]));
     }
   }
@@ -711,6 +759,15 @@ export function renderCenter() {
         ...lockProps(canActMain),
       }));
     }
+    if (st.phase === "awaiting_funds" && acts.can_sell_stock) {
+      box.append(el("button", {
+        class: lockCls("btn small warn stock-emergency-btn", canActMain),
+        type: "button",
+        text: t("ui", "stock_emergency_btn"),
+        onclick: canActMain ? () => openStockModal() : null,
+        ...lockProps(canActMain),
+      }));
+    }
     if (acts.can_trade) {
       box.append(el("button", {
         class: lockCls("btn small trade-open-btn", canActMain),
@@ -771,6 +828,8 @@ export function eventParams(ev) {
     } else if (k === "event_id") {
       out.event_id = v;
       out.event_name = worldEventPair(v);
+    } else if (k === "stock") {
+      out[k] = stockPair(v);
     } else if (k === "side") {
       out[k] = v ? pairOf("sides", v) : "";
     } else if (k === "reason") {

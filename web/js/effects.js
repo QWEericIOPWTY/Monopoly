@@ -2,7 +2,7 @@
 import { App, $, $$, el, playerTokenId } from "./state.js";
 import { Sound } from "./audio.js";
 import { tokenSvg } from "./svg.js";
-import { t, tf, setBilingual, spacePair, spaceName, groupName, playerName, pairOf, cardText, sideName, worldEventText } from "./i18n.js";
+import { t, tf, setBilingual, spacePair, spaceName, groupName, playerName, pairOf, cardText, sideName, worldEventText, stockName } from "./i18n.js";
 import { updateBoardTokens, showLandingPreview } from "./board.js";
 import { myClaimedSeat, renderDice, eventParams } from "./panels.js";
 import { syncOverlayViewport } from "./modals.js";
@@ -338,12 +338,29 @@ const BROADCAST_META = {
   world_event_earthquake: { icon: "🌋", kind: "bad" },
   world_event_unmortgaged: { icon: "🏦", kind: "money" },
   rent_waived: { icon: "🛡️", kind: "info" },
+  stock_bought: { icon: "📈", kind: "money" },
+  stock_sold: { icon: "💵", kind: "money" },
+  stock_market_updated: { icon: "📊", kind: "special" },
+  stock_liquidated: { icon: "💥", kind: "bad" },
 };
 
 export function formatEventMessage(ev) {
   const key = ev.type;
   const uiDict = (App.i18n && App.i18n.events) || {};
   if (!uiDict[key]) return key;
+  if (key === "stock_market_updated" && ev.params && ev.params.changes) {
+    const items = Object.entries(ev.params.changes)
+      .sort((a, b) => Math.abs((b[1] && b[1].pct) || 0) - Math.abs((a[1] && a[1].pct) || 0))
+      .slice(0, 2)
+      .map(([sid, ch]) => {
+        const pct = Number((ch && ch.pct) || 0);
+        const arrow = pct > 0 ? "📈" : pct < 0 ? "📉" : "➖";
+        return `${arrow} ${stockName(sid)} $${ch.price} (${pct > 0 ? "+" : ""}${pct}%)`;
+      });
+    if (items.length) {
+      return tf("ui", "stock_close_broadcast", { summary: items.join(" · ") });
+    }
+  }
   let text = tf("events", key, eventParams(ev));
   if (key === "bankrupt") {
     const p = ev.params || {};

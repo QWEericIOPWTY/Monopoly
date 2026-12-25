@@ -13,6 +13,7 @@ export const App = {
   setupMode: "standard",
   gameOverModalShown: false,
   sideTab: "overview",  // "overview" | "assets"
+  assetsSubTab: "properties", // "properties" | "stocks"
   assetsPlayer: null,   // selected player index in assets tab
   soundEnabled: true,
   animPos: {},          // playerIndex -> visual position during hop animation

@@ -105,6 +105,21 @@ export function worldEventPair(evId) {
     ru: worldEventText(evId, "name", null, "ru"),
   };
 }
+export function stockName(stockId, lang) {
+  const L = lang || App.lang;
+  const theme = (App.state && App.state.theme) || "us";
+  const dict = App.i18n && App.i18n.stocks && App.i18n.stocks[stockId];
+  const entry = dict && (dict[theme] || dict.us);
+  if (!entry) return stockId || "";
+  return entry[L] || entry[App.i18n.default_language] || entry.zh || stockId;
+}
+export function stockPair(stockId) {
+  return {
+    zh: stockName(stockId, "zh"),
+    en: stockName(stockId, "en"),
+    ru: stockName(stockId, "ru"),
+  };
+}
 
 
 export function errorText(code, fallback) {

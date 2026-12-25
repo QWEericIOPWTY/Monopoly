@@ -1,6 +1,6 @@
 // Modals: property detail, trade/counter-offer, world events, saves, LAN/guest seats, game over.
 import { App, $, el, groupColor, TOKEN_IDS, playerTokenId, saveRoomAuth } from "./state.js";
-import { t, tf, setBilingual, spaceName, groupName, playerName, errorText, sideName, worldEventText, setLang } from "./i18n.js";
+import { t, tf, setBilingual, spaceName, groupName, playerName, errorText, sideName, worldEventText, stockName, setLang } from "./i18n.js";
 import { tokenSvg } from "./svg.js";
 import { MiniQR } from "./qr.js";
 import { toggleSound } from "./audio.js";
@@ -288,6 +288,140 @@ export function openWorldEventModal() {
     el("button", { class: "btn primary", type: "button", text: t("ui", "close"), onclick: hideModal }),
   ]));
   showModal(t("ui", "we_detail_title"), wrap);
+}
+
+function stockSparklineSvg(history, isUp, isDown) {
+  const pts = Array.isArray(history) && history.length ? history : [100];
+  const w = 68;
+  const h = 22;
+  const pad = 3;
+  const min = Math.min(...pts);
+  const max = Math.max(...pts);
+  const span = Math.max(1, max - min);
+  const coords = pts.map((v, idx) => {
+    const x = pts.length === 1 ? w / 2 : pad + (idx / (pts.length - 1)) * (w - pad * 2);
+    const y = h - pad - ((v - min) / span) * (h - pad * 2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(" ");
+  const stroke = isUp ? "#16a34a" : isDown ? "#dc2626" : "#64748b";
+  return `<svg class="stock-sparkline" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><polyline fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${coords}"/></svg>`;
+}
+
+export function buildStockMarketView(forPlayerIdx, inModal) {
+  const st = App.state;
+  const acts = App.actions || {};
+  const wrap = el("div", { class: "stock-view" + (inModal ? " in-modal" : "") });
+  if (!st || !st.stocks) return wrap;
+
+  const actorIdx = acts.actor !== null && acts.actor !== undefined ? acts.actor : st.current;
+  const viewIdx = typeof forPlayerIdx === "number" ? forPlayerIdx : actorIdx;
+  const viewingActor = viewIdx === actorIdx;
+  const canActMe = viewingActor && isActionAllowedForMe();
+  const emergency = st.phase === "awaiting_funds";
+  const holdings = (st.stock_holdings && st.stock_holdings[String(viewIdx)]) || {};
+  const maxShares = acts.stock_max_shares || 5;
+  const buyPrices = acts.stock_buy_prices || {};
+  const sellPrices = acts.stock_sell_prices || {};
+  const actorObj = st.players[viewIdx];
+  const cash = actorObj ? actorObj.cash : 0;
+
+  if (emergency && viewingActor) {
+    wrap.append(el("div", { class: "stock-banner emergency", text: "🚨 " + t("ui", "stock_emergency_banner") }));
+  } else {
+    const left = acts.stock_trades_left !== undefined ? acts.stock_trades_left : 0;
+    wrap.append(el("div", { class: "stock-banner info", text: tf("ui", "stock_trades_left", { n: String(viewingActor ? left : 0) }) }));
+  }
+
+  const defs = (App.meta && App.meta.stocks) || [
+    { id: "transit", icon: "🚄" },
+    { id: "energy", icon: "⚡" },
+    { id: "realestate", icon: "🏙️" },
+    { id: "techfin", icon: "💻" },
+  ];
+
+  const list = el("div", { class: "stock-list" });
+  for (const sdef of defs) {
+    const sid = sdef.id;
+    const sdata = st.stocks[sid] || { price: 100, prev_price: 100, history: [100], round_buyers: 0 };
+    const price = Number(sdata.price || 100);
+    const prev = Number(sdata.prev_price || price);
+    const pct = prev > 0 ? Math.round(((price - prev) * 100) / prev) : 0;
+    const isUp = price > prev;
+    const isDown = price < prev;
+    const held = Number(holdings[sid] || 0);
+    const buyPrice = buyPrices[sid] !== undefined ? Number(buyPrices[sid]) : price;
+    const sellPrice = sellPrices[sid] !== undefined ? Number(sellPrices[sid]) : price;
+    const slippage = Math.max(0, buyPrice - price);
+
+    const canBuyThis = canActMe && Boolean(acts.can_buy_stock) && held < maxShares && cash >= buyPrice;
+    const canSellThis = canActMe && Boolean(acts.can_sell_stock) && held > 0;
+
+    const chgText = (pct > 0 ? "+" : "") + pct + "%";
+    const card = el("div", { class: "stock-card" }, [
+      el("div", { class: "stock-card-main" }, [
+        el("div", { class: "stock-card-head" }, [
+          el("span", { class: "stock-icon", text: sdef.icon || "📈" }),
+          el("div", { class: "stock-title-wrap" }, [
+            el("div", { class: "stock-name", text: stockName(sid) }),
+            el("div", { class: "stock-desc", text: t("ui", "stock_desc_" + sid) }),
+          ]),
+        ]),
+        el("div", { class: "stock-quote" }, [
+          el("span", { html: stockSparklineSvg(sdata.history, isUp, isDown) }),
+          el("div", { class: "stock-price-col" }, [
+            el("span", { class: "stock-price", text: "$" + price }),
+            el("span", { class: "stock-chg " + (isUp ? "up" : isDown ? "down" : "flat"), text: chgText }),
+          ]),
+        ]),
+      ]),
+      el("div", { class: "stock-card-foot" }, [
+        el("div", { class: "stock-meta" }, [
+          el("span", { class: "stock-held", text: tf("ui", "stock_held_n", { n: String(held), max: String(maxShares) }) }),
+          slippage > 0 ? el("span", { class: "stock-slip", text: tf("ui", "stock_slippage_tip", { extra: String(slippage) }) }) : null,
+        ]),
+        el("div", { class: "stock-actions" }, [
+          el("button", {
+            type: "button",
+            class: "btn small primary stock-btn" + (canBuyThis ? "" : " btn-turn-locked"),
+            text: tf("ui", "stock_buy_btn", { price: String(buyPrice) }),
+            disabled: !canBuyThis,
+            onclick: canBuyThis ? async () => {
+              await postAction({ type: "buy_stock", stock: sid, shares: 1 });
+              if (inModal && !$("#modal-overlay").classList.contains("hidden")) openStockModal();
+            } : null,
+          }),
+          el("button", {
+            type: "button",
+            class: "btn small " + (emergency ? "warn" : "ghost") + " stock-btn" + (canSellThis ? "" : " btn-turn-locked"),
+            text: tf("ui", "stock_sell_btn", { price: String(sellPrice) }),
+            disabled: !canSellThis,
+            onclick: canSellThis ? async () => {
+              await postAction({ type: "sell_stock", stock: sid, shares: 1 });
+              if (inModal && !$("#modal-overlay").classList.contains("hidden")) {
+                if (App.state && App.state.phase !== "awaiting_funds" && emergency) hideModal();
+                else openStockModal();
+              }
+            } : null,
+          }),
+        ]),
+      ]),
+    ]);
+    list.append(card);
+  }
+  wrap.append(list);
+  return wrap;
+}
+
+export function openStockModal() {
+  const st = App.state;
+  if (!st || !(st.house_rules && st.house_rules.stock_market)) return;
+  const acts = App.actions || {};
+  const actorIdx = acts.actor !== null && acts.actor !== undefined ? acts.actor : st.current;
+  const body = buildStockMarketView(actorIdx, true);
+  body.append(el("div", { class: "modal-actions", style: "margin-top:12px" }, [
+    el("button", { class: "btn primary", type: "button", text: t("ui", "close"), onclick: hideModal }),
+  ]));
+  showModal("📈 " + t("ui", "stock_modal_title"), body);
 }
 
 export function showGameOverModal() {

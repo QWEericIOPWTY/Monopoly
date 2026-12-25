@@ -78,6 +78,7 @@ export function applyChrome() {
     $("#label-rule-quick-start").textContent = t("ui", "rule_quick_start");
     if ($("#label-rule-bankruptcy-unowned")) $("#label-rule-bankruptcy-unowned").textContent = t("ui", "rule_bankruptcy_unowned");
     if ($("#label-rule-rank-balance")) $("#label-rule-rank-balance").textContent = t("ui", "rule_rank_balance");
+    if ($("#label-rule-stock-market")) $("#label-rule-stock-market").textContent = t("ui", "rule_stock_market");
   }
   if ($("#theme-title")) {
     $("#theme-title").textContent = t("ui", "theme_title");
@@ -235,6 +236,7 @@ export async function startGame() {
           quick_start: Boolean($("#rule-quick-start") && $("#rule-quick-start").checked),
           bankruptcy_unowned: Boolean($("#rule-bankruptcy-unowned") && $("#rule-bankruptcy-unowned").checked),
           rank_balance: Boolean($("#rule-rank-balance") && $("#rule-rank-balance").checked),
+          stock_market: Boolean($("#rule-stock-market") && $("#rule-stock-market").checked),
         },
       }),
     });
