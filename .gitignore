@@ -13,3 +13,4 @@ cloudflared
 # OS files
 .DS_Store
 Thumbs.db
+.tmp.driveupload/
