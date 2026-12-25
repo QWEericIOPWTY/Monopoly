@@ -277,13 +277,17 @@ export function fitBoardToViewport() {
   if (vw <= 768) {
     const topEl = $("#topbar");
     const specEl = $("#spectator-bar");
+    const weBarEl = $("#world-event-bar-mobile");
+    const zoomEl = $("#board-zoom-bar");
     const dockEl = $("#mobile-dock");
     const topH = topEl ? topEl.getBoundingClientRect().height : 48;
     const specH = (specEl && !specEl.classList.contains("hidden")) ? specEl.getBoundingClientRect().height : 0;
+    const weH = (weBarEl && !weBarEl.classList.contains("hidden")) ? weBarEl.getBoundingClientRect().height : 0;
+    const zoomH = zoomEl ? zoomEl.getBoundingClientRect().height + 8 : 38;
     syncMobileDockHeight();
     const dockH = dockEl && dockEl.offsetHeight ? dockEl.getBoundingClientRect().height : 84;
     const availW = Math.max(260, vw - 10);
-    const availH = Math.max(260, vh - topH - specH - dockH - 14);
+    const availH = Math.max(240, vh - topH - specH - weH - zoomH - dockH - 12);
     const size = Math.floor(Math.min(availW, availH));
     wrap.style.width = size + "px";
     wrap.style.height = size + "px";

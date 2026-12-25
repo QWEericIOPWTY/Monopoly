@@ -1,0 +1,10 @@
+cloudflared.exe
+cloudflared
+saves/
+tests/
+.git/
+__pycache__/
+*.pyc
+*.bat
+*.command
+*.tmp

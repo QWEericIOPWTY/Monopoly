@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*.tmp
+
+# Local game saves
+saves/
+
+# Local tunnel binary
+cloudflared.exe
+cloudflared
+
+# OS files
+.DS_Store
+Thumbs.db

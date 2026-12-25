@@ -255,12 +255,13 @@ main { padding: 14px 16px 20px; }
 }
 
 /* 11x11 exact Monopoly proportion: corners 1.48fr, 9 edges 1fr each => total 11.96fr */
+/* Use minmax(0, ...) so cell contents can NEVER stretch rows and clip the bottom row */
 .board {
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-columns: 1.48fr repeat(9, 1fr) 1.48fr;
-  grid-template-rows: 1.48fr repeat(9, 1fr) 1.48fr;
+  grid-template-columns: minmax(0, 1.48fr) repeat(9, minmax(0, 1fr)) minmax(0, 1.48fr);
+  grid-template-rows: minmax(0, 1.48fr) repeat(9, minmax(0, 1fr)) minmax(0, 1.48fr);
   background: var(--board-center);
 }
 
@@ -478,6 +479,8 @@ main { padding: 14px 16px 20px; }
 /* Board Cells (Blueprint Layout + Vibrant Colors) */
 .cell {
   position: relative;
+  min-width: 0;
+  min-height: 0;
   background: var(--board-cell);
   border: 1px solid var(--outline);
   display: flex;
@@ -3611,15 +3614,40 @@ html[data-theme="dark"] .pcard .prop-chip:hover {
   }
   .cell.left.owned-cell .body,
   .cell.right.owned-cell .body {
-    padding-bottom: 12px;
+    padding: 1px 1px 9px;
+    gap: 0.5px;
+    justify-content: flex-start;
+  }
+  .cell.left.owned-cell .name,
+  .cell.right.owned-cell .name {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: clamp(5px, 1.35cqw, 8px);
+    line-height: 1.05;
+  }
+  .cell.left.owned-cell .price,
+  .cell.right.owned-cell .price {
+    font-size: clamp(5px, 1.25cqw, 7.5px);
+    line-height: 1;
+    padding: 0 2px;
   }
   .cell.top:not(.has-band).owned-cell .body,
   .cell.bottom:not(.has-band).owned-cell .body {
-    padding-top: 12px;
+    padding-top: 10px;
   }
   .cell .owner-tag {
-    font-size: 6.5px;
-    padding: 1px 2.5px;
+    font-size: 5.5px;
+    padding: 1px 2px;
+    line-height: 1;
+    bottom: 1px;
+  }
+  .cell.bottom.has-band .owner-tag,
+  .cell.top:not(.has-band).owned-cell .owner-tag,
+  .cell.bottom:not(.has-band).owned-cell .owner-tag {
+    top: 1px;
+    bottom: auto;
   }
 }
 
