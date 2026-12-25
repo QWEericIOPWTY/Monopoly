@@ -42,9 +42,6 @@ export function renderPlayers() {
     top.append(el("span", { text: p.name }));
     if (p.index === myClaimedSeat()) top.append(el("span", { class: "lan-seat-badge", text: "📱 YOU" }));
     if (p.index === st.current && st.phase !== "game_over") top.append(el("span", { class: "tag current-tag", text: t("ui", "current_tag") }));
-    if (st.house_rules && st.house_rules.see_the_sights && p.alive && (p.laps || 0) < 1) {
-      top.append(el("span", { class: "tag sightseeing-tag", text: "👀 " + t("ui", "sightseeing_tag") }));
-    }
     if (p.index === debtor) top.append(el("span", { class: "tag debtor-tag", text: t("ui", "debtor_tag") }));
     if (!p.alive) top.append(el("span", { class: "tag", text: t("ui", "bankrupt") }));
     card.append(top);

@@ -16,7 +16,6 @@ class Player:
     jail_turns: int = 0
     jail_cards: list[dict[str, str]] = field(default_factory=list)
     alive: bool = True
-    laps: int = 0
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -29,7 +28,6 @@ class Player:
             "jail_turns": self.jail_turns,
             "jail_cards": [dict(c) for c in self.jail_cards],
             "alive": self.alive,
-            "laps": self.laps,
         }
 
     @classmethod
@@ -44,7 +42,6 @@ class Player:
             jail_turns=int(data["jail_turns"]),
             jail_cards=[{"deck": str(c["deck"]), "id": str(c["id"])} for c in data.get("jail_cards", [])],
             alive=bool(data.get("alive", True)),
-            laps=int(data.get("laps", 0) or 0),
         )
 
 

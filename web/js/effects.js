@@ -106,14 +106,17 @@ export function showCardReveal(ev) {
   $("#card-reveal-icon").textContent = deck === "community" ? "🧰" : "❓";
   $("#card-reveal-deck").textContent = t("decks", deck);
   $("#card-reveal-player").textContent = playerName(ev.params.player);
-  $("#card-reveal-text").textContent = cardText(ev.params.card);
+  const cardStr = cardText(ev.params.card);
+  $("#card-reveal-text").textContent = cardStr;
   const observer = isObserverForEvent(ev.params ? ev.params.player : null);
+  const hasNums = /[\d$]/.test(cardStr);
+  const autoMs = hasNums ? 4600 : 3000;
   if (observer) {
     $("#card-reveal-ok").textContent = t("ui", "card_ok") + " · " + t("ui", "popup_auto_close");
-    startPopupAutoBar("#card-auto-bar", 3000);
+    startPopupAutoBar("#card-auto-bar", autoMs);
     App.cardAutoTimer = setTimeout(() => {
       hideCardReveal();
-    }, 3000);
+    }, autoMs);
   } else {
     $("#card-reveal-ok").textContent = t("ui", "card_ok");
     stopPopupAutoBar("#card-auto-bar");
@@ -189,6 +192,50 @@ export function buildSettlementNode(settlement) {
   return wrap.childNodes.length ? wrap : null;
 }
 
+export function buildOrderRollsNode(rounds, orderStr) {
+  if (!Array.isArray(rounds) || !rounds.length) return null;
+  const wrap = el("div", { class: "we-settlement order-rolls-box" });
+  for (const r of rounds) {
+    const lbl = r.is_tiebreak
+      ? tf("ui", "order_tiebreak_round", { n: String(r.round) })
+      : t("ui", "order_initial_round");
+    wrap.append(el("div", { class: "we-sett-rule", text: lbl }));
+    const list = el("div", { class: "we-sett-list", style: "margin-bottom:6px" });
+    for (const item of (r.rolls || [])) {
+      const d = Array.isArray(item.dice) ? `${item.dice[0]}+${item.dice[1]}` : "";
+      list.append(el("div", { class: "we-sett-row" }, [
+        el("span", { class: "we-sett-who" }, [
+          el("span", { class: "turn-dot", style: "background:" + (item.color || "#64748b") }),
+          el("span", { text: item.name }),
+        ]),
+        el("span", { class: "we-sett-val neutral", text: `🎲 ${d} = ${item.total}` }),
+      ]));
+    }
+    wrap.append(list);
+  }
+  if (orderStr) {
+    wrap.append(el("div", { class: "order-final-line", text: "🏁 " + orderStr }));
+  }
+  return wrap;
+}
+
+export function showTurnOrderPopup(rounds, orderStr) {
+  if (!Array.isArray(rounds) || !rounds.length) return;
+  App.popupQueue.push({
+    kind: "event",
+    player: null,
+    theme: "theme-world-active",
+    icon: "🎲",
+    titleKey: "popup_order_title",
+    subKey: "popup_order_sub",
+    amountText: "",
+    orderRolls: { rounds, orderStr },
+    autoMs: 5600,
+    sound: () => Sound.roll(),
+  });
+  showNextPopup();
+}
+
 export function showEventPopup(item) {
   if (App.eventAutoTimer) {
     clearTimeout(App.eventAutoTimer);
@@ -212,16 +259,21 @@ export function showEventPopup(item) {
   const detBox = $("#event-banner-details");
   if (detBox) {
     detBox.innerHTML = "";
-    const sNode = item.settlement ? buildSettlementNode(item.settlement) : null;
-    if (sNode) {
-      detBox.append(sNode);
+    const detailNode = item.orderRolls
+      ? buildOrderRollsNode(item.orderRolls.rounds, item.orderRolls.orderStr)
+      : (item.settlement ? buildSettlementNode(item.settlement) : null);
+    if (detailNode) {
+      detBox.append(detailNode);
       detBox.classList.remove("hidden");
     } else {
       detBox.classList.add("hidden");
     }
   }
   const observer = isObserverForEvent(item.player);
-  const autoMs = item.autoMs || (observer ? 2400 : 2800);
+  const subTextVal = ($("#event-banner-sub") && $("#event-banner-sub").textContent) || "";
+  const hasNums = Boolean(item.amountText || item.settlement || item.orderRolls || /[\d$]/.test(subTextVal));
+  const defaultMs = (item.settlement || item.orderRolls) ? 5400 : (hasNums ? 4500 : (observer ? 2600 : 2800));
+  const autoMs = item.autoMs || defaultMs;
   $("#event-banner-ok").textContent = observer
     ? (t("ui", "card_ok") + " · " + t("ui", "popup_auto_close"))
     : t("ui", "card_ok");
@@ -266,7 +318,7 @@ const BROADCAST_META = {
   assets_released: { icon: "💥", kind: "bad" },
   player_auction_started: { icon: "🔨", kind: "special" },
   rare_windfall: { icon: "🛢️", kind: "money" },
-  sightseeing_skip: { icon: "👀", kind: "info" },
+  turn_order_rolled: { icon: "🎲", kind: "special" },
   free_parking_jackpot: { icon: "🏆", kind: "special" },
   trade_proposed: { icon: "🤝", kind: "special" },
   trade_countered: { icon: "🔄", kind: "special" },
@@ -441,6 +493,19 @@ export function triggerEffectsForEvents(newEvents, prevPlayers) {
         settlement: sett,
         autoMs: sett && sett.items && sett.items.length ? 4800 : 3600,
         sound: () => evId === "oil_strike" ? Sound.win() : Sound.worldEvent(false),
+      });
+    } else if (ev.type === "turn_order_rolled") {
+      App.popupQueue.push({
+        kind: "event",
+        player: null,
+        theme: "theme-world-active",
+        icon: "🎲",
+        titleKey: "popup_order_title",
+        subKey: "popup_order_sub",
+        amountText: "",
+        orderRolls: { rounds: p.rounds || [], orderStr: p.order || "" },
+        autoMs: 5600,
+        sound: () => Sound.roll(),
       });
     } else if (ev.type === "rare_windfall") {
       App.popupQueue.push({

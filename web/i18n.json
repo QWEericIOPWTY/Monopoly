@@ -1816,15 +1816,25 @@
       "en": "Rule: Ultra-rare jackpot! Lucky player strikes oil",
       "ru": "Правило: редкое событие! Счастливчик нашёл нефть"
     },
-    "rule_see_the_sights": {
-      "zh": "首圈观光期（走完 1 圈才能买地）",
-      "en": "See the Sights (1 full lap before buying)",
-      "ru": "Первый круг без покупок (See the Sights)"
+    "popup_order_title": {
+      "zh": "开局掷骰定顺序",
+      "en": "Opening Roll-Off",
+      "ru": "Жеребьёвка хода"
     },
-    "sightseeing_tag": {
-      "zh": "首圈观光",
-      "en": "Lap 1",
-      "ru": "1-й круг"
+    "popup_order_sub": {
+      "zh": "点数最大者优先出发（同点玩家加赛决胜）",
+      "en": "Highest roll goes first (ties broken by re-roll)",
+      "ru": "Первым ходит наибольший бросок (при ничьей — переброс)"
+    },
+    "order_initial_round": {
+      "zh": "第 1 轮掷骰",
+      "en": "Round 1 Roll",
+      "ru": "Раунд 1"
+    },
+    "order_tiebreak_round": {
+      "zh": "同点加赛（第 {n} 轮）",
+      "en": "Tie-breaker (Round {n})",
+      "ru": "Переброс (Раунд {n})"
     }
   },
   "spaces": {
@@ -2579,10 +2589,10 @@
       "en": "🛢️ Rare jackpot! {player} struck oil and won ${amount}!",
       "ru": "🛢️ Редкая удача! {player} нашёл нефть и получил ${amount}!"
     },
-    "sightseeing_skip": {
-      "zh": "👀 {player} 处于首圈观光期，经过 {space} 暂不可购买",
-      "en": "👀 {player} is on the sightseeing lap — cannot buy {space} yet",
-      "ru": "👀 {player} на обзорном круге — пока нельзя купить {space}"
+    "turn_order_rolled": {
+      "zh": "🎲 开局掷骰定顺序：{order}",
+      "en": "🎲 Opening turn order: {order}",
+      "ru": "🎲 Порядок ходов: {order}"
     }
   },
   "actions": {

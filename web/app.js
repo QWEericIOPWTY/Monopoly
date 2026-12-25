@@ -3,7 +3,7 @@ import { App, $, $$, LS_LANG, VIBRANT_PLAYER_COLORS, TOKEN_IDS } from "./js/stat
 import { loadSoundPref, toggleSound } from "./js/audio.js";
 import { t, detectLang, saveGameSeen, setLang, errorText } from "./js/i18n.js";
 import { toast, hideToast, api, postAction, setBusyUI, updateHostGuestFlags, updateLanButtonState, startLanPolling, sendEmote, sendChatMessage, syncChatFromList, syncLatestStateFromServer, reconnectSSE } from "./js/network.js";
-import { clearAnimTimers, hideCardReveal, hideEventPopup, triggerEffectsForEvents, triggerYourTurnAlert } from "./js/effects.js";
+import { clearAnimTimers, hideCardReveal, hideEventPopup, triggerEffectsForEvents, triggerYourTurnAlert, showTurnOrderPopup } from "./js/effects.js";
 import { buildBoard, updateBoard, clampBoardPan, applyBoardZoom, fitBoardToViewport } from "./js/board.js";
 import { renderPlayers, renderAssetsManager, setSideTab, renderCenter, renderLog, renderSpectatorBar, myClaimedSeat, isActionAllowedForMe, syncMobileActionBar, syncMobileDockHeight, setMobileDrawer } from "./js/panels.js";
 import { syncOverlayViewport, hideModal, exitTradePeek, showGameOverModal, openSaveSlotsModal, openLanModal, openGuestSeatModal, openCloudInviteModal, openMobileMoreModal, exportSave, importSaveFile } from "./js/modals.js";
@@ -77,6 +77,9 @@ export function applyPayload(payload, animate) {
   }
   if (animate && newEvents.length) {
     triggerEffectsForEvents(newEvents, prevPlayers);
+  } else if (!animate && App.state && App.state.version === 0 && Array.isArray(App.state.order_rolls) && App.state.order_rolls.length && prevSeq === 0) {
+    const orderStr = App.state.players.map((pl) => pl.name).join(" → ");
+    showTurnOrderPopup(App.state.order_rolls, orderStr);
   }
   if (App.isGuest && App.state && (gameChanged || (!prevHadState && myClaimedSeat() === null))) {
     if (gameChanged) toast(t("ui", "new_game_reselect"), false);

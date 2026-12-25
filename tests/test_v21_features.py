@@ -124,37 +124,35 @@ class TestV21Rules(unittest.TestCase):
         self.assertIn(bonus, (350, 450, 500))
         self.assertEqual(g.players[lucky].cash, 1500 + bonus)
 
-    def test_see_the_sights_requires_one_full_lap_before_buying(self):
-        g = _mk(2, house_rules={"see_the_sights": True, "auctions": True})
-        self.assertEqual(g.players[0].laps, 0)
-        # Lap 0: lands on space 3 (Baltic Ave, unowned) -> cannot buy, no auction triggered
-        set_dice(g, (1, 2))
-        g.apply_action({"type": "roll"})
-        self.assertEqual(g.players[0].position, 3)
-        self.assertEqual(g.phase, "awaiting_turn_end")
-        self.assertIsNone(g.props[3].owner)
-        self.assertIsNone(g.auction)
-        self.assertTrue(any(e["type"] == "sightseeing_skip" and e["params"]["space"] == 3 for e in g.events))
+    def test_roll_for_order_with_tiebreaker(self):
+        # Construct deterministic RNG that produces a tie between P1 and P2 in round 1:
+        # P1: 4+4=8, P2: 3+5=8, P3: 1+2=3 -> tiebreaker between P1 (2+2=4) & P2 (5+6=11) -> order: P2, P1, P3
+        class _SeqRng(random.Random):
+            def __init__(self, vals):
+                super().__init__(0)
+                self._it = iter(vals)
+            def randint(self, a, b):
+                try:
+                    return next(self._it)
+                except StopIteration:
+                    return super().randint(a, b)
 
-        # Complete lap 1 by passing GO: from 38 roll 1+2=3 -> lands on space 1 (Mediterranean Ave)
-        g.apply_action({"type": "end_turn"})
-        set_dice(g, (1, 2))
-        g.apply_action({"type": "roll"})
-        g.apply_action({"type": "end_turn"})
-
-        g.players[0].position = 38
-        set_dice(g, (1, 2))
-        g.apply_action({"type": "roll"})
-        self.assertEqual(g.players[0].laps, 1)
-        self.assertEqual(g.players[0].position, 1)
-        self.assertEqual(g.phase, "awaiting_buy")
-        g.apply_action({"type": "buy"})
-        self.assertEqual(g.props[1].owner, 0)
-
-        # Snapshot preserves laps
+        rng = _SeqRng([4, 4, 3, 5, 1, 2, 2, 2, 5, 6])
+        players = [
+            {"name": "P1", "color": "#ef4444"},
+            {"name": "P2", "color": "#2563eb"},
+            {"name": "P3", "color": "#22c55e"},
+        ]
+        g = Game(players=players, mode="standard", rng=rng, roll_for_order=True)
+        self.assertEqual([p.name for p in g.players], ["P2", "P1", "P3"])
+        self.assertEqual(len(g.order_rolls), 2)
+        self.assertFalse(g.order_rolls[0]["is_tiebreak"])
+        self.assertTrue(g.order_rolls[1]["is_tiebreak"])
+        self.assertEqual([r["name"] for r in g.order_rolls[1]["rolls"]], ["P1", "P2"])
+        self.assertTrue(any(e["type"] == "turn_order_rolled" for e in g.events))
+        # Snapshot preserves order_rolls
         g2 = Game.from_snapshot(g.to_snapshot())
-        self.assertEqual(g2.players[0].laps, 1)
-        self.assertEqual(g2.players[1].laps, 0)
+        self.assertEqual(g2.order_rolls, g.order_rolls)
 
 
 class TestV21ChatAndEmotes(unittest.TestCase):
@@ -164,7 +162,7 @@ class TestV21ChatAndEmotes(unittest.TestCase):
         self.port = self.srv.server_address[1]
         self.thread = threading.Thread(target=self.srv.serve_forever, daemon=True)
         self.thread.start()
-        self._req("POST", "/api/new-game", {"players": [{"name": "Alice", "color": "#ef4444"}, {"name": "Bob", "color": "#2563eb"}]})
+        self._req("POST", "/api/new-game", {"players": [{"name": "Alice", "color": "#ef4444"}, {"name": "Bob", "color": "#2563eb"}], "rollForOrder": False})
 
     def tearDown(self):
         self.srv.shutdown()

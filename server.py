@@ -369,6 +369,7 @@ class App:
             theme=theme,
             turn_timer=turn_timer,
             world_events=world_events,
+            roll_for_order=bool(body.get("rollForOrder", False)),
         )
         self.game = game
         self.game_id = secrets.token_hex(6)

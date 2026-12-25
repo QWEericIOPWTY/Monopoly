@@ -78,7 +78,6 @@ export function applyChrome() {
     $("#label-rule-quick-start").textContent = t("ui", "rule_quick_start");
     if ($("#label-rule-bankruptcy-unowned")) $("#label-rule-bankruptcy-unowned").textContent = t("ui", "rule_bankruptcy_unowned");
     if ($("#label-rule-rank-balance")) $("#label-rule-rank-balance").textContent = t("ui", "rule_rank_balance");
-    if ($("#label-rule-see-the-sights")) $("#label-rule-see-the-sights").textContent = t("ui", "rule_see_the_sights");
   }
   if ($("#theme-title")) {
     $("#theme-title").textContent = t("ui", "theme_title");
@@ -228,6 +227,7 @@ export async function startGame() {
         roundLimit: rounds,
         turnTimer: parseInt(($("#turn-timer-select") && $("#turn-timer-select").value) || "0", 10) || 0,
         worldEvents: ($("#world-events-select") && $("#world-events-select").value) || "off",
+        rollForOrder: true,
         houseRules: {
           auctions: Boolean($("#rule-auctions") && $("#rule-auctions").checked),
           free_parking_jackpot: Boolean($("#rule-free-parking") && $("#rule-free-parking").checked),
@@ -235,7 +235,6 @@ export async function startGame() {
           quick_start: Boolean($("#rule-quick-start") && $("#rule-quick-start").checked),
           bankruptcy_unowned: Boolean($("#rule-bankruptcy-unowned") && $("#rule-bankruptcy-unowned").checked),
           rank_balance: Boolean($("#rule-rank-balance") && $("#rule-rank-balance").checked),
-          see_the_sights: Boolean($("#rule-see-the-sights") && $("#rule-see-the-sights").checked),
         },
       }),
     });

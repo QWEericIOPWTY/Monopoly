@@ -73,7 +73,6 @@ DEFAULT_HOUSE_RULES: dict[str, bool] = {
     "quick_start": False,
     "bankruptcy_unowned": False,
     "rank_balance": False,
-    "see_the_sights": False,
 }
 
 DECISION_PHASES = ("awaiting_roll", "awaiting_jail_choice", "awaiting_buy", "awaiting_turn_end")
@@ -137,6 +136,7 @@ class Game:
         theme: str = "us",
         turn_timer: int = 0,
         world_events: str = "off",
+        roll_for_order: bool = False,
     ):
         if mode not in MODE_FEATURES:
             raise GameError("invalid_mode")
@@ -153,11 +153,20 @@ class Game:
         self.round_limit = int(round_limit)
         self.rng = rng if rng is not None else random.Random()
 
-        self.players: list[Player] = []
+        normalized_players: list[dict[str, str]] = []
         for i, p in enumerate(players):
             name = str(p.get("name") or f"P{i + 1}").strip()[:24] or f"P{i + 1}"
             color = str(p.get("color") or DEFAULT_COLORS[i % len(DEFAULT_COLORS)])
-            self.players.append(Player(index=i, name=name, color=color, cash=self.starting_cash))
+            normalized_players.append({"name": name, "color": color})
+
+        self.order_rolls: list[dict[str, Any]] = []
+        if roll_for_order and len(normalized_players) >= 2:
+            normalized_players, self.order_rolls = self._roll_turn_order(normalized_players)
+
+        self.players: list[Player] = [
+            Player(index=i, name=p["name"], color=p["color"], cash=self.starting_cash)
+            for i, p in enumerate(normalized_players)
+        ]
 
         self.props: dict[int, PropertyState] = {i: PropertyState() for i in PROPERTY_INDEXES}
         self.bank_houses = START_HOUSES
@@ -215,8 +224,50 @@ class Game:
                     self._emit("quick_start_dealt", {"player": p.index, "space": idx})
 
         self._record_net_worth_snapshot(0)
+        if self.order_rolls:
+            self._emit("turn_order_rolled", {
+                "order": " → ".join(p.name for p in self.players),
+                "rounds": self.order_rolls,
+            })
         self._emit("round_start", {"round": 1})
         self._begin_turn()
+
+    def _roll_turn_order(self, candidates: list[dict[str, str]]) -> tuple[list[dict[str, str]], list[dict[str, Any]]]:
+        """Determine starting turn order via 2d6 roll-off; tied subsets re-roll among themselves."""
+        rounds_log: list[dict[str, Any]] = []
+
+        def _rank_group(group: list[dict[str, str]], is_tiebreak: bool, depth: int) -> list[dict[str, str]]:
+            if len(group) <= 1:
+                return list(group)
+            if depth > 20:
+                return list(group)
+            entries: list[tuple[int, int, int, dict[str, str]]] = []
+            roll_records: list[dict[str, Any]] = []
+            for p in group:
+                d1, d2 = self._roll_dice()
+                tot = d1 + d2
+                entries.append((tot, d1, d2, p))
+                roll_records.append({"name": p["name"], "color": p["color"], "dice": [d1, d2], "total": tot})
+            rounds_log.append({
+                "round": len(rounds_log) + 1,
+                "is_tiebreak": is_tiebreak,
+                "rolls": roll_records,
+            })
+            # Bucket by total descending; only tied buckets re-roll
+            buckets: dict[int, list[dict[str, str]]] = {}
+            for tot, _, _, p in entries:
+                buckets.setdefault(tot, []).append(p)
+            ordered: list[dict[str, str]] = []
+            for tot in sorted(buckets.keys(), reverse=True):
+                sub = buckets[tot]
+                if len(sub) > 1:
+                    ordered.extend(_rank_group(sub, True, depth + 1))
+                else:
+                    ordered.extend(sub)
+            return ordered
+
+        final_order = _rank_group(candidates, False, 0)
+        return final_order, rounds_log
 
     # ------------------------------------------------------------------
     # Events & helpers
@@ -995,7 +1046,6 @@ class Game:
         if self._active_event_id() == "spring_festival_rush":
             amount += 100
         self.players[player_idx].cash += amount
-        self.players[player_idx].laps += 1
         self._emit("passed_go", {"player": player_idx, "amount": amount})
 
     def _exec_move_forward(self, tok: dict[str, Any]) -> None:
@@ -1026,14 +1076,11 @@ class Game:
         if sp.is_property:
             st = self.props[space_idx]
             if st.owner is None:
-                if self.house_rules.get("see_the_sights") and player.laps < 1:
-                    self._emit("sightseeing_skip", {"player": player_idx, "space": space_idx})
-                else:
-                    tokens.append({"op": "finish_landing", "double": double})
-                    self.continuations[0:0] = tokens
-                    self.buy_space = space_idx
-                    self.phase = "awaiting_buy"
-                    return
+                tokens.append({"op": "finish_landing", "double": double})
+                self.continuations[0:0] = tokens
+                self.buy_space = space_idx
+                self.phase = "awaiting_buy"
+                return
             if st.owner != player_idx:
                 if st.mortgaged:
                     self._emit("rent_mortgaged", {"player": player_idx, "space": space_idx})
@@ -2276,6 +2323,7 @@ class Game:
             "pending_trade": dict(self.pending_trade) if self.pending_trade is not None else None,
             "auction": dict(self.auction) if self.auction is not None else None,
             "player_auctions_this_turn": self.player_auctions_this_turn,
+            "order_rolls": copy.deepcopy(self.order_rolls),
             "rng": self._rng_state_json(),
         }
 
@@ -2338,6 +2386,8 @@ class Game:
         raw_auction = snapshot.get("auction")
         game.auction = dict(raw_auction) if isinstance(raw_auction, dict) else None
         game.player_auctions_this_turn = int(snapshot.get("player_auctions_this_turn", 0) or 0)
+        raw_or = snapshot.get("order_rolls")
+        game.order_rolls = copy.deepcopy(raw_or) if isinstance(raw_or, list) else []
         game.events = list(events or [])
         rng = random.Random()
         rng_state = snapshot.get("rng")
