@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: monopoly-cloud
+    runtime: python
+    plan: free
+    buildCommand: python --version
+    startCommand: python -u server.py --cloud
+    healthCheckPath: /healthz
+    envVars:
+      - key: MONOPOLY_CLOUD
+        value: "1"
+      - key: PYTHON_VERSION
+        value: 3.12.7

@@ -1,0 +1,3108 @@
+{
+  "languages": [
+    "zh",
+    "en",
+    "ru"
+  ],
+  "default_language": "zh",
+  "ui": {
+    "title": {
+      "zh": "大富翁 Monopoly",
+      "en": "Monopoly",
+      "ru": "Монополия"
+    },
+    "new_game": {
+      "zh": "新游戏",
+      "en": "New game",
+      "ru": "Новая игра"
+    },
+    "export_save": {
+      "zh": "导出存档",
+      "en": "Export save",
+      "ru": "Экспорт сохранения"
+    },
+    "import_save": {
+      "zh": "导入存档",
+      "en": "Import save",
+      "ru": "Импорт сохранения"
+    },
+    "language": {
+      "zh": "语言",
+      "en": "Language",
+      "ru": "Язык"
+    },
+    "loading": {
+      "zh": "加载中…",
+      "en": "Loading…",
+      "ru": "Загрузка…"
+    },
+    "load_failed": {
+      "zh": "无法连接本地服务，请确认 server.py 正在运行",
+      "en": "Cannot reach the local server; make sure server.py is running",
+      "ru": "Нет связи с локальным сервером: проверьте, что server.py запущен"
+    },
+    "autosave_hint": {
+      "zh": "关闭服务后未手动存档的对局将自动清空；如需保留进度，请点右上角「💾 存档」",
+      "en": "Unsaved games are discarded when the server stops. Use Save / Load to keep progress.",
+      "ru": "Несохранённая игра сбрасывается после выхода. Используйте «Сохранения» для записи."
+    },
+    "setup_title": {
+      "zh": "创建新对局",
+      "en": "New game setup",
+      "ru": "Новая игра"
+    },
+    "players": {
+      "zh": "玩家",
+      "en": "Players",
+      "ru": "Игроки"
+    },
+    "player_n": {
+      "zh": "玩家 {n}",
+      "en": "Player {n}",
+      "ru": "Игрок {n}"
+    },
+    "player_count": {
+      "zh": "玩家人数",
+      "en": "Number of players",
+      "ru": "Количество игроков"
+    },
+    "mode": {
+      "zh": "规则模式",
+      "en": "Rule mode",
+      "ru": "Режим правил"
+    },
+    "mode_simple": {
+      "zh": "简化版",
+      "en": "Simple",
+      "ru": "Упрощённый"
+    },
+    "mode_simple_desc": {
+      "zh": "棋盘、买地、收租、卡牌、监狱与破产；不含建房与抵押",
+      "en": "Board, buying, rent, cards, jail and bankruptcy; no building or mortgage",
+      "ru": "Поле, покупка, аренда, карты, тюрьма и банкротство; без строительства и залога"
+    },
+    "mode_standard": {
+      "zh": "标准核心",
+      "en": "Standard",
+      "ru": "Стандартный"
+    },
+    "mode_standard_desc": {
+      "zh": "增加建房、卖房、抵押与赎回（赎回无息），使用完整牌组",
+      "en": "Adds building, selling, mortgage and redemption (no interest); full decks",
+      "ru": "Добавляет строительство, продажу, залог и выкуп (без процентов); полные колоды"
+    },
+    "mode_full": {
+      "zh": "完整版",
+      "en": "Full",
+      "ru": "Полный"
+    },
+    "mode_full_desc": {
+      "zh": "标准核心 + 32 房 / 12 旅馆限量 + 赎回 10% 利息",
+      "en": "Standard plus 32 houses / 12 hotels limit and 10% redemption interest",
+      "ru": "Стандартный + лимит 32 дома / 12 отелей и 10% процент при выкупе"
+    },
+    "starting_cash": {
+      "zh": "初始资金",
+      "en": "Starting cash",
+      "ru": "Начальный капитал"
+    },
+    "round_limit": {
+      "zh": "回合上限（轮）",
+      "en": "Round limit",
+      "ru": "Лимит раундов"
+    },
+    "start_game": {
+      "zh": "开始游戏",
+      "en": "Start game",
+      "ru": "Начать игру"
+    },
+    "setup_hint": {
+      "zh": "2–4 名玩家在同一设备上轮流操作",
+      "en": "2–4 players take turns on one device",
+      "ru": "2–4 игрока по очереди на одном устройстве"
+    },
+    "confirm_new_game": {
+      "zh": "开始新对局将丢弃当前未保存的进度，确定吗？",
+      "en": "Starting a new game will discard current unsaved progress. Continue?",
+      "ru": "Новая игра сбросит несохранённый прогресс. Продолжить?"
+    },
+    "round_n": {
+      "zh": "第 {round} 轮",
+      "en": "Round {round}",
+      "ru": "Раунд {round}"
+    },
+    "turn_of": {
+      "zh": "{player} 的回合",
+      "en": "{player}'s turn",
+      "ru": "Ход игрока {player}"
+    },
+    "phase_awaiting_roll": {
+      "zh": "点击“掷骰”开始回合",
+      "en": "Roll the dice to start your turn",
+      "ru": "Бросьте кубики, чтобы начать ход"
+    },
+    "phase_awaiting_jail_choice": {
+      "zh": "你在监狱中：可尝试掷双骰、支付 $50 保释或使用出狱卡",
+      "en": "You are in jail: roll for doubles, pay the $50 fine, or use a Get Out of Jail Free card",
+      "ru": "Вы в тюрьме: попробуйте дубль, заплатите $50 или используйте карту освобождения"
+    },
+    "phase_awaiting_buy": {
+      "zh": "是否购买 {space}（${price}）？",
+      "en": "Buy {space} for ${price}?",
+      "ru": "Купить {space} за ${price}?"
+    },
+    "phase_awaiting_turn_end": {
+      "zh": "本回合行动结束；可整理资产后结束回合",
+      "en": "Your actions are done; manage assets, then end the turn",
+      "ru": "Действия завершены; управляйте активами и завершите ход"
+    },
+    "phase_awaiting_funds": {
+      "zh": "{player} 需支付 ${amount}，现金不足：请出售建筑、抵押地产，或宣告破产",
+      "en": "{player} owes ${amount} but lacks cash: sell buildings, mortgage property, or declare bankruptcy",
+      "ru": "{player} должен заплатить ${amount}, но не хватает средств: продайте постройки, заложите имущество или объявите банкротство"
+    },
+    "phase_awaiting_funds_transfer": {
+      "zh": "{player} 需为 {space} 支付过户利息 ${amount}：请筹款，或放弃该地产",
+      "en": "{player} must pay a ${amount} transfer fee for {space}: raise funds or forfeit the property",
+      "ru": "{player} должен заплатить ${amount} за перевод {space}: найдите средства или откажитесь от имущества"
+    },
+    "phase_game_over": {
+      "zh": "对局结束",
+      "en": "Game over",
+      "ru": "Игра окончена"
+    },
+    "btn_roll": {
+      "zh": "掷骰",
+      "en": "Roll dice",
+      "ru": "Бросить кубики"
+    },
+    "btn_roll_jail": {
+      "zh": "尝试掷双骰",
+      "en": "Roll for doubles",
+      "ru": "Бросить на дубль"
+    },
+    "btn_pay_bail": {
+      "zh": "支付 $50 保释",
+      "en": "Pay $50 bail",
+      "ru": "Заплатить $50 залог"
+    },
+    "btn_use_jail_card": {
+      "zh": "使用出狱卡",
+      "en": "Use jail card",
+      "ru": "Использовать карту"
+    },
+    "btn_buy": {
+      "zh": "购买（${price}）",
+      "en": "Buy (${price})",
+      "ru": "Купить (${price})"
+    },
+    "btn_skip_buy": {
+      "zh": "放弃购买",
+      "en": "Skip purchase",
+      "ru": "Отказаться"
+    },
+    "btn_end_turn": {
+      "zh": "结束回合",
+      "en": "End turn",
+      "ru": "Завершить ход"
+    },
+    "btn_build": {
+      "zh": "建房（${cost}）",
+      "en": "Build house (${cost})",
+      "ru": "Построить дом (${cost})"
+    },
+    "btn_build_hotel": {
+      "zh": "建旅馆（${cost}）",
+      "en": "Build hotel (${cost})",
+      "ru": "Построить отель (${cost})"
+    },
+    "btn_sell_building": {
+      "zh": "卖房（+${amount}）",
+      "en": "Sell house (+${amount})",
+      "ru": "Продать дом (+${amount})"
+    },
+    "btn_sell_hotel": {
+      "zh": "出售旅馆（+${amount}）",
+      "en": "Sell hotel (+${amount})",
+      "ru": "Продать отель (+${amount})"
+    },
+    "btn_mortgage": {
+      "zh": "抵押（+${amount}）",
+      "en": "Mortgage (+${amount})",
+      "ru": "Заложить (+${amount})"
+    },
+    "btn_unmortgage": {
+      "zh": "赎回（−${amount}）",
+      "en": "Redeem (−${amount})",
+      "ru": "Выкупить (−${amount})"
+    },
+    "btn_declare_bankruptcy": {
+      "zh": "宣告破产",
+      "en": "Declare bankruptcy",
+      "ru": "Объявить банкротство"
+    },
+    "btn_forfeit_property": {
+      "zh": "放弃该地产",
+      "en": "Forfeit property",
+      "ru": "Отказаться от имущества"
+    },
+    "confirm": {
+      "zh": "确认",
+      "en": "Confirm",
+      "ru": "Подтвердить"
+    },
+    "cancel": {
+      "zh": "取消",
+      "en": "Cancel",
+      "ru": "Отмена"
+    },
+    "close": {
+      "zh": "关闭",
+      "en": "Close",
+      "ru": "Закрыть"
+    },
+    "dice": {
+      "zh": "骰子",
+      "en": "Dice",
+      "ru": "Кубики"
+    },
+    "cash": {
+      "zh": "现金",
+      "en": "Cash",
+      "ru": "Наличные"
+    },
+    "in_jail": {
+      "zh": "在狱中（{n} 次尝试）",
+      "en": "In jail ({n} attempts)",
+      "ru": "В тюрьме (попыток: {n})"
+    },
+    "in_jail_short": {
+      "zh": "在狱中",
+      "en": "In jail",
+      "ru": "В тюрьме"
+    },
+    "jail_cards": {
+      "zh": "出狱卡 ×{n}",
+      "en": "Jail cards ×{n}",
+      "ru": "Карты освобождения ×{n}"
+    },
+    "bankrupt": {
+      "zh": "已破产",
+      "en": "Bankrupt",
+      "ru": "Банкрот"
+    },
+    "players_panel": {
+      "zh": "玩家",
+      "en": "Players",
+      "ru": "Игроки"
+    },
+    "log_panel": {
+      "zh": "事件日志",
+      "en": "Event log",
+      "ru": "Журнал событий"
+    },
+    "current_tag": {
+      "zh": "当前",
+      "en": "Current",
+      "ru": "Сейчас"
+    },
+    "debtor_tag": {
+      "zh": "需付款",
+      "en": "Owes",
+      "ru": "Должен"
+    },
+    "properties_count": {
+      "zh": "地产 {n} 处",
+      "en": "{n} properties",
+      "ru": "Недвижимость: {n}"
+    },
+    "price": {
+      "zh": "价格",
+      "en": "Price",
+      "ru": "Цена"
+    },
+    "rent_title": {
+      "zh": "租金",
+      "en": "Rent",
+      "ru": "Аренда"
+    },
+    "rent_base": {
+      "zh": "空地",
+      "en": "Base",
+      "ru": "Без построек"
+    },
+    "rent_1": {
+      "zh": "1 房",
+      "en": "1 house",
+      "ru": "1 дом"
+    },
+    "rent_2": {
+      "zh": "2 房",
+      "en": "2 houses",
+      "ru": "2 дома"
+    },
+    "rent_3": {
+      "zh": "3 房",
+      "en": "3 houses",
+      "ru": "3 дома"
+    },
+    "rent_4": {
+      "zh": "4 房",
+      "en": "4 houses",
+      "ru": "4 дома"
+    },
+    "rent_hotel": {
+      "zh": "旅馆",
+      "en": "Hotel",
+      "ru": "Отель"
+    },
+    "rent_railroad": {
+      "zh": "铁路租金：拥有 1/2/3/4 条时为 $25 / $50 / $100 / $200",
+      "en": "Railroad rent: $25 / $50 / $100 / $200 for 1 / 2 / 3 / 4 owned",
+      "ru": "Аренда железной дороги: $25 / $50 / $100 / $200 за 1 / 2 / 3 / 4"
+    },
+    "rent_utility": {
+      "zh": "公用事业：拥有 1 家为 4×骰点，拥有 2 家为 10×骰点",
+      "en": "Utility: 4× dice with one owned, 10× dice with both owned",
+      "ru": "Коммунальное предприятие: 4× кубики за одно, 10× за оба"
+    },
+    "house_cost": {
+      "zh": "每级建筑造价",
+      "en": "Cost per building",
+      "ru": "Цена постройки"
+    },
+    "mortgage_value": {
+      "zh": "抵押价",
+      "en": "Mortgage value",
+      "ru": "Залоговая стоимость"
+    },
+    "owner": {
+      "zh": "所有者",
+      "en": "Owner",
+      "ru": "Владелец"
+    },
+    "unowned": {
+      "zh": "无主",
+      "en": "Unowned",
+      "ru": "Нет владельца"
+    },
+    "mortgaged_tag": {
+      "zh": "已抵押",
+      "en": "Mortgaged",
+      "ru": "В залоге"
+    },
+    "houses_n": {
+      "zh": "建筑：{n} 级",
+      "en": "Buildings: {n}",
+      "ru": "Построек: {n}"
+    },
+    "hotel_tag": {
+      "zh": "旅馆",
+      "en": "Hotel",
+      "ru": "Отель"
+    },
+    "modal_property": {
+      "zh": "地产详情",
+      "en": "Property details",
+      "ru": "Информация о недвижимости"
+    },
+    "confirm_bankrupt_title": {
+      "zh": "确认破产",
+      "en": "Declare bankruptcy?",
+      "ru": "Объявить банкротство?"
+    },
+    "confirm_bankrupt_body": {
+      "zh": "宣告破产后你将退出对局，全部资产移交给债权人或银行。确定吗？",
+      "en": "Declaring bankruptcy removes you from the game and hands your assets to the creditor or the bank. Continue?",
+      "ru": "Банкротство исключит вас из игры, а активы перейдут кредитору или банку. Продолжить?"
+    },
+    "confirm_mortgage_title": {
+      "zh": "确认抵押",
+      "en": "Mortgage property?",
+      "ru": "Заложить имущество?"
+    },
+    "confirm_mortgage_body": {
+      "zh": "抵押 {space} 将立即获得 ${amount}，但在赎回前不能收租。确定吗？",
+      "en": "Mortgaging {space} gives you ${amount} now, but it earns no rent until redeemed. Continue?",
+      "ru": "Залог {space} даст ${amount}, но аренда не начисляется до выкупа. Продолжить?"
+    },
+    "confirm_forfeit_title": {
+      "zh": "确认放弃",
+      "en": "Forfeit property?",
+      "ru": "Отказаться от имущества?"
+    },
+    "confirm_forfeit_body": {
+      "zh": "放弃 {space} 后该地产将归还银行。确定吗？",
+      "en": "Forfeiting {space} returns it to the bank. Continue?",
+      "ru": "Отказ от {space} вернёт имущество банку. Продолжить?"
+    },
+    "game_over_title": {
+      "zh": "对局结束",
+      "en": "Game over",
+      "ru": "Игра окончена"
+    },
+    "winner_is": {
+      "zh": "{player} 获胜！",
+      "en": "{player} wins!",
+      "ru": "Побеждает {player}!"
+    },
+    "game_over_limit": {
+      "zh": "达到回合上限，按净资产排名",
+      "en": "Round limit reached — ranking by net worth",
+      "ru": "Достигнут лимит раундов — рейтинг по чистой стоимости"
+    },
+    "game_over_last_alive": {
+      "zh": "最后存活的玩家获胜",
+      "en": "Last player standing wins",
+      "ru": "Побеждает последний оставшийся игрок"
+    },
+    "rank_col": {
+      "zh": "名次",
+      "en": "Rank",
+      "ru": "Место"
+    },
+    "player_col": {
+      "zh": "玩家",
+      "en": "Player",
+      "ru": "Игрок"
+    },
+    "networth_col": {
+      "zh": "净资产",
+      "en": "Net worth",
+      "ru": "Чистая стоимость"
+    },
+    "cash_col": {
+      "zh": "现金",
+      "en": "Cash",
+      "ru": "Наличные"
+    },
+    "property_col": {
+      "zh": "地产价值",
+      "en": "Property value",
+      "ru": "Стоимость имущества"
+    },
+    "building_col": {
+      "zh": "建筑价值",
+      "en": "Building value",
+      "ru": "Стоимость построек"
+    },
+    "game_over_eliminated": {
+      "zh": "已淘汰",
+      "en": "Eliminated",
+      "ru": "Выбыл"
+    },
+    "play_again": {
+      "zh": "再来一局",
+      "en": "New game",
+      "ru": "Новая игра"
+    },
+    "continue_game": {
+      "zh": "继续对局",
+      "en": "Resume game",
+      "ru": "Продолжить игру"
+    },
+    "import_invalid": {
+      "zh": "存档文件无效或已损坏",
+      "en": "The save file is invalid or corrupted",
+      "ru": "Файл сохранения повреждён"
+    },
+    "import_success": {
+      "zh": "存档已导入",
+      "en": "Save imported",
+      "ru": "Сохранение загружено"
+    },
+    "error_generic": {
+      "zh": "操作失败：{message}",
+      "en": "Action failed: {message}",
+      "ru": "Ошибка: {message}"
+    },
+    "suffix_doubles": {
+      "zh": "（双骰）",
+      "en": " (doubles)",
+      "ru": " (дубль)"
+    },
+    "suffix_in_jail": {
+      "zh": "（狱中）",
+      "en": " (in jail)",
+      "ru": " (в тюрьме)"
+    },
+    "deck_chance": {
+      "zh": "机会",
+      "en": "Chance",
+      "ru": "Шанс"
+    },
+    "deck_community": {
+      "zh": "社区福利",
+      "en": "Community Chest",
+      "ru": "Общественная казна"
+    },
+    "no_actions_hint": {
+      "zh": "点击任意格子查看地产详情与可用操作",
+      "en": "Click any space to inspect it and see available actions",
+      "ru": "Нажмите на клетку, чтобы открыть информацию и действия"
+    },
+    "error_no_game": {
+      "zh": "当前没有进行中的对局",
+      "en": "There is no game in progress",
+      "ru": "Сейчас нет активной игры"
+    },
+    "error_bad_request": {
+      "zh": "请求格式无效",
+      "en": "Malformed request",
+      "ru": "Некорректный запрос"
+    },
+    "error_stale_state": {
+      "zh": "游戏状态已变化，请重试",
+      "en": "The game state changed, please retry",
+      "ru": "Состояние игры изменилось, повторите"
+    },
+    "error_not_allowed": {
+      "zh": "当前阶段不能执行该操作",
+      "en": "This action is not allowed right now",
+      "ru": "Это действие сейчас недоступно"
+    },
+    "error_not_allowed_in_mode": {
+      "zh": "当前规则模式不支持该操作",
+      "en": "This action is not available in the selected rule mode",
+      "ru": "Это действие недоступно в выбранном режиме"
+    },
+    "error_insufficient_cash": {
+      "zh": "现金不足",
+      "en": "Not enough cash",
+      "ru": "Недостаточно наличных"
+    },
+    "error_invalid_action": {
+      "zh": "未知操作",
+      "en": "Unknown action",
+      "ru": "Неизвестное действие"
+    },
+    "error_invalid_players": {
+      "zh": "玩家人数必须为 2–4 人",
+      "en": "Number of players must be between 2 and 4",
+      "ru": "Игроков должно быть от 2 до 4"
+    },
+    "error_invalid_cash": {
+      "zh": "初始资金无效",
+      "en": "Starting cash is invalid",
+      "ru": "Некорректный начальный капитал"
+    },
+    "error_invalid_round_limit": {
+      "zh": "回合上限无效",
+      "en": "Round limit is invalid",
+      "ru": "Некорректный лимит раундов"
+    },
+    "error_invalid_mode": {
+      "zh": "规则模式无效",
+      "en": "Unknown rule mode",
+      "ru": "Неизвестный режим правил"
+    },
+    "error_game_over": {
+      "zh": "对局已经结束",
+      "en": "The game is already over",
+      "ru": "Игра уже окончена"
+    },
+    "error_invalid_save": {
+      "zh": "存档无效",
+      "en": "The save file is invalid",
+      "ru": "Некорректное сохранение"
+    },
+    "error_already_owned": {
+      "zh": "该地产已有主人",
+      "en": "This property already has an owner",
+      "ru": "У этого имущества уже есть владелец"
+    },
+    "error_not_owner": {
+      "zh": "你不是该地产的主人",
+      "en": "You do not own this property",
+      "ru": "Вы не владеете этим имуществом"
+    },
+    "error_invalid_space": {
+      "zh": "未知的地产格子",
+      "en": "Unknown space",
+      "ru": "Неизвестная клетка"
+    },
+    "error_not_buildable": {
+      "zh": "该格子不能建房",
+      "en": "This space cannot have buildings",
+      "ru": "Здесь нельзя строить"
+    },
+    "error_group_mortgaged": {
+      "zh": "该色组中有已抵押的地产",
+      "en": "A property in this colour group is mortgaged",
+      "ru": "В этой цветовой группе есть заложенное имущество"
+    },
+    "error_group_incomplete": {
+      "zh": "必须先集齐整个色组",
+      "en": "You must own the whole colour group first",
+      "ru": "Сначала нужно владеть всей цветовой группой"
+    },
+    "error_max_houses": {
+      "zh": "该地产已有旅馆",
+      "en": "This property already has a hotel",
+      "ru": "На этом участке уже есть отель"
+    },
+    "error_even_build": {
+      "zh": "建房必须均衡分配",
+      "en": "Buildings must be distributed evenly",
+      "ru": "Строить нужно равномерно"
+    },
+    "error_even_sell": {
+      "zh": "卖房必须均衡出售",
+      "en": "Buildings must be sold evenly",
+      "ru": "Продавать нужно равномерно"
+    },
+    "error_no_houses_left": {
+      "zh": "银行已无房子可建",
+      "en": "The bank has no houses left",
+      "ru": "В банке больше нет домов"
+    },
+    "error_no_hotels_left": {
+      "zh": "银行已无旅馆可建",
+      "en": "The bank has no hotels left",
+      "ru": "В банке больше нет отелей"
+    },
+    "error_no_buildings": {
+      "zh": "这里没有可出售的建筑",
+      "en": "There are no buildings to sell here",
+      "ru": "Здесь нет построек для продажи"
+    },
+    "error_no_houses_in_bank": {
+      "zh": "银行剩余房子不足 4 栋，无法拆旅馆",
+      "en": "The bank has fewer than 4 houses, so the hotel cannot be broken down",
+      "ru": "В банке меньше 4 домов, отель нельзя разобрать"
+    },
+    "error_has_buildings": {
+      "zh": "抵押前必须先卖掉所有建筑",
+      "en": "Sell all buildings before mortgaging",
+      "ru": "Перед залогом продайте все постройки"
+    },
+    "error_already_mortgaged": {
+      "zh": "该地产已经抵押",
+      "en": "This property is already mortgaged",
+      "ru": "Это имущество уже заложено"
+    },
+    "error_not_mortgaged": {
+      "zh": "该地产尚未抵押",
+      "en": "This property is not mortgaged",
+      "ru": "Это имущество не заложено"
+    },
+    "sound_on": {
+      "zh": "音效开",
+      "en": "Sound On",
+      "ru": "Звук вкл."
+    },
+    "sound_off": {
+      "zh": "静音",
+      "en": "Muted",
+      "ru": "Без звука"
+    },
+    "tab_overview": {
+      "zh": "玩家与日志",
+      "en": "Players & Log",
+      "ru": "Игроки и журнал"
+    },
+    "tab_assets": {
+      "zh": "资产管家",
+      "en": "Assets",
+      "ru": "Активы"
+    },
+    "assets_empty": {
+      "zh": "名下暂无地产，先去买几块地吧！",
+      "en": "No properties owned yet.",
+      "ru": "Пока нет недвижимости."
+    },
+    "monopoly_badge": {
+      "zh": "已集齐",
+      "en": "Monopoly",
+      "ru": "Монополия"
+    },
+    "token_label": {
+      "zh": "棋子",
+      "en": "Token",
+      "ru": "Фишка"
+    },
+    "card_ok": {
+      "zh": "收下卡片",
+      "en": "Got it",
+      "ru": "Понятно"
+    },
+    "net_worth_short": {
+      "zh": "净资产",
+      "en": "Net Worth",
+      "ru": "Капитал"
+    },
+    "just_visiting": {
+      "zh": "探监",
+      "en": "Visiting",
+      "ru": "Визит"
+    },
+    "in_jail_corner": {
+      "zh": "监狱",
+      "en": "JAIL",
+      "ru": "ТЮРЬМА"
+    },
+    "go_salary": {
+      "zh": "+$200",
+      "en": "+$200",
+      "ru": "+$200"
+    },
+    "house_rules_title": {
+      "zh": "可选房规（自定义玩法）",
+      "en": "House rules (optional)",
+      "ru": "Дополнительные правила"
+    },
+    "rule_auctions": {
+      "zh": "放弃购买后开启拍卖",
+      "en": "Auction unbought properties",
+      "ru": "Аукцион при отказе от покупки"
+    },
+    "rule_free_parking": {
+      "zh": "免费停车奖池（罚款累计）",
+      "en": "Free Parking jackpot",
+      "ru": "Джекпот на Бесплатной парковке"
+    },
+    "rule_double_go": {
+      "zh": "停在起点双倍薪水（$400）",
+      "en": "Double GO salary ($400)",
+      "ru": "Двойная зарплата на Старте ($400)"
+    },
+    "rule_quick_start": {
+      "zh": "快速开局（每人发 2 块地）",
+      "en": "Quick start (2 random streets each)",
+      "ru": "Быстрый старт (по 2 улицы)"
+    },
+    "trade_btn": {
+      "zh": "🤝 发起交易",
+      "en": "🤝 Trade",
+      "ru": "🤝 Обмен"
+    },
+    "trade_title": {
+      "zh": "玩家交易",
+      "en": "Player Trade",
+      "ru": "Обмен между игроками"
+    },
+    "trade_partner": {
+      "zh": "交易对象",
+      "en": "Trade with",
+      "ru": "Партнёр по обмену"
+    },
+    "trade_you_give": {
+      "zh": "{name} 给出",
+      "en": "{name} offers",
+      "ru": "{name} отдаёт"
+    },
+    "trade_they_give": {
+      "zh": "{name} 给出",
+      "en": "{name} gives",
+      "ru": "{name} отдаёт"
+    },
+    "trade_cash": {
+      "zh": "现金 ($)",
+      "en": "Cash ($)",
+      "ru": "Наличные ($)"
+    },
+    "trade_jail_cards": {
+      "zh": "出狱卡",
+      "en": "Jail cards",
+      "ru": "Карты освобождения"
+    },
+    "trade_props": {
+      "zh": "地产（无建筑）",
+      "en": "Properties (unbuilt)",
+      "ru": "Недвижимость (без домов)"
+    },
+    "trade_no_props": {
+      "zh": "无可交易地产",
+      "en": "No tradable properties",
+      "ru": "Нет доступных участков"
+    },
+    "trade_send": {
+      "zh": "发送交易提议",
+      "en": "Send trade offer",
+      "ru": "Отправить предложение"
+    },
+    "trade_pending_title": {
+      "zh": "待确认交易：{from} ⇄ {to}",
+      "en": "Pending trade: {from} ⇄ {to}",
+      "ru": "Предложение обмена: {from} ⇄ {to}"
+    },
+    "trade_nothing": {
+      "zh": "无",
+      "en": "Nothing",
+      "ru": "Ничего"
+    },
+    "auction_title": {
+      "zh": "🔨 拍卖中：{space}",
+      "en": "🔨 Auction: {space}",
+      "ru": "🔨 Аукцион: {space}"
+    },
+    "auction_current": {
+      "zh": "当前最高出价：${amount}（{bidder}）",
+      "en": "Highest bid: ${amount} ({bidder})",
+      "ru": "Текущая ставка: ${amount} ({bidder})"
+    },
+    "auction_none": {
+      "zh": "当前尚无人出价",
+      "en": "No bids yet",
+      "ru": "Ставок пока нет"
+    },
+    "auction_turn": {
+      "zh": "轮到 {player} 出价",
+      "en": "{player}'s turn to bid",
+      "ru": "Ход ставки: {player}"
+    },
+    "auction_bid_btn": {
+      "zh": "出价 ${amount}",
+      "en": "Bid ${amount}",
+      "ru": "Ставка ${amount}"
+    },
+    "free_parking_pool": {
+      "zh": "奖池 ${amount}",
+      "en": "Pool ${amount}",
+      "ru": "Банк ${amount}"
+    },
+    "error_invalid_trade": {
+      "zh": "交易内容无效，请至少选择一项现金、地产或出狱卡",
+      "en": "Invalid trade offer",
+      "ru": "Некорректное предложение обмена"
+    },
+    "error_trade_has_buildings": {
+      "zh": "该色组存在建筑，请先卖出建筑后再交易",
+      "en": "Sell all buildings in this colour group before trading",
+      "ru": "Сначала продайте все здания в этой цветовой группе"
+    },
+    "error_invalid_bid": {
+      "zh": "请输入有效的出价金额",
+      "en": "Invalid bid amount",
+      "ru": "Некорректная сумма ставки"
+    },
+    "error_bid_too_low": {
+      "zh": "出价必须高于当前最高价",
+      "en": "Bid must be higher than the current bid",
+      "ru": "Ставка должна быть выше текущей"
+    },
+    "popup_jail_title": {
+      "zh": "入狱！",
+      "en": "GO TO JAIL!",
+      "ru": "В ТЮРЬМУ!"
+    },
+    "popup_jail_sub": {
+      "zh": "{player} 被送进监狱",
+      "en": "{player} was sent to Jail",
+      "ru": "{player} отправляется в тюрьму"
+    },
+    "popup_go_title": {
+      "zh": "经过起点！",
+      "en": "PASSED GO!",
+      "ru": "ПРОХОД ЧЕРЕЗ СТАРТ!"
+    },
+    "popup_go_double_title": {
+      "zh": "精准抵达起点！",
+      "en": "LANDED ON GO!",
+      "ru": "ТОЧНО НА СТАРТ!"
+    },
+    "popup_go_sub": {
+      "zh": "{player} 领取薪水 +${amount}",
+      "en": "{player} collects +${amount}",
+      "ru": "{player} получает +${amount}"
+    },
+    "popup_tax_title": {
+      "zh": "缴纳税款",
+      "en": "TAX DUE!",
+      "ru": "УПЛАТА НАЛОГА"
+    },
+    "popup_tax_sub": {
+      "zh": "{player} 缴纳 {tax} -${amount}",
+      "en": "{player} pays {tax} -${amount}",
+      "ru": "{player} платит {tax} -${amount}"
+    },
+    "popup_jackpot_title": {
+      "zh": "免费停车大奖！",
+      "en": "JACKPOT!",
+      "ru": "ДЖЕКПОТ!"
+    },
+    "popup_jackpot_sub": {
+      "zh": "{player} 赢走奖池 +${amount}",
+      "en": "{player} wins the +${amount} pool",
+      "ru": "{player} забирает банк +${amount}"
+    },
+    "popup_bankrupt_title": {
+      "zh": "破产出局！",
+      "en": "BANKRUPT!",
+      "ru": "БАНКРОТ!"
+    },
+    "popup_bankrupt_sub": {
+      "zh": "{player} 宣布破产退出游戏",
+      "en": "{player} is bankrupt and out of the game",
+      "ru": "{player} объявляет банкротство"
+    },
+    "popup_auction_won_title": {
+      "zh": "拍卖成交！",
+      "en": "SOLD!",
+      "ru": "ПРОДАНО!"
+    },
+    "popup_auction_won_sub": {
+      "zh": "{player} 以 ${amount} 拍下 {space}",
+      "en": "{player} won {space} for ${amount}",
+      "ru": "{player} покупает {space} за ${amount}"
+    },
+    "theme_title": {
+      "zh": "棋盘主题地图",
+      "en": "Board theme",
+      "ru": "Тема карты"
+    },
+    "theme_us": {
+      "zh": "🇺🇸 美国经典",
+      "en": "🇺🇸 Classic US",
+      "ru": "🇺🇸 США"
+    },
+    "theme_china": {
+      "zh": "🇨🇳 中国地标",
+      "en": "🇨🇳 China Landmarks",
+      "ru": "🇨🇳 Китай"
+    },
+    "theme_europe": {
+      "zh": "🇪🇺 欧洲漫游",
+      "en": "🇪🇺 Europe Tour",
+      "ru": "🇪🇺 Европа"
+    },
+    "btn_lan": {
+      "zh": "📡 联机",
+      "en": "📡 LAN",
+      "ru": "📡 Сеть"
+    },
+    "lan_title": {
+      "zh": "局域网联机 & 手机扫码加入",
+      "en": "LAN Multiplayer & Phone Join",
+      "ru": "Сетевая игра по Wi-Fi"
+    },
+    "lan_hint_on": {
+      "zh": "同一 Wi-Fi 下，用手机相机扫描二维码或打开下方网址即可加入对战：",
+      "en": "Scan this QR code or open the URL below on any phone on the same Wi-Fi:",
+      "ru": "Отсканируйте QR-код с телефона в той же сети Wi-Fi:"
+    },
+    "lan_hint_off": {
+      "zh": "当前为本机模式。启动时加上 --lan（如 python server.py --lan）即可让同 Wi-Fi 手机扫码加入：",
+      "en": "Running in local-only mode. Start with `python server.py --lan` so phones on the same Wi-Fi can join:",
+      "ru": "Запустите `python server.py --lan`, чтобы телефоны в Wi-Fi могли подключиться:"
+    },
+    "lan_copy": {
+      "zh": "复制链接",
+      "en": "Copy URL",
+      "ru": "Копировать"
+    },
+    "lan_copied": {
+      "zh": "已复制联机链接！",
+      "en": "LAN link copied!",
+      "ru": "Ссылка скопирована!"
+    },
+    "lan_seats_title": {
+      "zh": "玩家座位认领（手机/多设备控制）",
+      "en": "Player seats (claim your device)",
+      "ru": "Выбор места игрока"
+    },
+    "lan_claim": {
+      "zh": "认领此座位",
+      "en": "Claim seat",
+      "ru": "Занять место"
+    },
+    "lan_release": {
+      "zh": "释放座位",
+      "en": "Release",
+      "ru": "Освободить"
+    },
+    "lan_claimed_you": {
+      "zh": "当前设备已认领",
+      "en": "Claimed by this device",
+      "ru": "Занято вами"
+    },
+    "lan_claimed_other": {
+      "zh": "已被其他设备认领",
+      "en": "Claimed by another device",
+      "ru": "Занято другим игроком"
+    },
+    "lan_unclaimed": {
+      "zh": "未认领（主机可操作）",
+      "en": "Open (host controlled)",
+      "ru": "Свободно (управляет хост)"
+    },
+    "lan_sync_on": {
+      "zh": "实时同步已开启",
+      "en": "Live sync active",
+      "ru": "Синхронизация активна"
+    },
+    "lan_waiting_turn": {
+      "zh": "等待 {player} 操作中…",
+      "en": "Waiting for {player}…",
+      "ru": "Ожидание хода: {player}…"
+    },
+    "error_seat_taken": {
+      "zh": "该座位已被其他设备认领",
+      "en": "This seat is already claimed by another device",
+      "ru": "Это место уже занято другим игроком"
+    },
+    "error_not_your_turn": {
+      "zh": "现在不是你认领的玩家回合",
+      "en": "It is another player's turn",
+      "ru": "Сейчас ход другого игрока"
+    },
+    "lan_acting_now": {
+      "zh": "{player} 正在操作中…",
+      "en": "{player} is taking their turn…",
+      "ru": "Сейчас действует {player}…"
+    },
+    "popup_auto_close": {
+      "zh": "自动关闭中…",
+      "en": "Auto-closing…",
+      "ru": "Автозакрытие…"
+    },
+    "dark_mode": {
+      "zh": "深色",
+      "en": "Dark",
+      "ru": "Тёмная"
+    },
+    "light_mode": {
+      "zh": "浅色",
+      "en": "Light",
+      "ru": "Светлая"
+    },
+    "your_turn_alert": {
+      "zh": "🎯 轮到你操作了！",
+      "en": "🎯 It's your turn!",
+      "ru": "🎯 Ваш ход!"
+    },
+    "turn_timer_label": {
+      "zh": "回合倒计时",
+      "en": "Turn Timer",
+      "ru": "Таймер хода"
+    },
+    "turn_timer_off": {
+      "zh": "关闭",
+      "en": "Off",
+      "ru": "Выкл"
+    },
+    "turn_timer_30": {
+      "zh": "30 秒",
+      "en": "30s",
+      "ru": "30 сек"
+    },
+    "turn_timer_60": {
+      "zh": "60 秒",
+      "en": "60s",
+      "ru": "60 сек"
+    },
+    "chart_title": {
+      "zh": "📈 净资产走势复盘",
+      "en": "📈 Net Worth History",
+      "ru": "📈 Динамика капитала"
+    },
+    "awards_title": {
+      "zh": "🏅 本局趣味勋章",
+      "en": "🏅 Match Awards",
+      "ru": "🏅 Награды партии"
+    },
+    "award_tycoon": {
+      "zh": "地产大亨",
+      "en": "Real Estate Tycoon",
+      "ru": "Магнат"
+    },
+    "award_rent_king": {
+      "zh": "收租之王",
+      "en": "Rent King",
+      "ru": "Король ренты"
+    },
+    "award_jail": {
+      "zh": "监狱常客",
+      "en": "Jail Regular",
+      "ru": "Завсегдатай тюрьмы"
+    },
+    "award_philanthropist": {
+      "zh": "慈善家",
+      "en": "Philanthropist",
+      "ru": "Меценат"
+    },
+    "award_lucky": {
+      "zh": "骰神",
+      "en": "Double Roller",
+      "ru": "Везунчик"
+    },
+    "mobile_tab_players": {
+      "zh": "玩家",
+      "en": "Players",
+      "ru": "Игроки"
+    },
+    "mobile_tab_assets": {
+      "zh": "资产",
+      "en": "Assets",
+      "ru": "Активы"
+    },
+    "mobile_tab_log": {
+      "zh": "日志",
+      "en": "Log",
+      "ru": "Журнал"
+    },
+    "landing_preview_owner": {
+      "zh": "归属",
+      "en": "Owner",
+      "ru": "Владелец"
+    },
+    "landing_preview_unowned": {
+      "zh": "无主地产",
+      "en": "Unowned",
+      "ru": "Свободно"
+    },
+    "landing_preview_price": {
+      "zh": "地价",
+      "en": "Price",
+      "ru": "Цена"
+    },
+    "landing_preview_detail": {
+      "zh": "查看详情",
+      "en": "Details",
+      "ru": "Подробнее"
+    },
+    "error_host_only": {
+      "zh": "仅房主电脑可执行此操作",
+      "en": "Host device only",
+      "ru": "Доступно только хосту"
+    },
+    "conn_live": {
+      "zh": "已连接",
+      "en": "Live",
+      "ru": "В сети"
+    },
+    "conn_reconnecting": {
+      "zh": "重连中…",
+      "en": "Reconnecting…",
+      "ru": "Переподключение…"
+    },
+    "spectator_banner": {
+      "zh": "👁️ 当前为只读观战模式",
+      "en": "👁️ Spectator mode (read-only)",
+      "ru": "👁️ Режим наблюдателя"
+    },
+    "spectator_btn": {
+      "zh": "选择座位加入",
+      "en": "Pick a Seat",
+      "ru": "Выбрать место"
+    },
+    "guest_welcome_title": {
+      "zh": "欢迎加入对局！选择你的座位",
+      "en": "Welcome! Pick Your Seat",
+      "ru": "Добро пожаловать! Выберите место"
+    },
+    "guest_welcome_sub": {
+      "zh": "可自定义昵称与棋子图标，点击空位即可一键入座",
+      "en": "Customize your nickname & token, then tap an open seat to join",
+      "ru": "Укажите имя и фишку, затем выберите свободное место"
+    },
+    "guest_name_placeholder": {
+      "zh": "输入你的昵称（可选，留空保留原名）",
+      "en": "Your nickname (optional)",
+      "ru": "Ваше имя (необязательно)"
+    },
+    "guest_pick_token": {
+      "zh": "选择你的棋子图标",
+      "en": "Choose your token",
+      "ru": "Выберите фишку"
+    },
+    "guest_last_seat": {
+      "zh": "✨ 唯一空位",
+      "en": "✨ Last open seat",
+      "ru": "✨ Последнее место"
+    },
+    "guest_watch_only": {
+      "zh": "👁️ 先观战",
+      "en": "👁️ Watch for now",
+      "ru": "👁️ Пока смотреть"
+    },
+    "guest_waiting_title": {
+      "zh": "等待房主开局中…",
+      "en": "Waiting for host to start…",
+      "ru": "Ожидание начала игры…"
+    },
+    "guest_waiting_sub": {
+      "zh": "房主在电脑上点击「开始游戏」后，本页面会自动进入选座，无需刷新",
+      "en": "This page will automatically open seat selection once the host starts the game.",
+      "ru": "Страница автоматически откроет выбор места, когда хост начнёт игру."
+    },
+    "new_game_reselect": {
+      "zh": "房主已开启新一局，请重新选择座位",
+      "en": "Host started a new game — please pick your seat",
+      "ru": "Хост начал новую игру — выберите место заново"
+    },
+    "lan_force_release": {
+      "zh": "释放座位",
+      "en": "Release",
+      "ru": "Освободить"
+    },
+    "seat_online": {
+      "zh": "在线",
+      "en": "Online",
+      "ru": "В сети"
+    },
+    "seat_offline": {
+      "zh": "离线",
+      "en": "Offline",
+      "ru": "Не в сети"
+    },
+    "btn_seat_pick": {
+      "zh": "🪑 座位",
+      "en": "🪑 Seat",
+      "ru": "🪑 Место"
+    },
+    "btn_saves": {
+      "zh": "💾 存档",
+      "en": "💾 Saves",
+      "ru": "💾 Сохранения"
+    },
+    "setup_load_btn": {
+      "zh": "📂 读取已保存的对局",
+      "en": "📂 Load Saved Game",
+      "ru": "📂 Загрузить сохранение"
+    },
+    "saves_modal_title": {
+      "zh": "💾 存档与读档",
+      "en": "💾 Save & Load Slots",
+      "ru": "💾 Сохранения и загрузка"
+    },
+    "saves_name_placeholder": {
+      "zh": "给本次存档起个名字（可选，如：周末四人局）",
+      "en": "Save label (optional, e.g. Friday Night)",
+      "ru": "Название сохранения (необязательно)"
+    },
+    "slot_title": {
+      "zh": "存档槽位 {n}",
+      "en": "Save Slot {n}",
+      "ru": "Слот {n}"
+    },
+    "slot_empty": {
+      "zh": "空槽位 — 尚未保存对局",
+      "en": "Empty slot",
+      "ru": "Пустой слот"
+    },
+    "slot_save_btn": {
+      "zh": "💾 保存到此",
+      "en": "💾 Save here",
+      "ru": "💾 Сохранить"
+    },
+    "slot_overwrite_btn": {
+      "zh": "💾 覆盖",
+      "en": "💾 Overwrite",
+      "ru": "💾 Перезаписать"
+    },
+    "slot_load_btn": {
+      "zh": "📂 读取",
+      "en": "📂 Load",
+      "ru": "📂 Загрузить"
+    },
+    "slot_delete_btn": {
+      "zh": "删除",
+      "en": "Delete",
+      "ru": "Удалить"
+    },
+    "slot_saved_ok": {
+      "zh": "已保存到槽位 {n}",
+      "en": "Saved to Slot {n}",
+      "ru": "Сохранено в слот {n}"
+    },
+    "slot_loaded_ok": {
+      "zh": "已读取槽位 {n}",
+      "en": "Loaded Slot {n}",
+      "ru": "Загружен слот {n}"
+    },
+    "slot_deleted_ok": {
+      "zh": "已删除槽位 {n}",
+      "en": "Deleted Slot {n}",
+      "ru": "Слот {n} удалён"
+    },
+    "slot_confirm_overwrite": {
+      "zh": "槽位 {n} 已有存档，确定覆盖吗？",
+      "en": "Overwrite existing save in Slot {n}?",
+      "ru": "Перезаписать сохранение в слоте {n}?"
+    },
+    "slot_confirm_load": {
+      "zh": "读取存档将替换当前未保存的对局，确定吗？",
+      "en": "Loading a save will replace the current unsaved game. Continue?",
+      "ru": "Загрузка заменит текущую несохранённую игру. Продолжить?"
+    },
+    "slot_confirm_delete": {
+      "zh": "确定删除槽位 {n} 的存档吗？",
+      "en": "Delete save in Slot {n}?",
+      "ru": "Удалить сохранение в слоте {n}?"
+    },
+    "saves_file_section": {
+      "zh": "文件备份（可选）",
+      "en": "File backup (optional)",
+      "ru": "Резервная копия файла"
+    },
+    "btn_quick_build": {
+      "zh": "🏠 升级 {space} (${cost})",
+      "en": "🏠 Build on {space} (${cost})",
+      "ru": "🏠 Построить: {space} (${cost})"
+    },
+    "btn_quick_hotel": {
+      "zh": "🏨 建旅馆 {space} (${cost})",
+      "en": "🏨 Hotel on {space} (${cost})",
+      "ru": "🏨 Отель: {space} (${cost})"
+    },
+    "btn_manage_build": {
+      "zh": "🏗️ 可升级地产 ({n})",
+      "en": "🏗️ Build ({n})",
+      "ru": "🏗️ Стройка ({n})"
+    },
+    "build_hint_simple": {
+      "zh": "当前为简化模式，不支持建房升级",
+      "en": "Building is disabled in Simple mode",
+      "ru": "В простом режиме строительство отключено"
+    },
+    "build_hint_group": {
+      "zh": "经典规则：需集齐同色组全部地产才能建房（还差：{missing}）",
+      "en": "Classic rule: own the full color group to build (missing: {missing})",
+      "ru": "Классическое правило: соберите всю цветовую группу (не хватает: {missing})"
+    },
+    "build_hint_mortgaged": {
+      "zh": "同色组中有已抵押地产，请先赎回后再建房",
+      "en": "Unmortgage all properties in this color group before building",
+      "ru": "Выкупите заложенные участки этой группы перед стройкой"
+    },
+    "build_hint_even": {
+      "zh": "经典规则：需均衡建房，请先给同色组中房子更少的地产升级",
+      "en": "Even-build rule: upgrade the street with fewer houses in this group first",
+      "ru": "Правило равномерной застройки: сначала улучшите участок с меньшим числом домов"
+    },
+    "build_hint_max": {
+      "zh": "该地产已升级至最高等级（旅馆）",
+      "en": "Already upgraded to maximum level (Hotel)",
+      "ru": "Участок уже улучшен до максимума (Отель)"
+    },
+    "build_hint_cash": {
+      "zh": "现金不足（建房需要 ${cost}）",
+      "en": "Not enough cash (building costs ${cost})",
+      "ru": "Недостаточно средств (стройка стоит ${cost})"
+    },
+    "build_hint_phase": {
+      "zh": "请先完成当前回合的必选操作后再建房",
+      "en": "Finish the current required action before building",
+      "ru": "Сначала завершите обязательное действие текущего хода"
+    },
+    "world_events_label": {
+      "zh": "世界大事件（1 回合新闻预警）",
+      "en": "World Events (1-Round News Alert)",
+      "ru": "События мира (прогноз за 1 раунд)"
+    },
+    "world_events_off": {
+      "zh": "关闭（经典原味）",
+      "en": "Off (Classic)",
+      "ru": "Выкл (классика)"
+    },
+    "world_events_gentle": {
+      "zh": "温和（每 7–9 回合，不拆房）",
+      "en": "Gentle (Every 7–9 rounds, no quakes)",
+      "ru": "Мягкий (раз в 7–9 раундов, без землетрясений)"
+    },
+    "world_events_standard": {
+      "zh": "标准（每 5–7 回合，推荐）",
+      "en": "Standard (Every 5–7 rounds, recommended)",
+      "ru": "Стандарт (раз в 5–7 раундов)"
+    },
+    "world_events_chaotic": {
+      "zh": "动荡（每 3–5 回合，高频反转）",
+      "en": "Chaotic (Every 3–5 rounds, high drama)",
+      "ru": "Бурный (раз в 3–5 раундов)"
+    },
+    "we_warning_badge": {
+      "zh": "⚠️ 下回合预警：{name}",
+      "en": "⚠️ Next Round: {name}",
+      "ru": "⚠️ Скоро: {name}"
+    },
+    "we_active_badge": {
+      "zh": "生效中：{name} · 剩 {rounds} 轮",
+      "en": "Active: {name} · {rounds}r left",
+      "ru": "Активно: {name} · ост. {rounds} р."
+    },
+    "we_detail_title": {
+      "zh": "📰 世界大事件播报",
+      "en": "📰 World Event Bulletin",
+      "ru": "📰 Сводка события мира"
+    },
+    "we_warning_popup_title": {
+      "zh": "⚠️ 下回合新闻预警",
+      "en": "⚠️ Next-Round News Alert",
+      "ru": "⚠️ Прогноз на след. раунд"
+    },
+    "we_started_popup_title": {
+      "zh": "🌍 世界大事件生效！",
+      "en": "🌍 World Event Triggered!",
+      "ru": "🌍 Событие мира началось!"
+    },
+    "we_expo_badge": {
+      "zh": "世博×3",
+      "en": "EXPO×3",
+      "ru": "ЭКСПО×3"
+    },
+    "we_waived_badge": {
+      "zh": "免租",
+      "en": "FREE",
+      "ru": "0$"
+    },
+    "trade_counter_btn": {
+      "zh": "修改还价",
+      "en": "Counter Offer",
+      "ru": "Встречное"
+    },
+    "trade_counter_title": {
+      "zh": "向 {name} 提出还价",
+      "en": "Counter-offer to {name}",
+      "ru": "Встречное предложение: {name}"
+    },
+    "trade_mortgaged_badge": {
+      "zh": "已抵押",
+      "en": "Mortgaged",
+      "ru": "В залоге"
+    },
+    "trade_fee_notice": {
+      "zh": "完整模式提示：接收已抵押地产时须立即缴纳 10% 过户费",
+      "en": "Full mode: receiving a mortgaged property charges a 10% transfer fee",
+      "ru": "Полный режим: за получение заложенного участка взимается сбор 10%"
+    },
+    "btn_sell_hotel_shortage": {
+      "zh": "拆卖酒店 (银行余{bank}房, +)",
+      "en": "Liquidate Hotel ({bank} houses left, +)",
+      "ru": "Продать отель (в банке {bank} д., +)"
+    },
+    "error_build_limit_reached": {
+      "zh": "本回合特惠建房已达上限（每人限 2 栋）",
+      "en": "Build limit reached for this round (max 2 during boom)",
+      "ru": "Достигнут лимит построек в этом раунде (макс. 2)"
+    },
+    "shortcut_hint": {
+      "zh": "快捷键：空格掷骰 · 回车确认 · Esc 关闭弹窗",
+      "en": "Shortcuts: Space roll · Enter confirm · Esc close",
+      "ru": "Клавиши: Пробел — бросок · Enter — действие · Esc — закрыть"
+    },
+    "lobby_title": {
+      "zh": "大富翁云端牌桌",
+      "en": "Monopoly Cloud Table",
+      "ru": "Монополия Онлайн"
+    },
+    "lobby_sub": {
+      "zh": "手机直接开房，发链接或报 4 位房号给朋友即可开玩",
+      "en": "Create a room from any phone and invite friends with a 4-digit code or link",
+      "ru": "Создайте комнату с телефона и пригласите друзей по 4-значному коду"
+    },
+    "lobby_create_btn": {
+      "zh": "🎲 创建新房间",
+      "en": "🎲 Create New Room",
+      "ru": "🎲 Создать комнату"
+    },
+    "lobby_or_join": {
+      "zh": "或输入 4 位房间号加入",
+      "en": "or join with a 4-digit room code",
+      "ru": "или войдите по 4-значному коду"
+    },
+    "lobby_join_btn": {
+      "zh": "🚪 加入房间",
+      "en": "🚪 Join Room",
+      "ru": "🚪 Войти в комнату"
+    },
+    "lobby_recent_title": {
+      "zh": "最近进过的房间",
+      "en": "Recent Rooms",
+      "ru": "Недавние комнаты"
+    },
+    "lobby_enter_4digits": {
+      "zh": "请输入完整的 4 位数字房间号",
+      "en": "Please enter a complete 4-digit room code",
+      "ru": "Введите полный 4-значный код комнаты"
+    },
+    "lobby_waking": {
+      "zh": "☁️ 正在唤醒云端服务器…",
+      "en": "☁️ Waking up cloud server…",
+      "ru": "☁️ Пробуждаем облачный сервер…"
+    },
+    "lobby_waking_sub": {
+      "zh": "免费云主机首次启动约需 15–30 秒，请稍候片刻",
+      "en": "Free cloud hosting may take 15–30s to wake from sleep",
+      "ru": "Запуск бесплатного сервера может занять 15–30 сек."
+    },
+    "room_pill_label": {
+      "zh": "房 {code}",
+      "en": "Room {code}",
+      "ru": "Комн. {code}"
+    },
+    "room_invite_title": {
+      "zh": "📲 邀请朋友加入房间",
+      "en": "📲 Invite Friends to Room",
+      "ru": "📲 Пригласить в комнату"
+    },
+    "room_code_heading": {
+      "zh": "4 位数字房间号",
+      "en": "4-Digit Room Code",
+      "ru": "4-значный код комнаты"
+    },
+    "room_copy_link": {
+      "zh": "🔗 复制邀请链接",
+      "en": "🔗 Copy Invite Link",
+      "ru": "🔗 Копировать ссылку"
+    },
+    "room_share_btn": {
+      "zh": "📤 转发 / 分享",
+      "en": "📤 Share Link",
+      "ru": "📤 Поделиться"
+    },
+    "room_copied": {
+      "zh": "已复制邀请链接！发给朋友即可加入",
+      "en": "Invite link copied!",
+      "ru": "Ссылка скопирована!"
+    },
+    "room_leave_btn": {
+      "zh": "🚪 返回大厅",
+      "en": "🚪 Leave to Lobby",
+      "ru": "🚪 Выйти в лобби"
+    },
+    "room_leave_confirm": {
+      "zh": "确定返回云端大厅吗？（房间仍会保留，可凭房号重新进入）",
+      "en": "Return to lobby? The room stays alive and you can rejoin with the code.",
+      "ru": "Вернуться в лобби? Комната останется активной."
+    },
+    "room_host_badge": {
+      "zh": "👑 你是房主",
+      "en": "👑 Host",
+      "ru": "👑 Хост"
+    },
+    "room_guest_badge": {
+      "zh": "👤 访客",
+      "en": "👤 Guest",
+      "ru": "👤 Гость"
+    },
+    "room_export_json": {
+      "zh": "⬇️ 导出进度文件",
+      "en": "⬇️ Export Save JSON",
+      "ru": "⬇️ Экспорт JSON"
+    },
+    "room_import_json": {
+      "zh": "⬆️ 导入进度文件",
+      "en": "⬆️ Import Save JSON",
+      "ru": "⬆️ Импорт JSON"
+    },
+    "room_cloud_hint": {
+      "zh": "提示：免费云端房间闲置 2 小时后自动回收；想跨天续玩请点「导出进度文件」保存在手机里。",
+      "en": "Tip: Cloud rooms expire after 2h idle. Export Save JSON to resume another day.",
+      "ru": "Совет: комнаты очищаются через 2 ч. простоя. Экспортируйте JSON для сохранения."
+    },
+    "mobile_more_btn": {
+      "zh": "更多",
+      "en": "More",
+      "ru": "Ещё"
+    },
+    "mobile_more_title": {
+      "zh": "⚙️ 房间与设置",
+      "en": "⚙️ Room & Settings",
+      "ru": "⚙️ Комната и настройки"
+    },
+    "error_room_not_found": {
+      "zh": "未找到该房间或房间已过期，请核对 4 位房间号",
+      "en": "Room not found or expired. Please check the 4-digit code.",
+      "ru": "Комната не найдена или истекла. Проверьте 4-значный код."
+    },
+    "error_room_limit": {
+      "zh": "当前云端房间已满，请稍后再试",
+      "en": "Server room capacity reached. Please try again later.",
+      "ru": "Достигнут лимит комнат на сервере. Попробуйте позже."
+    }
+  },
+  "spaces": {
+    "0": {
+      "zh": "起点 GO",
+      "en": "GO",
+      "ru": "Старт"
+    },
+    "1": {
+      "zh": "地中海大道",
+      "en": "Mediterranean Avenue",
+      "ru": "Средиземноморский проспект"
+    },
+    "2": {
+      "zh": "社区福利",
+      "en": "Community Chest",
+      "ru": "Общественная казна"
+    },
+    "3": {
+      "zh": "波罗的海大道",
+      "en": "Baltic Avenue",
+      "ru": "Балтийский проспект"
+    },
+    "4": {
+      "zh": "所得税",
+      "en": "Income Tax",
+      "ru": "Налог на доход"
+    },
+    "5": {
+      "zh": "雷丁铁路",
+      "en": "Reading Railroad",
+      "ru": "Редингская железная дорога"
+    },
+    "6": {
+      "zh": "东方大道",
+      "en": "Oriental Avenue",
+      "ru": "Восточный проспект"
+    },
+    "7": {
+      "zh": "机会",
+      "en": "Chance",
+      "ru": "Шанс"
+    },
+    "8": {
+      "zh": "佛蒙特大道",
+      "en": "Vermont Avenue",
+      "ru": "Вермонтский проспект"
+    },
+    "9": {
+      "zh": "康涅狄格大道",
+      "en": "Connecticut Avenue",
+      "ru": "Коннектикутский проспект"
+    },
+    "10": {
+      "zh": "监狱 / 探监",
+      "en": "Jail / Just Visiting",
+      "ru": "Тюрьма / Просто посетитель"
+    },
+    "11": {
+      "zh": "圣查尔斯广场",
+      "en": "St. Charles Place",
+      "ru": "Сент-Чарльз-Плейс"
+    },
+    "12": {
+      "zh": "电力公司",
+      "en": "Electric Company",
+      "ru": "Электрическая компания"
+    },
+    "13": {
+      "zh": "州立大道",
+      "en": "States Avenue",
+      "ru": "Стейтс-Авеню"
+    },
+    "14": {
+      "zh": "弗吉尼亚大道",
+      "en": "Virginia Avenue",
+      "ru": "Вирджиния-Авеню"
+    },
+    "15": {
+      "zh": "宾夕法尼亚铁路",
+      "en": "Pennsylvania Railroad",
+      "ru": "Пенсильванская железная дорога"
+    },
+    "16": {
+      "zh": "圣詹姆斯广场",
+      "en": "St. James Place",
+      "ru": "Сент-Джеймс-Плейс"
+    },
+    "17": {
+      "zh": "社区福利",
+      "en": "Community Chest",
+      "ru": "Общественная казна"
+    },
+    "18": {
+      "zh": "田纳西大道",
+      "en": "Tennessee Avenue",
+      "ru": "Теннесси-Авеню"
+    },
+    "19": {
+      "zh": "纽约大道",
+      "en": "New York Avenue",
+      "ru": "Нью-Йорк-Авеню"
+    },
+    "20": {
+      "zh": "免费停车场",
+      "en": "Free Parking",
+      "ru": "Бесплатная парковка"
+    },
+    "21": {
+      "zh": "肯塔基大道",
+      "en": "Kentucky Avenue",
+      "ru": "Кентукки-Авеню"
+    },
+    "22": {
+      "zh": "机会",
+      "en": "Chance",
+      "ru": "Шанс"
+    },
+    "23": {
+      "zh": "印第安纳大道",
+      "en": "Indiana Avenue",
+      "ru": "Индиана-Авеню"
+    },
+    "24": {
+      "zh": "伊利诺伊大道",
+      "en": "Illinois Avenue",
+      "ru": "Иллинойс-Авеню"
+    },
+    "25": {
+      "zh": "B&O 铁路",
+      "en": "B. & O. Railroad",
+      "ru": "Ж/д B. & O."
+    },
+    "26": {
+      "zh": "大西洋大道",
+      "en": "Atlantic Avenue",
+      "ru": "Атлантик-Авеню"
+    },
+    "27": {
+      "zh": "文特诺大道",
+      "en": "Ventnor Avenue",
+      "ru": "Вентнор-Авеню"
+    },
+    "28": {
+      "zh": "自来水厂",
+      "en": "Water Works",
+      "ru": "Водоканал"
+    },
+    "29": {
+      "zh": "马文花园",
+      "en": "Marvin Gardens",
+      "ru": "Марвин-Гарденс"
+    },
+    "30": {
+      "zh": "入狱",
+      "en": "Go to Jail",
+      "ru": "В тюрьму"
+    },
+    "31": {
+      "zh": "太平洋大道",
+      "en": "Pacific Avenue",
+      "ru": "Пасифик-Авеню"
+    },
+    "32": {
+      "zh": "北卡罗来纳大道",
+      "en": "North Carolina Avenue",
+      "ru": "Северная Каролина"
+    },
+    "33": {
+      "zh": "社区福利",
+      "en": "Community Chest",
+      "ru": "Общественная казна"
+    },
+    "34": {
+      "zh": "宾夕法尼亚大道",
+      "en": "Pennsylvania Avenue",
+      "ru": "Пенсильвания-Авеню"
+    },
+    "35": {
+      "zh": "短线铁路",
+      "en": "Short Line",
+      "ru": "Короткая линия"
+    },
+    "36": {
+      "zh": "机会",
+      "en": "Chance",
+      "ru": "Шанс"
+    },
+    "37": {
+      "zh": "公园广场",
+      "en": "Park Place",
+      "ru": "Парк-Плейс"
+    },
+    "38": {
+      "zh": "奢侈税",
+      "en": "Luxury Tax",
+      "ru": "Налог на роскошь"
+    },
+    "39": {
+      "zh": "木板路",
+      "en": "Boardwalk",
+      "ru": "Бродвей"
+    }
+  },
+  "groups": {
+    "brown": {
+      "zh": "棕色",
+      "en": "Brown",
+      "ru": "Коричневая"
+    },
+    "lightblue": {
+      "zh": "浅蓝",
+      "en": "Light Blue",
+      "ru": "Голубая"
+    },
+    "pink": {
+      "zh": "粉色",
+      "en": "Pink",
+      "ru": "Розовая"
+    },
+    "orange": {
+      "zh": "橙色",
+      "en": "Orange",
+      "ru": "Оранжевая"
+    },
+    "red": {
+      "zh": "红色",
+      "en": "Red",
+      "ru": "Красная"
+    },
+    "yellow": {
+      "zh": "黄色",
+      "en": "Yellow",
+      "ru": "Жёлтая"
+    },
+    "green": {
+      "zh": "绿色",
+      "en": "Green",
+      "ru": "Зелёная"
+    },
+    "darkblue": {
+      "zh": "深蓝",
+      "en": "Dark Blue",
+      "ru": "Тёмно-синяя"
+    },
+    "railroad": {
+      "zh": "铁路",
+      "en": "Railroad",
+      "ru": "Железная дорога"
+    },
+    "utility": {
+      "zh": "公用事业",
+      "en": "Utility",
+      "ru": "Коммунальное предприятие"
+    }
+  },
+  "cards": {
+    "ch_go": {
+      "zh": "前进到起点，领取 $200",
+      "en": "Advance to GO (collect $200)",
+      "ru": "Отправляйтесь на старт (получите $200)"
+    },
+    "ch_illinois": {
+      "zh": "前进到 {space}；若经过起点，领取 ",
+      "en": "Advance to {space}. If you pass GO, collect ",
+      "ru": "Перейдите на «{space}». Если пройдёте Старт, получите "
+    },
+    "ch_stcharles": {
+      "zh": "前进到 {space}；若经过起点，领取 ",
+      "en": "Advance to {space}. If you pass GO, collect ",
+      "ru": "Перейдите на «{space}». Если пройдёте Старт, получите "
+    },
+    "ch_utility": {
+      "zh": "前进到最近的公用事业；无主可购买，已有主人则重掷骰子并按点数的 10 倍付租",
+      "en": "Advance to the nearest utility. If unowned, you may buy it; if owned, roll the dice and pay 10 times the amount rolled",
+      "ru": "Отправляйтесь на ближайшее коммунальное предприятие. Если оно свободно, купите его; если занято — заплатите владельцу 10× сумму броска кубиков"
+    },
+    "ch_railroad": {
+      "zh": "前进到最近的铁路；无主可购买，已有主人则付两倍租金",
+      "en": "Advance to the nearest railroad. If unowned, you may buy it; if owned, pay the owner twice the rental",
+      "ru": "Отправляйтесь на ближайшую железную дорогу. Если она свободна, купите её; если занята — заплатите двойную аренду"
+    },
+    "ch_railroad2": {
+      "zh": "前进到最近的铁路；无主可购买，已有主人则付两倍租金",
+      "en": "Advance to the nearest railroad. If unowned, you may buy it; if owned, pay the owner twice the rental",
+      "ru": "Отправляйтесь на ближайшую железную дорогу. Если она свободна, купите её; если занята — заплатите двойную аренду"
+    },
+    "ch_dividend": {
+      "zh": "银行向你支付股息 $50",
+      "en": "Bank pays you a dividend of $50",
+      "ru": "Банк выплачивает вам дивиденды $50"
+    },
+    "ch_jail_free": {
+      "zh": "获得一张出狱卡",
+      "en": "Get Out of Jail Free",
+      "ru": "Карта освобождения из тюрьмы"
+    },
+    "ch_back3": {
+      "zh": "后退 3 格",
+      "en": "Go back 3 spaces",
+      "ru": "Вернитесь на 3 клетки назад"
+    },
+    "ch_jail": {
+      "zh": "入狱：直接进监狱，不经过起点，不领取 $200",
+      "en": "Go to Jail. Go directly to Jail. Do not pass GO, do not collect $200",
+      "ru": "Отправляйтесь в тюрьму. Не проходите старт и не получайте $200"
+    },
+    "ch_repairs": {
+      "zh": "名下房产大修：每栋房屋 $25，每家旅馆 $100",
+      "en": "Make general repairs on all your property: $25 per house, $100 per hotel",
+      "ru": "Общий ремонт имущества: $25 за каждый дом, $100 за каждый отель"
+    },
+    "ch_speeding": {
+      "zh": "超速罚款 $15",
+      "en": "Speeding fine $15",
+      "ru": "Превышение скорости: штраф $15"
+    },
+    "ch_reading": {
+      "zh": "前进到 {space}；若经过起点，领取 ",
+      "en": "Advance to {space}. If you pass GO, collect ",
+      "ru": "Перейдите на «{space}». Если пройдёте Старт, получите "
+    },
+    "ch_chairman": {
+      "zh": "你当选董事会主席，向每位玩家支付 $50",
+      "en": "You have been elected Chairman of the Board. Pay each player $50",
+      "ru": "Вы избраны председателем совета директоров. Заплатите по $50 каждому игроку"
+    },
+    "ch_loan": {
+      "zh": "你的建筑贷款到期，领取 $150",
+      "en": "Your building loan matures. Collect $150",
+      "ru": "Срок строительного кредита истёк. Получите $150"
+    },
+    "ch_boardwalk": {
+      "zh": "前进到 {space}",
+      "en": "Advance to {space}",
+      "ru": "Перейдите на «{space}»"
+    },
+    "cc_go": {
+      "zh": "前进到起点，领取 $200",
+      "en": "Advance to GO (collect $200)",
+      "ru": "Отправляйтесь на старт (получите $200)"
+    },
+    "cc_bank_error": {
+      "zh": "银行结算有误，向你支付 $200",
+      "en": "Bank error in your favour. Collect $200",
+      "ru": "Ошибка банка в вашу пользу. Получите $200"
+    },
+    "cc_doctor": {
+      "zh": "支付医药费 $50",
+      "en": "Doctor's fee. Pay $50",
+      "ru": "Врачебные расходы. Заплатите $50"
+    },
+    "cc_stock": {
+      "zh": "出售股票获得 $50",
+      "en": "From the sale of stock you get $50",
+      "ru": "Доход от продажи акций: $50"
+    },
+    "cc_jail_free": {
+      "zh": "获得一张出狱卡",
+      "en": "Get Out of Jail Free",
+      "ru": "Карта освобождения из тюрьмы"
+    },
+    "cc_jail": {
+      "zh": "入狱：直接进监狱，不经过起点，不领取 $200",
+      "en": "Go to Jail. Go directly to Jail. Do not pass GO, do not collect $200",
+      "ru": "Отправляйтесь в тюрьму. Не проходите старт и не получайте $200"
+    },
+    "cc_holiday": {
+      "zh": "假期基金到期，领取 $100",
+      "en": "Holiday fund matures. Collect $100",
+      "ru": "Отпускной фонд созрел. Получите $100"
+    },
+    "cc_tax_refund": {
+      "zh": "所得税退税，领取 $20",
+      "en": "Income tax refund. Collect $20",
+      "ru": "Возврат подоходного налога. Получите $20"
+    },
+    "cc_birthday": {
+      "zh": "今天是你的生日，向每位玩家收取 $10",
+      "en": "It is your birthday. Collect $10 from every player",
+      "ru": "У вас день рождения. Каждый игрок платит вам $10"
+    },
+    "cc_life_insurance": {
+      "zh": "人寿保险到期，领取 $100",
+      "en": "Life insurance matures. Collect $100",
+      "ru": "Страховка жизни созрела. Получите $100"
+    },
+    "cc_hospital": {
+      "zh": "支付住院费 $100",
+      "en": "Hospital fees. Pay $100",
+      "ru": "Больничные расходы. Заплатите $100"
+    },
+    "cc_school": {
+      "zh": "支付学费 $50",
+      "en": "School fees. Pay $50",
+      "ru": "Плата за обучение. Заплатите $50"
+    },
+    "cc_consultancy": {
+      "zh": "收取咨询费 $25",
+      "en": "Receive a $25 consultancy fee",
+      "ru": "Получите гонорар за консультацию $25"
+    },
+    "cc_street_repairs": {
+      "zh": "街道维修：每栋房屋 $40，每家旅馆 $115",
+      "en": "You are assessed for street repairs: $40 per house, $115 per hotel",
+      "ru": "Ремонт улиц: $40 за каждый дом, $115 за каждый отель"
+    },
+    "cc_beauty": {
+      "zh": "你在选美比赛中获得二等奖，领取 $10",
+      "en": "You have won second prize in a beauty contest. Collect $10",
+      "ru": "Вы заняли второе место в конкурсе красоты. Получите $10"
+    },
+    "cc_inherit": {
+      "zh": "继承遗产 $100",
+      "en": "You inherit $100",
+      "ru": "Вы получили наследство $100"
+    }
+  },
+  "events": {
+    "round_start": {
+      "zh": "第 {round} 轮开始",
+      "en": "Round {round} begins",
+      "ru": "Начинается раунд {round}"
+    },
+    "turn_start": {
+      "zh": "{player} 的回合开始",
+      "en": "{player}'s turn begins",
+      "ru": "Начинает ход {player}"
+    },
+    "roll": {
+      "zh": "{player} 掷出 {dice}（共 {total} 点）{in_jail}{doubles}",
+      "en": "{player} rolls {dice} (total {total}){in_jail}{doubles}",
+      "ru": "{player} выбрасывает {dice} (сумма {total}){in_jail}{doubles}"
+    },
+    "move": {
+      "zh": "{player} 从 {from} 移动到 {to}",
+      "en": "{player} moves from {from} to {to}",
+      "ru": "{player} переходит с {from} на {to}"
+    },
+    "passed_go": {
+      "zh": "{player} 经过起点，领取 ${amount}",
+      "en": "{player} passes GO and collects ${amount}",
+      "ru": "{player} проходит старт и получает ${amount}"
+    },
+    "property_bought": {
+      "zh": "{player} 以 ${price} 买下 {space}",
+      "en": "{player} buys {space} for ${price}",
+      "ru": "{player} покупает {space} за ${price}"
+    },
+    "buy_skipped": {
+      "zh": "{player} 放弃购买 {space}",
+      "en": "{player} skips buying {space}",
+      "ru": "{player} отказывается покупать {space}"
+    },
+    "rent_paid": {
+      "zh": "{from} 向 {to} 支付 {space} 的租金 ${amount}",
+      "en": "{from} pays {to} ${amount} rent for {space}",
+      "ru": "{from} платит {to} ${amount} за аренду {space}"
+    },
+    "rent_mortgaged": {
+      "zh": "{player} 落在已抵押的 {space}，无需付租",
+      "en": "{player} lands on mortgaged {space} — no rent",
+      "ru": "{player} попадает на заложенное имущество {space} — аренды нет"
+    },
+    "utility_roll": {
+      "zh": "{player} 为公用事业重新掷骰：{dice}（共 {total} 点）",
+      "en": "{player} rolls {dice} (total {total}) for the utility",
+      "ru": "{player} бросает {dice} (сумма {total}) для коммунального предприятия"
+    },
+    "tax_paid": {
+      "zh": "{player} 支付{tax} ${amount}",
+      "en": "{player} pays ${amount} {tax}",
+      "ru": "{player} платит ${amount} ({tax})"
+    },
+    "card_drawn": {
+      "zh": "{player} 抽到{deck}卡：{card}",
+      "en": "{player} draws {deck}: {card}",
+      "ru": "{player} тянет карту «{deck}»: {card}"
+    },
+    "jail_card_received": {
+      "zh": "{player} 获得了一张出狱卡",
+      "en": "{player} receives a Get Out of Jail Free card",
+      "ru": "{player} получает карту освобождения из тюрьмы"
+    },
+    "jail_card_used": {
+      "zh": "{player} 使用了出狱卡",
+      "en": "{player} uses a Get Out of Jail Free card",
+      "ru": "{player} использует карту освобождения"
+    },
+    "jailed": {
+      "zh": "{player} 被送进监狱（{reason}）",
+      "en": "{player} goes to jail ({reason})",
+      "ru": "{player} отправляется в тюрьму ({reason})"
+    },
+    "left_jail": {
+      "zh": "{player} 离开监狱（{reason}）",
+      "en": "{player} leaves jail ({reason})",
+      "ru": "{player} выходит из тюрьмы ({reason})"
+    },
+    "jail_stay": {
+      "zh": "{player} 未掷出双骰，继续留在监狱（第 {attempt} 次尝试）",
+      "en": "{player} fails to roll doubles and stays in jail (attempt {attempt})",
+      "ru": "{player} не выбросил дубль и остаётся в тюрьме (попытка {attempt})"
+    },
+    "jail_forced_payment": {
+      "zh": "{player} 第三次未掷出双骰，强制缴纳 ${amount} 保释金",
+      "en": "{player} fails to roll doubles a third time and must pay ${amount}",
+      "ru": "{player} третий раз без дубля — принудительная плата ${amount}"
+    },
+    "bail_paid": {
+      "zh": "{player} 支付保释金 ${amount}",
+      "en": "{player} pays a ${amount} bail fine",
+      "ru": "{player} платит залог ${amount}"
+    },
+    "three_doubles": {
+      "zh": "{player} 连续三次掷出双骰，被送进监狱",
+      "en": "{player} rolls three doubles in a row and goes to jail",
+      "ru": "{player} выбрасывает три дубля подряд и попадает в тюрьму"
+    },
+    "debt_started": {
+      "zh": "{player} 现金不足，需支付 ${amount}，进入筹款阶段",
+      "en": "{player} cannot cover ${amount} and must raise funds",
+      "ru": "{player} не может заплатить ${amount} и должен найти средства"
+    },
+    "money_received": {
+      "zh": "{player} 从银行获得 ${amount}",
+      "en": "{player} receives ${amount} from the bank",
+      "ru": "{player} получает ${amount} от банка"
+    },
+    "money_paid": {
+      "zh": "{player} 向银行支付 ${amount}",
+      "en": "{player} pays ${amount} to the bank",
+      "ru": "{player} платит ${amount} банку"
+    },
+    "collect_paid": {
+      "zh": "{from} 向 {to} 支付 ${amount}",
+      "en": "{from} pays {to} ${amount}",
+      "ru": "{from} платит {to} ${amount}"
+    },
+    "pay_each_player_paid": {
+      "zh": "{player} 向 {count} 位玩家各支付 ${each}，共 ${amount}",
+      "en": "{player} pays ${each} to each of {count} players (${amount} total)",
+      "ru": "{player} платит по ${each} каждому из {count} игроков (всего ${amount})"
+    },
+    "repairs_assessed": {
+      "zh": "{player} 需要维修：{houses} 栋房屋、{hotels} 家旅馆，共 ${amount}",
+      "en": "{player} is assessed for repairs: {houses} houses, {hotels} hotels, ${amount} total",
+      "ru": "{player} должен оплатить ремонт: {houses} домов, {hotels} отелей, всего ${amount}"
+    },
+    "repairs_paid": {
+      "zh": "{player} 支付维修费 ${amount}（{houses} 栋房屋，{hotels} 家旅馆）",
+      "en": "{player} pays ${amount} for repairs ({houses} houses, {hotels} hotels)",
+      "ru": "{player} платит ${amount} за ремонт ({houses} домов, {hotels} отелей)"
+    },
+    "house_built": {
+      "zh": "{player} 在 {space} 建造第 {houses} 栋房屋",
+      "en": "{player} builds house {houses} on {space}",
+      "ru": "{player} строит дом №{houses} на {space}"
+    },
+    "hotel_built": {
+      "zh": "{player} 在 {space} 建造旅馆",
+      "en": "{player} builds a hotel on {space}",
+      "ru": "{player} строит отель на {space}"
+    },
+    "house_sold": {
+      "zh": "{player} 以 ${amount} 出售 {space} 的一栋房屋（剩余 {houses} 栋）",
+      "en": "{player} sells a house on {space} for ${amount} ({houses} left)",
+      "ru": "{player} продаёт дом на {space} за ${amount} (осталось {houses})"
+    },
+    "hotel_sold": {
+      "zh": "{player} 以 ${amount} 将 {space} 的旅馆换回 4 栋房屋",
+      "en": "{player} sells the hotel on {space} for ${amount} (replaced by 4 houses)",
+      "ru": "{player} продаёт отель на {space} за ${amount} (вместо него 4 дома)"
+    },
+    "mortgaged": {
+      "zh": "{player} 抵押 {space}，获得 ${amount}",
+      "en": "{player} mortgages {space} for ${amount}",
+      "ru": "{player} закладывает {space} за ${amount}"
+    },
+    "unmortgaged": {
+      "zh": "{player} 花费 ${amount} 赎回 {space}",
+      "en": "{player} redeems {space} for ${amount}",
+      "ru": "{player} выкупает {space} за ${amount}"
+    },
+    "asset_liquidated": {
+      "zh": "{player} 半价出售 {space} 的建筑，获得 ${amount}",
+      "en": "{player} sells buildings on {space} at half price for ${amount}",
+      "ru": "{player} продаёт постройки на {space} за полцены и получает ${amount}"
+    },
+    "bankrupt": {
+      "zh": "{player} 破产",
+      "en": "{player} goes bankrupt",
+      "ru": "{player} объявляет банкротство"
+    },
+    "bankrupt_personal": {
+      "zh": "{player} 破产，全部资产移交给 {creditor}",
+      "en": "{player} goes bankrupt; all assets go to {creditor}",
+      "ru": "{player} объявляет банкротство; все активы переходят {creditor}"
+    },
+    "bankrupt_to_bank": {
+      "zh": "{player} 破产，资产收归银行",
+      "en": "{player} goes bankrupt; assets return to the bank",
+      "ru": "{player} объявляет банкротство; активы возвращаются банку"
+    },
+    "assets_transferred": {
+      "zh": "{from} 的 {count} 处地产移交给 {to}",
+      "en": "{count} properties transfer from {from} to {to}",
+      "ru": "{count} объектов переходят от {from} к {to}"
+    },
+    "property_to_bank": {
+      "zh": "{space} 归还银行（{reason}）",
+      "en": "{space} returns to the bank ({reason})",
+      "ru": "{space} возвращается банку ({reason})"
+    },
+    "transfer_fee_paid": {
+      "zh": "{player} 为 {space} 支付过户利息 ${amount}",
+      "en": "{player} pays a ${amount} transfer fee for {space}",
+      "ru": "{player} платит ${amount} за перевод {space}"
+    },
+    "turn_end": {
+      "zh": "{player} 结束回合",
+      "en": "{player} ends the turn",
+      "ru": "{player} завершает ход"
+    },
+    "game_over": {
+      "zh": "对局结束",
+      "en": "Game over",
+      "ru": "Игра окончена"
+    },
+    "game_over_winner": {
+      "zh": "{winner} 获胜（{reason}）",
+      "en": "{winner} wins ({reason})",
+      "ru": "Побеждает {winner} ({reason})"
+    },
+    "game_over_limit": {
+      "zh": "达到回合上限，按净资产排名结算",
+      "en": "Round limit reached — final ranking by net worth",
+      "ru": "Достигнут лимит раундов — итоговый рейтинг по чистой стоимости"
+    },
+    "trade_proposed": {
+      "zh": "{player} 向 {to} 发起了一笔交易",
+      "en": "{player} proposed a trade to {to}",
+      "ru": "{player} предлагает обмен игроку {to}"
+    },
+    "trade_accepted": {
+      "zh": "{player} 接受了来自 {from_player} 的交易",
+      "en": "{player} accepted the trade from {from_player}",
+      "ru": "{player} принял(а) обмен от {from_player}"
+    },
+    "trade_rejected": {
+      "zh": "{player} 拒绝了来自 {from_player} 的交易",
+      "en": "{player} rejected the trade from {from_player}",
+      "ru": "{player} отклонил(а) обмен от {from_player}"
+    },
+    "trade_cancelled": {
+      "zh": "{player} 取消了向 {to} 发起的交易",
+      "en": "{player} cancelled the trade with {to}",
+      "ru": "{player} отменил(а) обмен с {to}"
+    },
+    "auction_started": {
+      "zh": "{space} 进入拍卖！所有玩家均可竞价",
+      "en": "Auction started for {space}!",
+      "ru": "Начался аукцион за {space}!"
+    },
+    "auction_bid": {
+      "zh": "{player} 对 {space} 出价 ${amount}",
+      "en": "{player} bid ${amount} for {space}",
+      "ru": "{player} делает ставку ${amount} за {space}"
+    },
+    "auction_passed": {
+      "zh": "{player} 放弃竞拍 {space}",
+      "en": "{player} passed on {space}",
+      "ru": "{player} пасует в аукционе за {space}"
+    },
+    "auction_won": {
+      "zh": "{player} 以 ${amount} 拍得 {space}！",
+      "en": "{player} won {space} at auction for ${amount}!",
+      "ru": "{player} выигрывает аукцион за {space} (${amount})!"
+    },
+    "auction_unsold": {
+      "zh": "无人出价，{space} 流拍归还银行",
+      "en": "No bids — {space} remains with the bank",
+      "ru": "Ставок нет — {space} остаётся у банка"
+    },
+    "free_parking_jackpot": {
+      "zh": "{player} 停在免费停车，喜提奖池 ${amount}！",
+      "en": "{player} landed on Free Parking and won the ${amount} jackpot!",
+      "ru": "{player} на Бесплатной парковке и забирает джекпот ${amount}!"
+    },
+    "quick_start_dealt": {
+      "zh": "快速开局：{player} 获得初始地产 {space}",
+      "en": "Quick start: {player} receives {space}",
+      "ru": "Быстрый старт: {player} получает {space}"
+    },
+    "trade_countered": {
+      "zh": "{player} 向 {to} 提出了还价方案",
+      "en": "{player} sent a counter-offer to {to}",
+      "ru": "{player} направил(а) встречное предложение игроку {to}"
+    },
+    "world_event_warning": {
+      "zh": "📰 新闻预警：第 {round} 回合将触发【{event_name}】",
+      "en": "📰 News Alert: [{event_name}] coming on Round {round}",
+      "ru": "📰 Прогноз: на раунде {round} начнётся «{event_name}»"
+    },
+    "world_event_started": {
+      "zh": "🌍 世界事件生效：【{event_name}】",
+      "en": "🌍 World Event Active: [{event_name}]",
+      "ru": "🌍 Событие мира: «{event_name}»"
+    },
+    "world_event_ended": {
+      "zh": "🌍 世界事件结束：【{event_name}】",
+      "en": "🌍 World Event Ended: [{event_name}]",
+      "ru": "🌍 Событие завершено: «{event_name}»"
+    },
+    "world_event_tax": {
+      "zh": "{player} 因【{event_name}】缴纳 ",
+      "en": "{player} paid  due to [{event_name}]",
+      "ru": "{player} уплатил(а)  из-за «{event_name}»"
+    },
+    "world_event_payout": {
+      "zh": "{player} 因【{event_name}】获得 ",
+      "en": "{player} received  from [{event_name}]",
+      "ru": "{player} получил(а)  от «{event_name}»"
+    },
+    "world_event_earthquake": {
+      "zh": "🌋 地震波及{side}，共 {damaged} 处街区建筑受损 1 级",
+      "en": "🌋 Earthquake hit {side}: {damaged} built properties lost 1 level",
+      "ru": "🌋 Землетрясение ({side}): пострадало строений — {damaged}"
+    },
+    "world_event_unmortgaged": {
+      "zh": "🏦 政策救市：{player} 的 {space} 获得免费解押！",
+      "en": "🏦 Bailout Grant: {player} had {space} unmortgaged for free!",
+      "ru": "🏦 Господдержка: {player} бесплатно выкупил(а) «{space}»!"
+    },
+    "rent_waived": {
+      "zh": "{player} 停在 {space}，因【{event_name}】免交租金",
+      "en": "{player} landed on {space} — rent waived by [{event_name}]",
+      "ru": "{player} на «{space}» — аренда отменена («{event_name}»)"
+    }
+  },
+  "actions": {
+    "roll": {
+      "zh": "掷骰",
+      "en": "Roll",
+      "ru": "Бросок"
+    },
+    "roll_jail": {
+      "zh": "尝试掷双骰",
+      "en": "Roll for doubles",
+      "ru": "Бросок на дубль"
+    },
+    "buy": {
+      "zh": "购买地产",
+      "en": "Buy property",
+      "ru": "Купить имущество"
+    },
+    "skip_buy": {
+      "zh": "放弃购买",
+      "en": "Skip purchase",
+      "ru": "Отказаться от покупки"
+    },
+    "pay_bail": {
+      "zh": "支付保释金",
+      "en": "Pay bail",
+      "ru": "Заплатить залог"
+    },
+    "use_jail_card": {
+      "zh": "使用出狱卡",
+      "en": "Use jail card",
+      "ru": "Использовать карту освобождения"
+    },
+    "build": {
+      "zh": "建房",
+      "en": "Build",
+      "ru": "Строительство"
+    },
+    "sell_building": {
+      "zh": "卖出建筑",
+      "en": "Sell building",
+      "ru": "Продажа постройки"
+    },
+    "mortgage": {
+      "zh": "抵押",
+      "en": "Mortgage",
+      "ru": "Залог"
+    },
+    "unmortgage": {
+      "zh": "赎回",
+      "en": "Redeem",
+      "ru": "Выкуп"
+    },
+    "end_turn": {
+      "zh": "结束回合",
+      "en": "End turn",
+      "ru": "Завершить ход"
+    },
+    "declare_bankruptcy": {
+      "zh": "宣告破产",
+      "en": "Declare bankruptcy",
+      "ru": "Объявить банкротство"
+    },
+    "forfeit_property": {
+      "zh": "放弃地产",
+      "en": "Forfeit property",
+      "ru": "Отказ от имущества"
+    },
+    "propose_trade": {
+      "zh": "发起交易",
+      "en": "Trade",
+      "ru": "Предложить обмен"
+    },
+    "accept_trade": {
+      "zh": "接受交易",
+      "en": "Accept trade",
+      "ru": "Принять обмен"
+    },
+    "reject_trade": {
+      "zh": "拒绝交易",
+      "en": "Reject trade",
+      "ru": "Отклонить обмен"
+    },
+    "cancel_trade": {
+      "zh": "取消交易",
+      "en": "Cancel trade",
+      "ru": "Отменить обмен"
+    },
+    "bid": {
+      "zh": "出价",
+      "en": "Bid",
+      "ru": "Ставка"
+    },
+    "pass_auction": {
+      "zh": "放弃竞拍",
+      "en": "Pass",
+      "ru": "Пас"
+    },
+    "counter_trade": {
+      "zh": "修改还价",
+      "en": "Counter Offer",
+      "ru": "Встречное"
+    }
+  },
+  "reasons": {
+    "space": {
+      "zh": "落在入狱格",
+      "en": "landing on Go to Jail",
+      "ru": "клетка «В тюрьму»"
+    },
+    "card": {
+      "zh": "卡牌",
+      "en": "card",
+      "ru": "карта"
+    },
+    "doubles": {
+      "zh": "连续三次双骰",
+      "en": "three doubles in a row",
+      "ru": "три дубля подряд"
+    },
+    "bail": {
+      "zh": "支付保释金",
+      "en": "paid bail",
+      "ru": "уплата залога"
+    },
+    "forced_bail": {
+      "zh": "强制缴纳保释金",
+      "en": "forced bail payment",
+      "ru": "принудительная уплата залога"
+    },
+    "transfer_fee": {
+      "zh": "过户利息不足",
+      "en": "transfer fee not payable",
+      "ru": "нехватка на комиссию за перевод"
+    },
+    "last_alive": {
+      "zh": "仅剩一名玩家",
+      "en": "last player standing",
+      "ru": "остался последний игрок"
+    },
+    "round_limit": {
+      "zh": "达到回合上限",
+      "en": "round limit reached",
+      "ru": "достигнут лимит раундов"
+    },
+    "world_event": {
+      "zh": "世界事件赦免",
+      "en": "World event relief",
+      "ru": "Событие мира"
+    }
+  },
+  "taxes": {
+    "income": {
+      "zh": "所得税",
+      "en": "Income tax",
+      "ru": "Налог на доход"
+    },
+    "luxury": {
+      "zh": "奢侈税",
+      "en": "Luxury tax",
+      "ru": "Налог на роскошь"
+    }
+  },
+  "decks": {
+    "chance": {
+      "zh": "机会",
+      "en": "Chance",
+      "ru": "Шанс"
+    },
+    "community": {
+      "zh": "社区福利",
+      "en": "Community Chest",
+      "ru": "Общественная казна"
+    }
+  },
+  "themes": {
+    "china": {
+      "1": {
+        "zh": "武汉·江汉路",
+        "en": "Wuhan Jianghan Rd",
+        "ru": "Ухань · Цзянхань"
+      },
+      "3": {
+        "zh": "长沙·五一广场",
+        "en": "Changsha Wuyi Sq",
+        "ru": "Чанша · Пл. УИ"
+      },
+      "5": {
+        "zh": "京沪高铁",
+        "en": "Beijing–Shanghai HSR",
+        "ru": "ВСМ Пекин–Шанхай"
+      },
+      "6": {
+        "zh": "青岛·八大关",
+        "en": "Qingdao Badaguan",
+        "ru": "Циндао · Бадагуань"
+      },
+      "8": {
+        "zh": "厦门·环岛路",
+        "en": "Xiamen Ring Road",
+        "ru": "Сямэнь · Хуаньдао"
+      },
+      "9": {
+        "zh": "三亚·亚龙湾",
+        "en": "Sanya Yalong Bay",
+        "ru": "Санья · Ялунвань"
+      },
+      "11": {
+        "zh": "西安·钟楼",
+        "en": "Xi'an Bell Tower",
+        "ru": "Сиань · Колокольня"
+      },
+      "12": {
+        "zh": "国家电网",
+        "en": "State Grid",
+        "ru": "Госэлектросеть КНР"
+      },
+      "13": {
+        "zh": "重庆·解放碑",
+        "en": "Chongqing Jiefangbei",
+        "ru": "Чунцин · Цзефанбэй"
+      },
+      "14": {
+        "zh": "成都·春熙路",
+        "en": "Chengdu Chunxi Rd",
+        "ru": "Чэнду · Чуньси"
+      },
+      "15": {
+        "zh": "京广高铁",
+        "en": "Beijing–Guangzhou HSR",
+        "ru": "ВСМ Пекин–Гуанчжоу"
+      },
+      "16": {
+        "zh": "南京·新街口",
+        "en": "Nanjing Xinjiekou",
+        "ru": "Нанкин · Синьцзекоу"
+      },
+      "18": {
+        "zh": "苏州·金鸡湖",
+        "en": "Suzhou Jinji Lake",
+        "ru": "Сучжоу · Цзиньцзиху"
+      },
+      "19": {
+        "zh": "杭州·钱江新城",
+        "en": "Hangzhou Qianjiang",
+        "ru": "Ханчжоу · Цяньцзян"
+      },
+      "21": {
+        "zh": "广州·珠江新城",
+        "en": "Guangzhou Zhujiang",
+        "ru": "Гуанчжоу · Чжуцзян"
+      },
+      "23": {
+        "zh": "深圳·深圳湾",
+        "en": "Shenzhen Bay",
+        "ru": "Шэньчжэнь · Залив"
+      },
+      "24": {
+        "zh": "澳门·路氹城",
+        "en": "Macau Cotai Strip",
+        "ru": "Макао · Котай"
+      },
+      "25": {
+        "zh": "沪昆高铁",
+        "en": "Shanghai–Kunming HSR",
+        "ru": "ВСМ Шанхай–Куньмин"
+      },
+      "26": {
+        "zh": "北京·中关村",
+        "en": "Beijing Zhongguancun",
+        "ru": "Пекин · Чжунгуаньцунь"
+      },
+      "27": {
+        "zh": "北京·三里屯",
+        "en": "Beijing Sanlitun",
+        "ru": "Пекин · Саньлитунь"
+      },
+      "28": {
+        "zh": "中国水务",
+        "en": "China Water",
+        "ru": "Водоканал КНР"
+      },
+      "29": {
+        "zh": "北京·国贸CBD",
+        "en": "Beijing CBD",
+        "ru": "Пекин · Гомао CBD"
+      },
+      "31": {
+        "zh": "上海·静安寺",
+        "en": "Shanghai Jing'an",
+        "ru": "Шанхай · Цзинъань"
+      },
+      "32": {
+        "zh": "上海·陆家嘴",
+        "en": "Shanghai Lujiazui",
+        "ru": "Шанхай · Луцзяцзуй"
+      },
+      "34": {
+        "zh": "上海·外滩",
+        "en": "Shanghai The Bund",
+        "ru": "Шанхай · Вайтань"
+      },
+      "35": {
+        "zh": "广深港高铁",
+        "en": "Guangzhou–HK HSR",
+        "ru": "ВСМ Гуанчжоу–Гонконг"
+      },
+      "37": {
+        "zh": "香港·铜锣湾",
+        "en": "HK Causeway Bay",
+        "ru": "Гонконг · Козуэй-Бэй"
+      },
+      "39": {
+        "zh": "香港·中环",
+        "en": "Hong Kong Central",
+        "ru": "Гонконг · Централ"
+      }
+    },
+    "europe": {
+      "1": {
+        "zh": "布拉格",
+        "en": "Prague",
+        "ru": "Прага"
+      },
+      "3": {
+        "zh": "布达佩斯",
+        "en": "Budapest",
+        "ru": "Будапешт"
+      },
+      "5": {
+        "zh": "欧洲之星",
+        "en": "Eurostar",
+        "ru": "Евростар"
+      },
+      "6": {
+        "zh": "雅典",
+        "en": "Athens",
+        "ru": "Афины"
+      },
+      "8": {
+        "zh": "里斯本",
+        "en": "Lisbon",
+        "ru": "Лиссабон"
+      },
+      "9": {
+        "zh": "巴塞罗那",
+        "en": "Barcelona",
+        "ru": "Барселона"
+      },
+      "11": {
+        "zh": "威尼斯",
+        "en": "Venice",
+        "ru": "Венеция"
+      },
+      "12": {
+        "zh": "北海风电",
+        "en": "North Sea Wind",
+        "ru": "Ветропарк Сев. моря"
+      },
+      "13": {
+        "zh": "佛罗伦萨",
+        "en": "Florence",
+        "ru": "Флоренция"
+      },
+      "14": {
+        "zh": "罗马",
+        "en": "Rome",
+        "ru": "Рим"
+      },
+      "15": {
+        "zh": "法国高铁 TGV",
+        "en": "TGV Express",
+        "ru": "Поезд TGV"
+      },
+      "16": {
+        "zh": "维也纳",
+        "en": "Vienna",
+        "ru": "Вена"
+      },
+      "18": {
+        "zh": "柏林",
+        "en": "Berlin",
+        "ru": "Берлин"
+      },
+      "19": {
+        "zh": "慕尼黑",
+        "en": "Munich",
+        "ru": "Мюнхен"
+      },
+      "21": {
+        "zh": "布鲁塞尔",
+        "en": "Brussels",
+        "ru": "Брюссель"
+      },
+      "23": {
+        "zh": "阿姆斯特丹",
+        "en": "Amsterdam",
+        "ru": "Амстердам"
+      },
+      "24": {
+        "zh": "卢森堡",
+        "en": "Luxembourg",
+        "ru": "Люксембург"
+      },
+      "25": {
+        "zh": "德国快车 ICE",
+        "en": "ICE High-Speed",
+        "ru": "Экспресс ICE"
+      },
+      "26": {
+        "zh": "哥本哈根",
+        "en": "Copenhagen",
+        "ru": "Копенгаген"
+      },
+      "27": {
+        "zh": "斯德哥尔摩",
+        "en": "Stockholm",
+        "ru": "Стокгольм"
+      },
+      "28": {
+        "zh": "阿尔卑斯水电",
+        "en": "Alpine Hydro",
+        "ru": "Альпийская ГЭС"
+      },
+      "29": {
+        "zh": "奥斯陆",
+        "en": "Oslo",
+        "ru": "Осло"
+      },
+      "31": {
+        "zh": "巴黎",
+        "en": "Paris",
+        "ru": "Париж"
+      },
+      "32": {
+        "zh": "伦敦",
+        "en": "London",
+        "ru": "Лондон"
+      },
+      "34": {
+        "zh": "苏黎世",
+        "en": "Zurich",
+        "ru": "Цюрих"
+      },
+      "35": {
+        "zh": "东方快车",
+        "en": "Orient Express",
+        "ru": "Восточный экспресс"
+      },
+      "37": {
+        "zh": "日内瓦",
+        "en": "Geneva",
+        "ru": "Женева"
+      },
+      "39": {
+        "zh": "摩纳哥",
+        "en": "Monaco",
+        "ru": "Монако"
+      }
+    }
+  },
+  "sides": {
+    "south": {
+      "zh": "南侧街区（棕/浅蓝）",
+      "en": "South Side (Brown / Light Blue)",
+      "ru": "Южная сторона (Коричн. / Голубая)"
+    },
+    "west": {
+      "zh": "西侧街区（粉/橙）",
+      "en": "West Side (Pink / Orange)",
+      "ru": "Западная сторона (Розовая / Оранж.)"
+    },
+    "north": {
+      "zh": "北侧街区（红/黄）",
+      "en": "North Side (Red / Yellow)",
+      "ru": "Северная сторона (Красная / Жёлтая)"
+    },
+    "east": {
+      "zh": "东侧街区（绿/深蓝）",
+      "en": "East Side (Green / Dark Blue)",
+      "ru": "Восточная сторона (Зелёная / Синяя)"
+    }
+  },
+  "world_events": {
+    "financial_crisis": {
+      "name": {
+        "zh": "金融危机",
+        "en": "Financial Crisis",
+        "ru": "Финансовый кризис"
+      },
+      "warning": {
+        "zh": "市场流动性告急！下回合全图租金将打 7 折，且按建筑开征压力税（房  / 酒店 ）",
+        "en": "Liquidity crunch ahead! Next round: 30% rent cut for 2 rounds + building stress tax (/house, /hotel)",
+        "ru": "Кризис ликвидности! В следующем раунде: скидка 30% на аренду (2 раунда) и налог на постройки (/дом, /отель)"
+      },
+      "desc": {
+        "zh": "持续 2 回合：全图租金打 7 折；生效时按建筑收税（每房  / 每酒店 ，简洁模式对超  现金收 10%）",
+        "en": "2 rounds: all rents 30% off; immediate stress tax (/house, /hotel; Simple mode: 10% on cash over )",
+        "ru": "2 раунда: аренда -30%; сразу взимается налог (/дом, /отель; в простом режиме 10% с наличных >)"
+      }
+    },
+    "antitrust_audit": {
+      "name": {
+        "zh": "反垄断审查",
+        "en": "Antitrust Audit",
+        "ru": "Антимонопольная проверка"
+      },
+      "warning": {
+        "zh": "监管机构介入！下回合绝对领先者的最贵完整色系将暂停收租 1 轮（势均力敌则全员退税 ）",
+        "en": "Regulators stepping in! Next round: dominant leader's priciest monopoly suspends rent for 1 round (or  rebate if balanced)",
+        "ru": "Проверка регулятора! Если есть явный лидер, его самая дорогая монополия не берёт аренду 1 раунд (иначе всем +)"
+      },
+      "desc": {
+        "zh": "持续 1 回合：净资产超全场均值 1.35 倍的第一名，其最贵完整色系暂停收租 1 轮；无人达标则全员领 ",
+        "en": "1 round: leader (>1.35x avg net worth) cannot collect rent on their priciest monopoly; otherwise everyone gets ",
+        "ru": "1 раунд: лидер (>1.35× среднего капитала) не получает аренду с самой дорогой монополии; иначе всем +"
+      }
+    },
+    "wealth_tax_stimulus": {
+      "name": {
+        "zh": "富人税与消费券",
+        "en": "Wealth Tax & Stimulus",
+        "ru": "Налог на богатство и субсидии"
+      },
+      "warning": {
+        "zh": "财税改革预告！下回合现金超  部分将征 15% 税，并向垫底玩家发放  补贴",
+        "en": "Fiscal reform ahead! Next round: 15% tax on cash above  +  stimulus to trailing players",
+        "ru": "Налоговая реформа! В следующем раунде: налог 15% на наличные выше  и субсидия  отстающим"
+      },
+      "desc": {
+        "zh": "即时生效：现金超  的部分征 15% 税（开启奖池则一半入池），净资产靠后的玩家领  补贴",
+        "en": "Instant: 15% tax on cash over  (half to Free Parking if enabled); trailing player(s) receive ",
+        "ru": "Мгновенно: налог 15% на сумму сверх ; отстающие игроки получают субсидию "
+      }
+    },
+    "rent_cap": {
+      "name": {
+        "zh": "租客保护令",
+        "en": "Rent Cap Act",
+        "ru": "Закон о потолке аренды"
+      },
+      "warning": {
+        "zh": "租客协会施压！下回合起连续 2 轮，全图单次租金上限封顶为 ",
+        "en": "Tenant relief bill passing! Starting next round, all single rent payments are capped at  for 2 rounds",
+        "ru": "Защита арендаторов! Со следующего раунда максимальная аренда ограничена  на 2 раунда"
+      },
+      "desc": {
+        "zh": "持续 2 回合：全图任意单次租金最高不超过 ，给落后者喘息窗口",
+        "en": "2 rounds: every single rent payment is capped at  max",
+        "ru": "2 раунда: любая арендная плата не превышает "
+      }
+    },
+    "earthquake": {
+      "name": {
+        "zh": "局部地震",
+        "en": "Regional Earthquake",
+        "ru": "Локальное землетрясение"
+      },
+      "warning": {
+        "zh": "⚠️ 地震预警！下回合【{side}】将发生地震，该侧有房地块将受损 1 级，请及时应对！",
+        "en": "⚠️ Quake Alert! Next round hits {side} — built streets there lose 1 building level. Prepare now!",
+        "ru": "⚠️ Угроза землетрясения! Следующий раунд — {side}: застроенные улицы потеряют 1 уровень!"
+      },
+      "desc": {
+        "zh": "即时生效：【{side}】所有建有房屋的地块各降 1 级（酒店变 4 房，空地无损）",
+        "en": "Instant: all built streets on {side} lose 1 building level (hotels drop to 4 houses; unbuilt spaces safe)",
+        "ru": "Мгновенно: все застроенные улицы ({side}) теряют 1 уровень (отели → 4 дома)"
+      }
+    },
+    "blizzard": {
+      "name": {
+        "zh": "暴风雪封路",
+        "en": "Blizzard Shutdown",
+        "ru": "Снежная буря"
+      },
+      "warning": {
+        "zh": "强寒潮来袭！下回合铁路、公用事业及东侧高价区将封路免租 1 轮，在狱玩家免费释放",
+        "en": "Severe blizzard approaching! Next round: railroads, utilities & East side are rent-free; jailed players released free",
+        "ru": "Приближается буря! В следующем раунде вокзалы, коммуналка и восточная сторона без аренды; узники выходят бесплатно"
+      },
+      "desc": {
+        "zh": "持续 1 回合：全图铁路、公用事业与东侧（绿/深蓝）免租，同时免费释放所有在狱玩家",
+        "en": "1 round: railroads, utilities, and East side (Green/Dark Blue) are rent-free; all jailed players released free",
+        "ru": "1 раунд: вокзалы, коммуналка и восток (Зелёная/Синяя) без аренды; все в тюрьме освобождаются"
+      }
+    },
+    "world_expo": {
+      "name": {
+        "zh": "世博会热点区",
+        "en": "World Expo Hotspot",
+        "ru": "Зона Всемирной выставки"
+      },
+      "warning": {
+        "zh": "国际盛会落户！下回合将随机选中 1 块低价/无房街区，未来 3 轮租金暴涨至 3 倍！",
+        "en": "World Expo announced! Next round an unbuilt street (favoring trailing players) gets 3x rent for 3 rounds!",
+        "ru": "Всемирная выставка! В следующем раунде выбранная улица без домов даст ×3 аренду на 3 раунда!"
+      },
+      "desc": {
+        "zh": "持续 3 回合：选中的热点街区（优先偏向落后玩家）租金变为 3 倍",
+        "en": "3 rounds: featured hotspot street (favoring trailing players) charges 3x rent",
+        "ru": "3 раунда: выбранная улица (в пользу отстающих) приносит тройную аренду"
+      }
+    },
+    "construction_boom": {
+      "name": {
+        "zh": "建材大甩卖",
+        "en": "Construction Boom",
+        "ru": "Строительный бум"
+      },
+      "warning": {
+        "zh": "建材产能过剩！下回合全员建房半价（每人限建 2 栋），抓紧准备现金！",
+        "en": "Materials surplus! Next round: building houses/hotels is 50% off (max 2 builds per player)",
+        "ru": "Распродажа стройматериалов! В следующем раунде строительство за полцены (макс. 2 постройки на игрока)"
+      },
+      "desc": {
+        "zh": "持续 1 回合：全员建房费用减半，每人本轮最多建造 2 栋",
+        "en": "1 round: half-price building for everyone (up to 2 builds per player)",
+        "ru": "1 раунд: строительство со скидкой 50% (не более 2 построек на игрока)"
+      }
+    },
+    "bailout_grant": {
+      "name": {
+        "zh": "政策救市",
+        "en": "Bailout Grant",
+        "ru": "Антикризисная поддержка"
+      },
+      "warning": {
+        "zh": "纾困基金启动！下回合净资产最低的玩家将获免费解押 1 块最贵抵押地（或领 ）",
+        "en": "Relief fund ready! Next round: player with lowest net worth gets their priciest mortgaged property freed (or +)",
+        "ru": "Фонд поддержки! В следующем раунде самый отстающий бесплатно выкупит самый дорогой залог (или получит )"
+      },
+      "desc": {
+        "zh": "即时生效：净资产最低者免费解押最贵抵押地，无抵押地则获  现金补贴",
+        "en": "Instant: lowest net worth player unmortgages their priciest property for free (or receives  cash)",
+        "ru": "Мгновенно: отстающий бесплатно снимает залог с самого дорогого участка (или получает )"
+      }
+    },
+    "bank_foreclosure": {
+      "name": {
+        "zh": "银行法拍日",
+        "en": "Bank Foreclosure Day",
+        "ru": "Банковский аукцион"
+      },
+      "warning": {
+        "zh": "司法拍卖预告！下回合开始时，银行将抽取 1 块高价无主地以  起拍全场竞价",
+        "en": "Foreclosure auction next round! Bank will auction a prime unowned property starting at ",
+        "ru": "Аукцион банка! В начале следующего раунда свободный дорогой участок пойдёт с молотка от "
+      },
+      "desc": {
+        "zh": "即时生效：抽取 1 块高价无主地立刻开启  起拍全场拍卖",
+        "en": "Instant: a prime unowned property immediately goes to a -start auction",
+        "ru": "Мгновенно: дорогой свободный участок выставляется на аукцион от "
+      }
+    },
+    "wall_street_dividend": {
+      "name": {
+        "zh": "华尔街牛市分红",
+        "en": "Wall Street Dividend",
+        "ru": "Дивиденды Уолл-стрит"
+      },
+      "warning": {
+        "zh": "美股大涨！下回合按持有地产每块分红 （上限 ），但榜首需缴  利得税",
+        "en": "Bull run! Next round:  dividend per owned property (max ), but #1 leader pays  capital gains tax",
+        "ru": "Биржевой рост! В следующем раунде: + за каждый участок (до ), но лидер платит  налога"
+      },
+      "desc": {
+        "zh": "美国地图彩蛋（即时）：每块地产领  股息（最高 ），净资产第 1 名缴  利得税",
+        "en": "US Event (Instant): /property dividend (up to ); top leader pays  capital gains tax",
+        "ru": "Событие США (мгновенно): дивиденды /участок (до ); лидер платит налог "
+      }
+    },
+    "silicon_valley_angel": {
+      "name": {
+        "zh": "硅谷天使投资",
+        "en": "Silicon Valley Angel",
+        "ru": "Ангельские инвестиции"
+      },
+      "warning": {
+        "zh": "创投风口来临！下回合当前现金最少的玩家将获得  天使融资",
+        "en": "VC term sheet incoming! Next round: the player with the least cash receives  angel funding",
+        "ru": "Венчурный раунд! В следующем раунде игрок с наименьшей наличностью получит "
+      },
+      "desc": {
+        "zh": "美国地图彩蛋（即时）：当前现金最少的玩家获得  融资",
+        "en": "US Event (Instant): player with lowest cash receives  angel investment",
+        "ru": "Событие США (мгновенно): игрок с минимумом наличных получает "
+      }
+    },
+    "spring_festival_rush": {
+      "name": {
+        "zh": "春运高峰",
+        "en": "Spring Festival Rush",
+        "ru": "Пик Чуньюнь"
+      },
+      "warning": {
+        "zh": "春运即将开启！下回合起连续 2 轮，全图高铁租金翻倍，过起点额外领  红包",
+        "en": "Holiday travel rush! Next round (2 rounds): all High-Speed Rail rents double, plus + bonus when passing GO",
+        "ru": "Праздничный ажиотаж! На 2 раунда: двойная аренда на всех ВСМ и бонус + за проход Старта"
+      },
+      "desc": {
+        "zh": "中国地图彩蛋（2 回合）：全图高铁租金 ×2，路过起点额外 +",
+        "en": "China Event (2 rounds): all rail rents 2x, plus + extra on passing GO",
+        "ru": "Событие Китая (2 раунда): аренда ВСМ ×2, плюс + при проходе Старта"
+      }
+    },
+    "urban_renewal": {
+      "name": {
+        "zh": "旧城改造红利",
+        "en": "Urban Renewal Grant",
+        "ru": "Программа реновации"
+      },
+      "warning": {
+        "zh": "城市更新计划！下回合棕色与浅蓝街区建房半价且租金翻倍，小地段迎来爆发！",
+        "en": "Urban renewal next round! Brown & Light Blue streets get 50% off building and 2x rent for 1 round",
+        "ru": "Реновация! В следующем раунде на коричневых и голубых улицах стройка -50% и аренда ×2"
+      },
+      "desc": {
+        "zh": "中国地图彩蛋（1 回合）：棕/浅蓝色系建房半价且租金 ×2",
+        "en": "China Event (1 round): Brown & Light Blue streets cost 50% to build and charge 2x rent",
+        "ru": "Событие Китая (1 раунд): коричневые и голубые улицы — стройка -50% и аренда ×2"
+      }
+    },
+    "schengen_tax_free": {
+      "name": {
+        "zh": "申根免税通行",
+        "en": "Schengen Tax Holiday",
+        "ru": "Шенгенские налоговые каникулы"
+      },
+      "warning": {
+        "zh": "免税政策落地！下回合起连续 2 轮，所得税/奢侈税全免，踩税格反而领  退税！",
+        "en": "Tax holiday ahead! Next 2 rounds: Income & Luxury Tax waived — landing on tax spaces awards  refund!",
+        "ru": "Налоговые каникулы! На 2 раунда: налоги отменены, а попадание на налоговую клетку даёт возврат !"
+      },
+      "desc": {
+        "zh": "欧洲地图彩蛋（2 回合）：税收格免交且反拿  退税",
+        "en": "Europe Event (2 rounds): tax spaces charge  and award an  refund instead",
+        "ru": "Событие Европы (2 раунда): налоговые клетки вместо штрафа приносят "
+      }
+    },
+    "ecb_rate_cut": {
+      "name": {
+        "zh": "欧洲央行降息",
+        "en": "ECB Rate Cut",
+        "ru": "Снижение ставки ЕЦБ"
+      },
+      "warning": {
+        "zh": "央行释放流动性！下回合起连续 2 轮，抵押放款升至 60% 且赎回全免利息！",
+        "en": "Central bank easing! Next 2 rounds: mortgaging pays 60% of price and unmortgaging has 0% interest!",
+        "ru": "Снижение ставки! На 2 раунда: залог даёт 60% стоимости, а выкуп без процентов!"
+      },
+      "desc": {
+        "zh": "欧洲地图彩蛋（2 回合）：抵押按地价 60% 放款，赎回免 10% 利息",
+        "en": "Europe Event (2 rounds): mortgage pays 60% of price; unmortgage has 0% interest",
+        "ru": "Событие Европы (2 раунда): залог — 60% цены, выкуп — без комиссии"
+      }
+    }
+  }
+}
