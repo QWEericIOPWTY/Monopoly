@@ -125,14 +125,16 @@ class TestCards(unittest.TestCase):
     def test_bank_money_negative_charges(self):
         g = make_game(mode="full")
         self._land_on_card(g, CHANCE_SPACE, (1, 2), "ch_speeding")
-        self.assertEqual(g.players[0].cash, 1500 - 15)
+        # 3% of $1500 NW = $45 -> rounds to $40 (floor $40)
+        self.assertEqual(g.players[0].cash, 1500 - 40)
 
     def test_chairman_pays_each_player(self):
         g = make_game(nplayers=3, mode="full")
         self._land_on_card(g, CHANCE_SPACE, (1, 2), "ch_chairman")
-        self.assertEqual(g.players[0].cash, 1500 - 100)
-        self.assertEqual(g.players[1].cash, 1550)
-        self.assertEqual(g.players[2].cash, 1550)
+        # 1.0x scale -> $40 per opponent
+        self.assertEqual(g.players[0].cash, 1500 - 80)
+        self.assertEqual(g.players[1].cash, 1540)
+        self.assertEqual(g.players[2].cash, 1540)
 
     def test_chairman_payment_can_bankrupt(self):
         g = make_game(nplayers=3, mode="full")
@@ -146,9 +148,10 @@ class TestCards(unittest.TestCase):
     def test_collect_from_each_player(self):
         g = make_game(nplayers=3, mode="full")
         self._land_on_card(g, COMMUNITY_SPACE, (1, 1), "cc_birthday")
-        self.assertEqual(g.players[0].cash, 1520)
-        self.assertEqual(g.players[1].cash, 1490)
-        self.assertEqual(g.players[2].cash, 1490)
+        # 1.0x scale -> $30 from each opponent
+        self.assertEqual(g.players[0].cash, 1560)
+        self.assertEqual(g.players[1].cash, 1470)
+        self.assertEqual(g.players[2].cash, 1470)
 
     def test_repairs_charges_houses_and_hotels(self):
         g = make_game(mode="full")
@@ -156,17 +159,17 @@ class TestCards(unittest.TestCase):
         g.props[6].owner = 0
         g.props[6].houses = 5
         self._land_on_card(g, CHANCE_SPACE, (1, 2), "ch_repairs")
-        # 2 houses * 25 + 1 hotel * 100 = 150
-        self.assertEqual(g.players[0].cash, 1500 - 150)
+        # 2 houses * 50 + 1 hotel * 250 = 350
+        self.assertEqual(g.players[0].cash, 1500 - 350)
 
     def test_repairs_insufficient_cash_enters_funds(self):
         g = make_game(mode="full")
         give(g, 0, (1, 3), houses=4)
         g.players[0].cash = 10
         self._land_on_card(g, CHANCE_SPACE, (1, 2), "ch_repairs")
-        # 8 houses * 25 = 200 > 10
+        # 8 houses * 50 = 400 > 10
         self.assertEqual(g.phase, "awaiting_funds")
-        self.assertEqual(g.available_actions()["pending"]["amount"], 200)
+        self.assertEqual(g.available_actions()["pending"]["amount"], 400)
 
     def test_simple_mode_deck_uses_only_basic_effects(self):
         from monopoly.cards import BASIC_EFFECTS, CARD_BY_ID
@@ -178,7 +181,7 @@ class TestCards(unittest.TestCase):
             self.assertIn(CARD_BY_ID[card_id]["effect"], BASIC_EFFECTS)
         full = make_game(mode="full")
         total = len(full.decks["chance"]) + len(full.decks["community"])
-        self.assertEqual(total, 32)
+        self.assertEqual(total, 34)
 
     def test_empty_deck_is_noop(self):
         g = make_game(mode="full")

@@ -128,6 +128,16 @@ WORLD_EVENT_DEFS: tuple[dict[str, Any], ...] = (
         "destructive": False,
         "requires_assets": False,
     },
+    {
+        "id": "ai_compute_boom",
+        "icon": "🤖",
+        "category": "opportunity",
+        "polarity": "positive",
+        "duration": 0,
+        "theme": None,
+        "destructive": False,
+        "requires_assets": False,
+    },
     # ---- Theme-specific: US -----------------------------------------------
     {
         "id": "wall_street_dividend",
@@ -169,6 +179,16 @@ WORLD_EVENT_DEFS: tuple[dict[str, Any], ...] = (
         "theme": "china",
         "destructive": False,
         "requires_assets": True,
+    },
+    {
+        "id": "tech_subsidy_china",
+        "icon": "🧪",
+        "category": "theme",
+        "polarity": "positive",
+        "duration": 0,
+        "theme": "china",
+        "destructive": False,
+        "requires_assets": False,
     },
     # ---- Theme-specific: Europe -------------------------------------------
     {

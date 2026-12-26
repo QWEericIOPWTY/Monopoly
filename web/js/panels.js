@@ -839,7 +839,11 @@ export function eventParams(ev) {
     } else if (k === "deck") {
       out[k] = pairOf("decks", v);
     } else if (k === "card") {
-      out[k] = { zh: cardText(v, "zh"), en: cardText(v, "en"), ru: cardText(v, "ru") };
+      out[k] = {
+        zh: cardText(v, "zh", params.amount),
+        en: cardText(v, "en", params.amount),
+        ru: cardText(v, "ru", params.amount),
+      };
     } else if (k === "event_id") {
       out.event_id = v;
       out.event_name = worldEventPair(v);

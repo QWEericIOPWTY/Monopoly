@@ -72,8 +72,8 @@ class TestV21Rules(unittest.TestCase):
         # Properties returned unowned instead of transferred to creditor
         self.assertIsNone(g.props[1].owner)
         self.assertIsNone(g.props[3].owner)
-        # Creditor gets debtor remaining cash ($10) + 40% of $120 ($48) = $58
-        self.assertEqual(g.players[1].cash, 1500 + 58)
+        # Creditor gets debtor remaining cash ($10) + 25% of $120 ($30) = $40 (capped at $600)
+        self.assertEqual(g.players[1].cash, 1500 + 40)
         self.assertTrue(any(e["type"] == "assets_released" for e in g.events))
 
     def test_public_property_auction_and_funds_recovery(self):

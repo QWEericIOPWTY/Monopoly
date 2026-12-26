@@ -305,32 +305,45 @@ def _choose_stock_action(
         return None
     if int(acts.get("stock_trades_left", 0)) <= 0:
         return None
+    # Cap AI to at most 2 stock actions per turn (e.g. 1 sell + 1 buy) to avoid churning
+    if int(getattr(game, "stock_trades_this_turn", 0) or 0) >= 2:
+        return None
     stocks = getattr(game, "stocks", None) or {}
     holdings = (getattr(game, "stock_holdings", None) or {}).get(actor) or {}
+    bought_this_turn = set(acts.get("stock_bought_this_turn") or [])
+    short_term_map: dict[str, int] = acts.get("stock_short_term_shares") or {}
+    sell_prices: dict[str, int] = acts.get("stock_sell_prices") or {}
     p = game.players[actor]
     rnd = int(getattr(game, "round_number", 1) or 1)
     active_id, pending_id = _active_and_pending_events(game)
     crisis_near = active_id == "financial_crisis" or pending_id == "financial_crisis"
     div_near = (rnd % STOCK_DIVIDEND_INTERVAL) in (STOCK_DIVIDEND_INTERVAL - 1, 0)
 
-    # 1) Consider selling overvalued or bearish-event stocks
+    # 1) Consider selling overvalued or bearish-event stocks (skip stocks bought this turn)
     if acts.get("can_sell_stock"):
         best_sell = None
         best_sell_score = 0.0
         for sid in STOCK_IDS:
             qty = int(holdings.get(sid, 0))
-            if qty <= 0 or sid not in stocks:
+            if qty <= 0 or sid not in stocks or sid in bought_this_turn:
                 continue
             price = int(stocks[sid]["price"])
+            net_sell_p = int(sell_prices.get(sid, price))
+            st_cnt = int(short_term_map.get(sid, 0))
             ev_bias = _stock_event_bias(game, sid) if is_smart else 0.0
-            eff_price = price - ev_bias * 0.7
+            # Account for 12% short-term sell tax when deciding whether to exit early
+            eff_price = net_sell_p - ev_bias * 0.7
             if is_smart and (rnd % STOCK_DIVIDEND_INTERVAL == STOCK_DIVIDEND_INTERVAL - 1) and not crisis_near:
-                eff_price -= _stock_dividend(sid) * w.get("stock_div_weight", 0.0) * 0.5
-            if eff_price >= w["stock_sell_min_price"] or (is_smart and ev_bias <= -12 and price >= 85):
+                eff_price -= _stock_dividend(sid) * w.get("stock_div_weight", 0.0) * 0.6
+            if eff_price >= w["stock_sell_min_price"] or (is_smart and ev_bias <= -12 and net_sell_p >= 85):
+                # Prefer selling only tax-free shares first if a mix exists and it's not a severe crash
+                sell_qty = qty
+                if is_smart and 0 < st_cnt < qty and ev_bias > -12:
+                    sell_qty = qty - st_cnt
                 score = eff_price - w["stock_sell_min_price"] + max(0.0, -ev_bias)
                 if score > best_sell_score:
                     best_sell_score = score
-                    best_sell = (sid, qty)
+                    best_sell = (sid, sell_qty)
         if best_sell is not None:
             return {"type": "sell_stock", "stock": best_sell[0], "shares": best_sell[1]}
 
@@ -342,6 +355,10 @@ def _choose_stock_action(
         reserve = w["build_reserve_base"] + w["build_danger_mult"] * danger
         if is_smart and pending_id in ("financial_crisis", "wealth_tax_stimulus"):
             reserve += w["pending_tax_reserve"]
+        if is_smart and (rnd % 5 == 4):
+            houses = sum(game.props[i].houses for i in PROPERTY_INDEXES if game.props[i].owner == actor and 0 < game.props[i].houses < 5)
+            hotels = sum(1 for i in PROPERTY_INDEXES if game.props[i].owner == actor and game.props[i].houses == 5)
+            reserve += houses * 25 + hotels * 100
         avail = p.cash - reserve
         if avail < 60:
             return None
@@ -369,11 +386,11 @@ def _choose_stock_action(
             if is_smart:
                 if unowned >= early_gate > 0 and ev_bias < 8 and price > 78:
                     continue
-                if buyers_cnt >= 2 and ev_bias < 15:
+                if buyers_cnt >= 1 and ev_bias > 0 and ev_bias < 18:
                     continue
                 div_bonus = _stock_dividend(sid) * w.get("stock_div_weight", 0.0)
                 if div_near and not crisis_near:
-                    div_bonus *= 1.35
+                    div_bonus *= 1.4
                 elif crisis_near:
                     div_bonus *= 0.3
             else:

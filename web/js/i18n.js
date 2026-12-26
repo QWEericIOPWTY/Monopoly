@@ -82,13 +82,37 @@ export function playerName(idx) {
   const p = App.state && App.state.players && App.state.players[idx];
   return p ? p.name : "#" + idx;
 }
-export function cardText(cardId, lang) {
+const CARD_DEFAULT_AMOUNT = {
+  ch_dividend: 50,
+  ch_speeding: 40,
+  ch_chairman: 40,
+  ch_loan: 150,
+  cc_bank_error: 200,
+  cc_doctor: 60,
+  cc_stock: 50,
+  cc_holiday: 100,
+  cc_tax_refund: 50,
+  cc_birthday: 30,
+  cc_life_insurance: 100,
+  cc_hospital: 100,
+  cc_school: 60,
+  cc_consultancy: 50,
+  cc_beauty: 50,
+  cc_inherit: 100,
+};
+
+export function cardText(cardId, lang, amount) {
   const L = lang || App.lang;
   const tpl = t("cards", cardId, L);
+  const vars = {};
   if (cardId in CARD_TARGET_SPACE) {
-    return fmtStr(tpl, { space: spaceName(CARD_TARGET_SPACE[cardId], L) }, L);
+    vars.space = spaceName(CARD_TARGET_SPACE[cardId], L);
   }
-  return tpl;
+  const amt = (amount !== undefined && amount !== null) ? amount : CARD_DEFAULT_AMOUNT[cardId];
+  if (amt !== undefined) {
+    vars.amount = String(amt);
+  }
+  return Object.keys(vars).length ? fmtStr(tpl, vars, L) : tpl;
 }
 export function worldEventText(evId, field, params, lang) {
   const L = lang || App.lang;

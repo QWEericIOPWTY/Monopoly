@@ -18,7 +18,12 @@ STOCK_BUY_SLIPPAGE = 5
 STOCK_EMERGENCY_SELL_PCT = 95
 STOCK_HISTORY_LIMIT = 8
 STOCK_DIVIDEND_INTERVAL = 5
-STOCK_CROWDED_BUYERS = 3
+STOCK_CROWDED_BUYERS = 2
+STOCK_FORECAST_PREMIUM_PCT = 12
+STOCK_SHORT_TERM_ROUNDS = 2
+STOCK_SHORT_TERM_TAX_PCT = 12
+STOCK_LONG_TERM_ROUNDS = 5
+STOCK_LONG_TERM_DIV_MULT = 1.5
 
 STOCK_DEFS: tuple[dict[str, Any], ...] = (
     {
@@ -61,9 +66,9 @@ STOCK_DEFS: tuple[dict[str, Any], ...] = (
         "min_price": STOCK_MIN_PRICE,
         "max_price": STOCK_MAX_PRICE,
         "max_shares": STOCK_MAX_SHARES,
-        "base_min_pct": -12,
-        "base_max_pct": 15,
-        "dividend": 4,
+        "base_min_pct": -10,
+        "base_max_pct": 17,
+        "dividend": 6,
     },
     {
         "id": "gold",
@@ -150,6 +155,15 @@ STOCK_EVENT_IMPACTS: dict[str, dict[str, tuple[int, int]]] = {
     "urban_renewal": {
         "realestate": (16, 24),
         "transit": (8, 14),
+        "gold": (-6, -2),
+    },
+    "ai_compute_boom": {
+        "techfin": (18, 26),
+        "energy": (6, 12),
+        "gold": (-6, -2),
+    },
+    "tech_subsidy_china": {
+        "techfin": (18, 26),
         "gold": (-6, -2),
     },
     "schengen_tax_free": {

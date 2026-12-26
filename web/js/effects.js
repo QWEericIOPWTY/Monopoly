@@ -106,7 +106,7 @@ export function showCardReveal(ev) {
   $("#card-reveal-icon").textContent = deck === "community" ? "🧰" : "❓";
   $("#card-reveal-deck").textContent = t("decks", deck);
   $("#card-reveal-player").textContent = playerName(ev.params.player);
-  const cardStr = cardText(ev.params.card);
+  const cardStr = cardText(ev.params.card, null, ev.params.amount);
   $("#card-reveal-text").textContent = cardStr;
   const observer = isObserverForEvent(ev.params ? ev.params.player : null);
   const hasNums = /[\d$]/.test(cardStr);
@@ -344,6 +344,7 @@ const BROADCAST_META = {
   stock_liquidated: { icon: "💥", kind: "bad" },
   stock_dividend_paid: { icon: "💰", kind: "money" },
   stock_dividend_suspended: { icon: "⚠️", kind: "bad" },
+  property_upkeep_charged: { icon: "🏠", kind: "bad" },
 };
 
 export function formatEventMessage(ev) {

@@ -1702,9 +1702,34 @@
       "ru": "Спрос +${extra}"
     },
     "stock_trades_left": {
-      "zh": "本回合剩余交易：{n} 次",
-      "en": "Trades left this turn: {n}",
-      "ru": "Сделок в этом ходу: {n}"
+      "zh": "本回合可自由调仓（同股当回合不可先买后卖）",
+      "en": "Free rebalancing this turn (no same-turn flip)",
+      "ru": "Свободная торговля в ход (без перепродажи в тот же ход)"
+    },
+    "stock_rules_banner": {
+      "zh": "自由交易不限次数 · 同股当回合禁卖 · 2 轮内短线卖出收 12% 税 · 持满 5 轮分红 ×1.5",
+      "en": "Unlimited trades/turn · No same-turn flip · 12% short-term tax (≤2 rounds) · ×1.5 div after 5 rounds",
+      "ru": "Без лимита сделок · Без перепродажи в тот же ход · Налог 12% (≤2 раунда) · ×1.5 див. от 5 раундов"
+    },
+    "stock_forecast_premium_tip": {
+      "zh": "利好预警溢价 +12%",
+      "en": "Forecast +12%",
+      "ru": "Прогноз +12%"
+    },
+    "stock_short_term_tip": {
+      "zh": "短线税 -12% ({n}股)",
+      "en": "Short-term -12% ({n})",
+      "ru": "Налог -12% ({n})"
+    },
+    "stock_long_term_tip": {
+      "zh": "长线分红 ×1.5 ({n}股)",
+      "en": "Long-term ×1.5 ({n})",
+      "ru": "Долгоср. ×1.5 ({n})"
+    },
+    "stock_locked_turn_tip": {
+      "zh": "本回合已买·下回合可卖",
+      "en": "Bought this turn",
+      "ru": "Куплено в этот ход"
     },
     "stock_emergency_banner": {
       "zh": "欠款急卖通道：不限次数，按现价 95% 即时变现",
@@ -1737,9 +1762,9 @@
       "ru": "От поля · Рост от строек и бума, спад в кризис/землетрясение"
     },
     "stock_desc_techfin": {
-      "zh": "高风险低息 · 顺风红利暴涨，危机/富人税暴跌",
-      "en": "High risk · Booms on dividends/grants, drops on crises/tax",
-      "ru": "Высокий риск · Взлёт на бонусах, обвал в кризис и налог"
+      "zh": "高弹性成长 · AI热潮/科技补贴暴涨，危机/富人税大跌",
+      "en": "High growth · Surges on AI/tech grants, drops on crises/tax",
+      "ru": "Рост · Взлёт на ИИ и грантах, спад в кризис и налоги"
     },
     "stock_desc_gold": {
       "zh": "逆周期避险 · 平时微波动，危机/地震逆势大涨",
@@ -1752,9 +1777,9 @@
       "ru": "Див. ${div}/акц"
     },
     "stock_div_countdown": {
-      "zh": "💰 每 5 轮季报分红 · 下次派息：第 {next_round} 轮（还剩 {left} 轮）",
-      "en": "💰 Quarterly dividends every 5 rounds · Next: Round {next_round} ({left} left)",
-      "ru": "💰 Дивиденды каждые 5 раундов · Следующие: раунд {next_round} (осталось {left})"
+      "zh": "💰 每 5 轮季报分红（持满 5 轮 ×1.5）· 下次：第 {next_round} 轮（还剩 {left} 轮）",
+      "en": "💰 Quarterly dividends every 5 rounds (×1.5 if held ≥5) · Next: Round {next_round} ({left} left)",
+      "ru": "💰 Дивиденды каждые 5 раундов (×1.5 от 5 раундов) · Следующие: раунд {next_round} (осталось {left})"
     },
     "stock_crowded_driver": {
       "zh": "买预期卖事实回吐：{stocks}",
@@ -1775,6 +1800,16 @@
       "zh": "每回合仅限交易 1 次股票",
       "en": "You can only trade stocks once per turn",
       "ru": "Можно совершать только 1 сделку с акциями за ход"
+    },
+    "error_stock_same_turn_sell": {
+      "zh": "本回合刚买入的股票，下回合才能卖出",
+      "en": "Cannot sell a stock in the same turn you bought it",
+      "ru": "Нельзя продать акцию в тот же ход после покупки"
+    },
+    "error_build_turn_limit": {
+      "zh": "该地块本回合已盖过房，每回合最多升级 1 层",
+      "en": "Each street can only be upgraded once per turn",
+      "ru": "Каждую улицу можно улучшать не более 1 раза за ход"
     },
     "error_stock_max_shares": {
       "zh": "单只股票最多持有 5 股",
@@ -1975,6 +2010,16 @@
       "zh": "规则：现金最少者获天使投资 +$250",
       "en": "Rule: Lowest-cash player receives +$250",
       "ru": "Правило: игроку с минимумом наличных +$250"
+    },
+    "we_rule_ai_compute_boom": {
+      "zh": "规则：全员科技红利 +$60，持有科创股每股再 +$20",
+      "en": "Rule: +$60 tech bonus to all, plus +$20 per Tech/Fin share",
+      "ru": "Правило: +$60 всем и +$20 за каждую акцию Тех/Фин"
+    },
+    "we_rule_tech_subsidy_china": {
+      "zh": "规则：现金最少者获科技专项补贴 +$250",
+      "en": "Rule: Lowest-cash player receives +$250 tech grant",
+      "ru": "Правило: игроку с минимумом наличных +$250 техгранта"
     },
     "we_rule_oil_strike": {
       "zh": "规则：超稀有彩蛋！幸运玩家地下挖出石油（落后加成）",
@@ -2308,9 +2353,9 @@
       "ru": "Отправляйтесь на ближайшую железную дорогу. Если она свободна, купите её; если занята — заплатите двойную аренду"
     },
     "ch_dividend": {
-      "zh": "银行向你支付股息 $50",
-      "en": "Bank pays you a dividend of $50",
-      "ru": "Банк выплачивает вам дивиденды $50"
+      "zh": "银行向你支付股息 ${amount}",
+      "en": "Bank pays you a dividend of ${amount}",
+      "ru": "Банк выплачивает вам дивиденды ${amount}"
     },
     "ch_jail_free": {
       "zh": "获得一张出狱卡",
@@ -2328,14 +2373,19 @@
       "ru": "Отправляйтесь в тюрьму. Не проходите старт и не получайте $200"
     },
     "ch_repairs": {
-      "zh": "名下房产大修：每栋房屋 $25，每家旅馆 $100",
-      "en": "Make general repairs on all your property: $25 per house, $100 per hotel",
-      "ru": "Общий ремонт имущества: $25 за каждый дом, $100 за каждый отель"
+      "zh": "名下房产大修：每栋房屋 $50，每座酒店 $250",
+      "en": "Make general repairs on all your property: $50 per house, $250 per hotel",
+      "ru": "Общий ремонт имущества: $50 за каждый дом, $250 за каждый отель"
+    },
+    "ch_property_tax": {
+      "zh": "房产特别税：每栋房屋 $50，每座酒店 $250",
+      "en": "Special property tax: $50 per house, $250 per hotel",
+      "ru": "Спецналог на недвижимость: $50 за дом, $250 за отель"
     },
     "ch_speeding": {
-      "zh": "超速罚款 $15",
-      "en": "Speeding fine $15",
-      "ru": "Превышение скорости: штраф $15"
+      "zh": "超速罚款 ${amount}",
+      "en": "Speeding fine ${amount}",
+      "ru": "Превышение скорости: штраф ${amount}"
     },
     "ch_reading": {
       "zh": "前进到 {space}；若经过起点，领取 $200",
@@ -2343,14 +2393,14 @@
       "ru": "Перейдите на «{space}». Если пройдёте Старт, получите $200"
     },
     "ch_chairman": {
-      "zh": "你当选董事会主席，向每位玩家支付 $50",
-      "en": "You have been elected Chairman of the Board. Pay each player $50",
-      "ru": "Вы избраны председателем совета директоров. Заплатите по $50 каждому игроку"
+      "zh": "你当选董事会主席，向每位玩家支付 ${amount}",
+      "en": "You have been elected Chairman of the Board. Pay each player ${amount}",
+      "ru": "Вы избраны председателем совета директоров. Заплатите по ${amount} каждому игроку"
     },
     "ch_loan": {
-      "zh": "你的建筑贷款到期，领取 $150",
-      "en": "Your building loan matures. Collect $150",
-      "ru": "Срок строительного кредита истёк. Получите $150"
+      "zh": "你的建筑贷款到期，领取 ${amount}",
+      "en": "Your building loan matures. Collect ${amount}",
+      "ru": "Срок строительного кредита истёк. Получите ${amount}"
     },
     "ch_boardwalk": {
       "zh": "前进到 {space}",
@@ -2363,19 +2413,19 @@
       "ru": "Отправляйтесь на старт (получите $200)"
     },
     "cc_bank_error": {
-      "zh": "银行结算有误，向你支付 $200",
-      "en": "Bank error in your favour. Collect $200",
-      "ru": "Ошибка банка в вашу пользу. Получите $200"
+      "zh": "银行结算有误，向你支付 ${amount}",
+      "en": "Bank error in your favour. Collect ${amount}",
+      "ru": "Ошибка банка в вашу пользу. Получите ${amount}"
     },
     "cc_doctor": {
-      "zh": "支付医药费 $50",
-      "en": "Doctor's fee. Pay $50",
-      "ru": "Врачебные расходы. Заплатите $50"
+      "zh": "支付医药费 ${amount}",
+      "en": "Doctor's fee. Pay ${amount}",
+      "ru": "Врачебные расходы. Заплатите ${amount}"
     },
     "cc_stock": {
-      "zh": "出售股票获得 $50",
-      "en": "From the sale of stock you get $50",
-      "ru": "Доход от продажи акций: $50"
+      "zh": "出售股票获得 ${amount}",
+      "en": "From the sale of stock you get ${amount}",
+      "ru": "Доход от продажи акций: ${amount}"
     },
     "cc_jail_free": {
       "zh": "获得一张出狱卡",
@@ -2388,54 +2438,59 @@
       "ru": "Отправляйтесь в тюрьму. Не проходите старт и не получайте $200"
     },
     "cc_holiday": {
-      "zh": "假期基金到期，领取 $100",
-      "en": "Holiday fund matures. Collect $100",
-      "ru": "Отпускной фонд созрел. Получите $100"
+      "zh": "假期基金到期，领取 ${amount}",
+      "en": "Holiday fund matures. Collect ${amount}",
+      "ru": "Отпускной фонд созрел. Получите ${amount}"
     },
     "cc_tax_refund": {
-      "zh": "所得税退税，领取 $20",
-      "en": "Income tax refund. Collect $20",
-      "ru": "Возврат подоходного налога. Получите $20"
+      "zh": "所得税退税，领取 ${amount}",
+      "en": "Income tax refund. Collect ${amount}",
+      "ru": "Возврат подоходного налога. Получите ${amount}"
     },
     "cc_birthday": {
-      "zh": "今天是你的生日，向每位玩家收取 $10",
-      "en": "It is your birthday. Collect $10 from every player",
-      "ru": "У вас день рождения. Каждый игрок платит вам $10"
+      "zh": "今天是你的生日，向每位玩家收取 ${amount}",
+      "en": "It is your birthday. Collect ${amount} from every player",
+      "ru": "У вас день рождения. Каждый игрок платит вам ${amount}"
     },
     "cc_life_insurance": {
-      "zh": "人寿保险到期，领取 $100",
-      "en": "Life insurance matures. Collect $100",
-      "ru": "Страховка жизни созрела. Получите $100"
+      "zh": "人寿保险到期，领取 ${amount}",
+      "en": "Life insurance matures. Collect ${amount}",
+      "ru": "Страховка жизни созрела. Получите ${amount}"
     },
     "cc_hospital": {
-      "zh": "支付住院费 $100",
-      "en": "Hospital fees. Pay $100",
-      "ru": "Больничные расходы. Заплатите $100"
+      "zh": "支付住院费 ${amount}",
+      "en": "Hospital fees. Pay ${amount}",
+      "ru": "Больничные расходы. Заплатите ${amount}"
     },
     "cc_school": {
-      "zh": "支付学费 $50",
-      "en": "School fees. Pay $50",
-      "ru": "Плата за обучение. Заплатите $50"
+      "zh": "支付学费 ${amount}",
+      "en": "School fees. Pay ${amount}",
+      "ru": "Плата за обучение. Заплатите ${amount}"
     },
     "cc_consultancy": {
-      "zh": "收取咨询费 $25",
-      "en": "Receive a $25 consultancy fee",
-      "ru": "Получите гонорар за консультацию $25"
+      "zh": "收取咨询费 ${amount}",
+      "en": "Receive a ${amount} consultancy fee",
+      "ru": "Получите гонорар за консультацию ${amount}"
     },
     "cc_street_repairs": {
-      "zh": "街道维修：每栋房屋 $40，每家旅馆 $115",
-      "en": "You are assessed for street repairs: $40 per house, $115 per hotel",
-      "ru": "Ремонт улиц: $40 за каждый дом, $115 за каждый отель"
+      "zh": "街道维修：每栋房屋 $50，每座酒店 $250",
+      "en": "You are assessed for street repairs: $50 per house, $250 per hotel",
+      "ru": "Ремонт улиц: $50 за каждый дом, $250 за каждый отель"
+    },
+    "cc_property_tax": {
+      "zh": "市政房屋税：每栋房屋 $50，每座酒店 $250",
+      "en": "Municipal property tax: $50 per house, $250 per hotel",
+      "ru": "Муниципальный налог на жильё: $50 за дом, $250 за отель"
     },
     "cc_beauty": {
-      "zh": "你在选美比赛中获得二等奖，领取 $10",
-      "en": "You have won second prize in a beauty contest. Collect $10",
-      "ru": "Вы заняли второе место в конкурсе красоты. Получите $10"
+      "zh": "你在选美比赛中获得二等奖，领取 ${amount}",
+      "en": "You have won second prize in a beauty contest. Collect ${amount}",
+      "ru": "Вы заняли второе место в конкурсе красоты. Получите ${amount}"
     },
     "cc_inherit": {
-      "zh": "继承遗产 $100",
-      "en": "You inherit $100",
-      "ru": "Вы получили наследство $100"
+      "zh": "继承遗产 ${amount}",
+      "en": "You inherit ${amount}",
+      "ru": "Вы получили наследство ${amount}"
     }
   },
   "events": {
@@ -2808,6 +2863,11 @@
       "zh": "⚠️ 受金融危机影响，第 {round} 轮季报分红暂停发放",
       "en": "⚠️ Round {round} quarterly stock dividends suspended due to Financial Crisis",
       "ru": "⚠️ Дивиденды в раунде {round} приостановлены из-за финансового кризиса"
+    },
+    "property_upkeep_charged": {
+      "zh": "🏠 第 {round} 轮定期物业维护费：{player}（{houses} 房 / {hotels} 酒店）需缴 ${amount}",
+      "en": "🏠 Round {round} property upkeep: {player} ({houses} house(s) / {hotels} hotel(s)) charged ${amount}",
+      "ru": "🏠 Налог на содержание (раунд {round}): {player} ({houses} дом. / {hotels} отел.) — ${amount}"
     }
   },
   "actions": {
@@ -3630,6 +3690,40 @@
         "zh": "中国地图彩蛋（1 回合）：棕/浅蓝色系建房半价且租金 ×2",
         "en": "China Event (1 round): Brown & Light Blue streets cost 50% to build and charge 2x rent",
         "ru": "Событие Китая (1 раунд): коричневые и голубые улицы — стройка -50% и аренда ×2"
+      }
+    },
+    "ai_compute_boom": {
+      "name": {
+        "zh": "AI 算力热潮",
+        "en": "AI Compute Boom",
+        "ru": "Бум ИИ-вычислений"
+      },
+      "warning": {
+        "zh": "科技浪潮来袭！下回合全员领 $60 科技红利，持有科创股每股再奖 $20，科创与能源股大涨！",
+        "en": "AI boom incoming! Next round: +$60 tech bonus to all (+$20 per Tech/Fin share), Tech/Fin & Energy surge!",
+        "ru": "Бум ИИ! В следующем раунде: +$60 всем (+$20 за акцию Тех/Фин), взлёт Тех/Фин и Энергетики!"
+      },
+      "desc": {
+        "zh": "全图机遇（即时）：全员 +$60 科技红利，科创股每股再 +$20",
+        "en": "Global Event (Instant): +$60 to all plus +$20 per Tech/Fin share held",
+        "ru": "Глобальное событие (мгновенно): +$60 всем и +$20 за акцию Тех/Фин"
+      }
+    },
+    "tech_subsidy_china": {
+      "name": {
+        "zh": "科技专项补贴",
+        "en": "Tech Innovation Grant",
+        "ru": "Грант на инновации"
+      },
+      "warning": {
+        "zh": "科创扶持政策出台！下回合当前现金最少的玩家将获得 $250 专项补贴，科创股强势拉升！",
+        "en": "Tech grant incoming! Next round: lowest-cash player receives $250 grant and Tech/Fin surges!",
+        "ru": "Грант на инновации! В следующем раунде игрок с минимумом наличных получит $250, взлёт Тех/Фин!"
+      },
+      "desc": {
+        "zh": "中国地图彩蛋（即时）：当前现金最少的玩家获得 $250 科技专项补贴",
+        "en": "China Event (Instant): lowest-cash player receives $250 tech subsidy",
+        "ru": "Событие Китая (мгновенно): игрок с минимумом наличных получает $250"
       }
     },
     "schengen_tax_free": {

@@ -329,8 +329,7 @@ export function buildStockMarketView(forPlayerIdx, inModal) {
   if (emergency && viewingActor) {
     wrap.append(el("div", { class: "stock-banner emergency", text: "🚨 " + t("ui", "stock_emergency_banner") }));
   } else {
-    const left = acts.stock_trades_left !== undefined ? acts.stock_trades_left : 0;
-    wrap.append(el("div", { class: "stock-banner info", text: tf("ui", "stock_trades_left", { n: String(viewingActor ? left : 0) }) }));
+    wrap.append(el("div", { class: "stock-banner info", text: t("ui", "stock_rules_banner") }));
   }
 
   const curRound = Number(st.round_number || 1);
@@ -363,9 +362,13 @@ export function buildStockMarketView(forPlayerIdx, inModal) {
     { id: "transit", icon: "🚄", dividend: 9 },
     { id: "energy", icon: "⚡", dividend: 10 },
     { id: "realestate", icon: "🏙️", dividend: 6 },
-    { id: "techfin", icon: "💻", dividend: 4 },
+    { id: "techfin", icon: "💻", dividend: 6 },
     { id: "gold", icon: "🪙", dividend: 8 },
   ];
+  const boughtThisTurn = new Set(Array.isArray(acts.stock_bought_this_turn) ? acts.stock_bought_this_turn : []);
+  const forecastBullish = new Set(Array.isArray(acts.stock_forecast_bullish) ? acts.stock_forecast_bullish : []);
+  const shortTermMap = acts.stock_short_term_shares || {};
+  const longTermMap = acts.stock_long_term_shares || {};
 
   const list = el("div", { class: "stock-list" });
   for (const sdef of defs) {
@@ -380,9 +383,13 @@ export function buildStockMarketView(forPlayerIdx, inModal) {
     const buyPrice = buyPrices[sid] !== undefined ? Number(buyPrices[sid]) : price;
     const sellPrice = sellPrices[sid] !== undefined ? Number(sellPrices[sid]) : price;
     const slippage = Math.max(0, buyPrice - price);
+    const isForecastHot = forecastBullish.has(sid);
+    const isLockedTurn = !emergency && viewingActor && boughtThisTurn.has(sid);
+    const shortTermCnt = viewingActor ? Number(shortTermMap[sid] || 0) : 0;
+    const longTermCnt = viewingActor ? Number(longTermMap[sid] || 0) : 0;
 
     const canBuyThis = canActMe && Boolean(acts.can_buy_stock) && held < maxShares && cash >= buyPrice;
-    const canSellThis = canActMe && Boolean(acts.can_sell_stock) && held > 0;
+    const canSellThis = canActMe && Boolean(acts.can_sell_stock) && held > 0 && !isLockedTurn;
     const maxBuyable = buyPrice > 0 ? Math.min(maxShares - held, Math.floor(cash / buyPrice)) : 0;
     const totalCost = Number(costBasisMap[sid] || 0);
     let pnlNode = null;
@@ -439,7 +446,10 @@ export function buildStockMarketView(forPlayerIdx, inModal) {
           el("span", { class: "stock-held", text: tf("ui", "stock_held_n", { n: String(held), max: String(maxShares) }) }),
           sdef.dividend ? el("span", { class: "stock-div-tag", text: tf("ui", "stock_div_per_share", { div: String(sdef.dividend) }) }) : null,
           pnlNode,
-          slippage > 0 ? el("span", { class: "stock-slip", text: tf("ui", "stock_slippage_tip", { extra: String(slippage) }) }) : null,
+          isForecastHot ? el("span", { class: "stock-slip", text: t("ui", "stock_forecast_premium_tip") }) : (slippage > 0 ? el("span", { class: "stock-slip", text: tf("ui", "stock_slippage_tip", { extra: String(slippage) }) }) : null),
+          isLockedTurn ? el("span", { class: "stock-slip", text: t("ui", "stock_locked_turn_tip") }) : null,
+          (!emergency && shortTermCnt > 0 && !isLockedTurn) ? el("span", { class: "stock-slip", text: tf("ui", "stock_short_term_tip", { n: String(shortTermCnt) }) }) : null,
+          longTermCnt > 0 ? el("span", { class: "stock-div-tag", text: tf("ui", "stock_long_term_tip", { n: String(longTermCnt) }) }) : null,
         ]),
         el("div", { class: "stock-actions" }, [
           el("button", {

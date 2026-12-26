@@ -154,6 +154,12 @@ class TestBuildAndMortgage(unittest.TestCase):
         self.assertEqual(ctx.exception.code, "even_build")
         g.apply_action({"type": "build", "space": 3})
         self.assertEqual(g.props[3].houses, 1)
+        # V2.3: cannot upgrade the same street twice in one turn
+        with self.assertRaises(GameError) as ctx:
+            g.apply_action({"type": "build", "space": 1})
+        self.assertEqual(ctx.exception.code, "build_turn_limit")
+        # Next turn allows upgrading again
+        g.built_spaces_this_turn = []
         g.apply_action({"type": "build", "space": 1})
         self.assertEqual(g.props[1].houses, 2)
 
@@ -161,9 +167,11 @@ class TestBuildAndMortgage(unittest.TestCase):
         g = make_game()
         give(g, 0, (1, 3))
         for _ in range(4):
+            g.built_spaces_this_turn = []
             g.apply_action({"type": "build", "space": 1})
             g.apply_action({"type": "build", "space": 3})
         self.assertEqual(g.props[1].houses, 4)
+        g.built_spaces_this_turn = []
         g.apply_action({"type": "build", "space": 1})
         self.assertEqual(g.props[1].houses, 5)
         cash_before = g.players[0].cash

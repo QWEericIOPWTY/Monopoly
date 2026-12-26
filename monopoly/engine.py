@@ -39,12 +39,17 @@ from .stocks import (
     STOCK_DIVIDEND_INTERVAL,
     STOCK_EMERGENCY_SELL_PCT,
     STOCK_EVENT_IMPACTS,
+    STOCK_FORECAST_PREMIUM_PCT,
     STOCK_HISTORY_LIMIT,
     STOCK_IDS,
     STOCK_INITIAL_PRICE,
+    STOCK_LONG_TERM_DIV_MULT,
+    STOCK_LONG_TERM_ROUNDS,
     STOCK_MAX_PRICE,
     STOCK_MAX_SHARES,
     STOCK_MIN_PRICE,
+    STOCK_SHORT_TERM_ROUNDS,
+    STOCK_SHORT_TERM_TAX_PCT,
 )
 
 PASS_GO_BONUS = 200
@@ -53,6 +58,11 @@ JAIL_FINE = 50
 START_HOUSES = 32
 START_HOTELS = 12
 MAX_CHAIN = 10
+PROPERTY_UPKEEP_INTERVAL = 5
+PROPERTY_UPKEEP_HOUSE = 25
+PROPERTY_UPKEEP_HOTEL = 100
+BANKRUPTCY_UNOWNED_COMP_PCT = 25
+BANKRUPTCY_UNOWNED_PAYOUT_CAP = 600
 
 #: Feature flags per rule mode (see DESIGN.md section 3).
 MODE_FEATURES: dict[str, dict[str, bool]] = {
@@ -251,6 +261,11 @@ class Game:
         self.stock_cost_basis: dict[int, dict[str, int]] = {
             i: {sid: 0 for sid in STOCK_IDS} for i in range(len(self.players))
         }
+        self.stock_buy_rounds: dict[int, dict[str, list[int]]] = {
+            i: {sid: [] for sid in STOCK_IDS} for i in range(len(self.players))
+        }
+        self.stock_bought_this_turn: list[str] = []
+        self.built_spaces_this_turn: list[int] = []
         self.stock_trades_this_turn: int = 0
         self._round_buildings_delta: int = 0
         self._round_oil_strike: bool = False
@@ -453,15 +468,51 @@ class Game:
     def _stock_market_enabled(self) -> bool:
         return bool(self.house_rules.get("stock_market"))
 
+    def _is_forecast_bullish(self, stock_id: str) -> bool:
+        if not self.pending_world_event:
+            return False
+        pid = str(self.pending_world_event.get("id") or "")
+        impacts = STOCK_EVENT_IMPACTS.get(pid)
+        if not impacts or stock_id not in impacts:
+            return False
+        lo, hi = impacts[stock_id]
+        return (lo + hi) > 0
+
+    def _ensure_stock_lots(self, player_idx: int, stock_id: str) -> list[int]:
+        holdings = self.stock_holdings.setdefault(player_idx, {sid: 0 for sid in STOCK_IDS})
+        held = max(0, int(holdings.get(stock_id, 0)))
+        p_lots = self.stock_buy_rounds.setdefault(player_idx, {sid: [] for sid in STOCK_IDS})
+        lots = p_lots.setdefault(stock_id, [])
+        if len(lots) < held:
+            seasoned_round = max(1, self.round_number - STOCK_SHORT_TERM_ROUNDS - 1)
+            lots[:0] = [seasoned_round] * (held - len(lots))
+        elif len(lots) > held:
+            del lots[: len(lots) - held]
+        return lots
+
     def _stock_buy_price(self, stock_id: str) -> int:
         st = self.stocks[stock_id]
-        return int(st["price"]) + int(st.get("round_buyers", 0)) * STOCK_BUY_SLIPPAGE
+        base = int(st["price"])
+        if self._is_forecast_bullish(stock_id):
+            base = int(round(base * (100 + STOCK_FORECAST_PREMIUM_PCT) / 100.0))
+        return base + int(st.get("round_buyers", 0)) * STOCK_BUY_SLIPPAGE
 
-    def _stock_sell_price(self, stock_id: str, emergency: bool = False) -> int:
+    def _stock_sell_unit_price(self, stock_id: str, emergency: bool = False, short_term: bool = False) -> int:
         price = int(self.stocks[stock_id]["price"])
         if emergency:
             return max(1, (price * STOCK_EMERGENCY_SELL_PCT + 50) // 100)
+        if short_term:
+            return max(1, (price * (100 - STOCK_SHORT_TERM_TAX_PCT) + 50) // 100)
         return price
+
+    def _stock_sell_price(self, stock_id: str, emergency: bool = False, actor: int | None = None) -> int:
+        if emergency:
+            return self._stock_sell_unit_price(stock_id, emergency=True)
+        if actor is not None:
+            lots = self._ensure_stock_lots(actor, stock_id)
+            if lots and (self.round_number - lots[0]) <= STOCK_SHORT_TERM_ROUNDS:
+                return self._stock_sell_unit_price(stock_id, short_term=True)
+        return int(self.stocks[stock_id]["price"])
 
     def _stock_value(self, player_idx: int) -> int:
         if not self._stock_market_enabled():
@@ -490,6 +541,34 @@ class Game:
     def _building_total(self, player_idx: int) -> int:
         return sum(self.props[i].houses * BOARD[i].house_cost for i in PROPERTY_INDEXES if self.props[i].owner == player_idx)
 
+    def _board_economy_scale(self) -> float:
+        alive = self._alive_indexes()
+        if not alive or self.starting_cash <= 0:
+            return 1.0
+        avg_nw = sum(self._net_worth(i) for i in alive) / len(alive)
+        return max(1.0, min(3.0, avg_nw / float(self.starting_cash)))
+
+    @staticmethod
+    def _round_to_10(value: float) -> int:
+        return max(10, int(round(value / 10.0)) * 10)
+
+    def _resolve_card_amount(self, player_idx: int, effect: str, params: dict[str, Any]) -> int:
+        if effect == "bank_money":
+            base = int(params["amount"])
+            if base >= 0:
+                return self._round_to_10(base * self._board_economy_scale())
+            pct = int(params.get("pct", 0) or 0)
+            if pct > 0:
+                nw = max(0, self._net_worth(player_idx))
+                lo = int(params.get("min", abs(base)))
+                hi = int(params.get("max", lo * 5))
+                return -max(lo, min(hi, self._round_to_10(nw * pct / 100.0)))
+            return -self._round_to_10(abs(base) * self._board_economy_scale())
+        if effect in ("pay_each_player", "collect_from_each_player"):
+            base = int(params["amount"])
+            return self._round_to_10(base * self._board_economy_scale())
+        return 0
+
     # ------------------------------------------------------------------
     # Turn flow
     # ------------------------------------------------------------------
@@ -499,6 +578,8 @@ class Game:
         self.buy_space = None
         self.player_auctions_this_turn = 0
         self.stock_trades_this_turn = 0
+        self.stock_bought_this_turn = []
+        self.built_spaces_this_turn = []
         self._emit("turn_start", {"player": self.current})
         self.phase = "awaiting_jail_choice" if p.in_jail else "awaiting_roll"
 
@@ -604,6 +685,7 @@ class Game:
             self._begin_turn()
             self._on_round_start_world_events()
             self._update_stock_prices()
+            self._collect_property_upkeep()
             return
         else:
             self.current = nxt
@@ -720,18 +802,26 @@ class Game:
             and self.rng.random() < 0.05
         ):
             return oil_def
-        if not self.house_rules.get("rank_balance"):
-            return self.rng.choice(pool)
         alive = self._alive_indexes()
         if len(alive) < 2:
             return self.rng.choice(pool)
         worths = [self._net_worth(i) for i in alive]
         avg_w = sum(worths) / len(worths)
         leader_w = max(worths)
+        has_hotel = any(self.props[s].houses == 5 for s in PROPERTY_INDEXES)
+        rank_bal = bool(self.house_rules.get("rank_balance"))
+        # Mid/late-game (round >= 25) boost tax & audit events when hotels exist or leader pulls ahead
+        if self.round_number >= 25 and (has_hotel or (avg_w > 0 and leader_w > avg_w * 1.25)):
+            tax_equalizers = {"wealth_tax_stimulus", "antitrust_audit", "financial_crisis", "rent_cap"}
+            boost = 2.2 if rank_bal else 1.6
+            weights = [boost if ev["id"] in tax_equalizers else 1.0 for ev in pool]
+            return self.rng.choices(pool, weights=weights, k=1)[0]
+        if not rank_bal:
+            return self.rng.choice(pool)
         if avg_w <= 0 or leader_w <= avg_w * 1.35:
             return self.rng.choice(pool)
         # Mildly boost equalizer events when leader pulls far ahead
-        equalizers = {"wealth_tax_stimulus", "antitrust_audit", "financial_crisis", "rent_cap", "bailout_grant", "silicon_valley_angel"}
+        equalizers = {"wealth_tax_stimulus", "antitrust_audit", "financial_crisis", "rent_cap", "bailout_grant", "silicon_valley_angel", "tech_subsidy_china"}
         weights = [1.5 if ev["id"] in equalizers else 1.0 for ev in pool]
         return self.rng.choices(pool, weights=weights, k=1)[0]
 
@@ -970,12 +1060,24 @@ class Game:
                 if deltas[idx] != 0:
                     settlement_items.append({"player": idx, "cash_delta": deltas[idx]})
 
-        elif ev_id == "silicon_valley_angel":
+        elif ev_id in ("silicon_valley_angel", "tech_subsidy_china"):
             target = min(alive, key=lambda i: (self.players[i].cash, self._net_worth(i), i))
             self.players[target].cash += 250
             params["player"] = target
             settlement_items.append({"player": target, "cash_delta": 250})
             self._emit("world_event_payout", {"player": target, "amount": 250, "event_id": ev_id})
+
+        elif ev_id == "ai_compute_boom":
+            for idx in alive:
+                bonus = 60
+                if self._stock_market_enabled():
+                    tf_shares = int((self.stock_holdings.get(idx) or {}).get("techfin", 0))
+                    bonus += tf_shares * 20
+                else:
+                    bonus = 80
+                self.players[idx].cash += bonus
+                settlement_items.append({"player": idx, "cash_delta": bonus})
+                self._emit("world_event_payout", {"player": idx, "amount": bonus, "event_id": ev_id})
 
         elif ev_id == "oil_strike":
             # Rank-weighted lucky winner: lower-ranked players have higher odds & slightly larger bonus
@@ -1325,7 +1427,11 @@ class Game:
         params = card["params"]
         double = bool(tok.get("double"))
         depth = int(tok.get("depth", 0))
-        self._emit("card_drawn", {"player": player_idx, "deck": deck_name, "card": card_id})
+        resolved_amount = self._resolve_card_amount(player_idx, effect, params)
+        drawn_params: dict[str, Any] = {"player": player_idx, "deck": deck_name, "card": card_id}
+        if effect in ("bank_money", "pay_each_player", "collect_from_each_player"):
+            drawn_params["amount"] = abs(resolved_amount)
+        self._emit("card_drawn", drawn_params)
         tokens: list[dict[str, Any]] = []
         keep = effect == "get_out_of_jail_free"
         if keep:
@@ -1346,7 +1452,7 @@ class Game:
             self._emit("move", {"player": player_idx, "from": old, "to": new})
             tokens.append({"op": "land", "space": new, "double": double, "depth": depth})
         elif effect == "bank_money":
-            amount = int(params["amount"])
+            amount = resolved_amount
             if amount >= 0:
                 player.cash += amount
                 self._emit("money_received", {"player": player_idx, "amount": amount})
@@ -1380,7 +1486,7 @@ class Game:
                                "amount": amount, "kind": "repairs", "houses": houses, "hotels": hotels})
         elif effect == "pay_each_player":
             others = self._opponents_in_order(player_idx)
-            per = int(params["amount"])
+            per = resolved_amount
             total = per * len(others)
             if others:
                 tokens.append({
@@ -1388,7 +1494,7 @@ class Game:
                     "kind": "pay_each_player", "payees": others, "per": per,
                 })
         elif effect == "collect_from_each_player":
-            amount = int(params["amount"])
+            amount = resolved_amount
             for opp in self._opponents_in_order(player_idx):
                 tokens.append({
                     "op": "charge", "debtor": opp, "creditor": player_idx,
@@ -1464,6 +1570,7 @@ class Game:
         if self._stock_market_enabled():
             holdings = self.stock_holdings.get(debtor_idx)
             costs = self.stock_cost_basis.get(debtor_idx)
+            p_lots = self.stock_buy_rounds.get(debtor_idx)
             if holdings:
                 stock_gain = 0
                 for sid in STOCK_IDS:
@@ -1473,6 +1580,8 @@ class Game:
                         holdings[sid] = 0
                     if costs is not None:
                         costs[sid] = 0
+                    if p_lots is not None:
+                        p_lots[sid] = []
                 if stock_gain > 0:
                     debtor.cash += stock_gain
                     self._emit("stock_liquidated", {"player": debtor_idx, "amount": stock_gain})
@@ -1486,18 +1595,18 @@ class Game:
         if creditor is not None and creditor != debtor_idx and not payees:
             cred = self.players[creditor]
             if self.house_rules.get("bankruptcy_unowned"):
-                # Release all properties back to unowned; creditor gets debtor's remaining cash + 40% bank liquidation compensation
+                # Release all properties back to unowned; creditor gets capped liquidation compensation
                 released: list[int] = []
                 comp = 0
                 for i in PROPERTY_INDEXES:
                     st = self.props[i]
                     if st.owner == debtor_idx:
-                        comp += (BOARD[i].price * 40) // 100
+                        comp += (BOARD[i].price * BANKRUPTCY_UNOWNED_COMP_PCT) // 100
                         st.owner = None
                         st.houses = 0
                         st.mortgaged = False
                         released.append(i)
-                payout = debtor.cash + comp
+                payout = min(BANKRUPTCY_UNOWNED_PAYOUT_CAP, debtor.cash + comp)
                 debtor.cash = 0
                 cred.cash += payout
                 for card in debtor.jail_cards:
@@ -1831,6 +1940,8 @@ class Game:
                 return False
             if st.houses == 4 and self.bank_hotels < 1:
                 return False
+        if space_idx in self.built_spaces_this_turn:
+            return False
         if self._active_event_id() == "construction_boom":
             used = (self.active_world_event.get("params") or {}).get("builds_used", {})
             if int(used.get(str(owner), 0)) >= 2:
@@ -1895,10 +2006,13 @@ class Game:
             used = self.active_world_event.setdefault("params", {}).setdefault("builds_used", {})
             if int(used.get(str(actor), 0)) >= 2:
                 raise GameError("build_limit_reached")
+        if space_idx in self.built_spaces_this_turn:
+            raise GameError("build_turn_limit")
         cost = self._build_cost(space_idx)
         if self.players[actor].cash < cost:
             raise GameError("insufficient_cash")
         self.players[actor].cash -= cost
+        self.built_spaces_this_turn.append(space_idx)
         if self._active_event_id() == "construction_boom":
             used = self.active_world_event.setdefault("params", {}).setdefault("builds_used", {})
             used[str(actor)] = int(used.get(str(actor), 0)) + 1
@@ -2404,10 +2518,19 @@ class Game:
                 continue
             holdings = self.stock_holdings.get(p.index) or {}
             payout = 0
+            long_term_bonus = 0
             for sid, qty in holdings.items():
                 n = int(qty or 0)
                 if n > 0 and sid in STOCK_BY_ID:
-                    payout += n * int(STOCK_BY_ID[sid].get("dividend", 0)) * mult
+                    base_div = int(STOCK_BY_ID[sid].get("dividend", 0))
+                    lt_div = int(round(base_div * STOCK_LONG_TERM_DIV_MULT))
+                    lots = self._ensure_stock_lots(p.index, sid)
+                    for buy_r in lots:
+                        if (self.round_number - buy_r) >= STOCK_LONG_TERM_ROUNDS:
+                            payout += lt_div * mult
+                            long_term_bonus += (lt_div - base_div) * mult
+                        else:
+                            payout += base_div * mult
             if payout > 0:
                 p.cash += payout
                 self._emit("stock_dividend_paid", {
@@ -2415,15 +2538,52 @@ class Game:
                     "round": self.round_number,
                     "amount": payout,
                     "multiplier": mult,
+                    "long_term_bonus": long_term_bonus,
                 })
+
+    def _collect_property_upkeep(self) -> None:
+        if not self.features["assets"] or self.phase == "game_over":
+            return
+        if self.round_number <= 1 or (self.round_number % PROPERTY_UPKEEP_INTERVAL) != 0:
+            return
+        charges: list[dict[str, Any]] = []
+        for idx in self._alive_indexes():
+            houses = sum(
+                self.props[s].houses
+                for s in PROPERTY_INDEXES
+                if self.props[s].owner == idx and 0 < self.props[s].houses < 5
+            )
+            hotels = sum(
+                1
+                for s in PROPERTY_INDEXES
+                if self.props[s].owner == idx and self.props[s].houses == 5
+            )
+            fee = houses * PROPERTY_UPKEEP_HOUSE + hotels * PROPERTY_UPKEEP_HOTEL
+            if fee > 0:
+                charges.append({
+                    "op": "charge",
+                    "debtor": idx,
+                    "creditor": None,
+                    "amount": fee,
+                    "kind": "property_upkeep",
+                })
+                self._emit("property_upkeep_charged", {
+                    "player": idx,
+                    "round": self.round_number,
+                    "houses": houses,
+                    "hotels": hotels,
+                    "amount": fee,
+                })
+        if charges:
+            self.continuations.extend(charges)
+            if self.phase not in ("awaiting_funds", "awaiting_auction", "game_over"):
+                self._process()
 
     def _act_buy_stock(self, action: dict[str, Any]) -> None:
         if not self._stock_market_enabled():
             raise GameError("stock_market_disabled")
         if self.phase not in DECISION_PHASES:
             raise GameError("not_allowed")
-        if self.stock_trades_this_turn >= 1:
-            raise GameError("stock_trade_limit")
         stock_id = str(action.get("stock") or "")
         if stock_id not in STOCK_BY_ID:
             raise GameError("invalid_action")
@@ -2441,12 +2601,16 @@ class Game:
         p = self.players[actor]
         if p.cash < total:
             raise GameError("insufficient_cash")
+        lots = self._ensure_stock_lots(actor, stock_id)
         p.cash -= total
         holdings[stock_id] = held + raw_shares
+        lots.extend([self.round_number] * raw_shares)
         costs = self.stock_cost_basis.setdefault(actor, {sid: 0 for sid in STOCK_IDS})
         costs[stock_id] = int(costs.get(stock_id, 0)) + total
         self.stocks[stock_id]["round_buyers"] = int(self.stocks[stock_id].get("round_buyers", 0)) + 1
         self.stock_trades_this_turn += 1
+        if stock_id not in self.stock_bought_this_turn:
+            self.stock_bought_this_turn.append(stock_id)
         self._emit("stock_bought", {
             "player": actor,
             "stock": stock_id,
@@ -2461,11 +2625,11 @@ class Game:
         if not self._asset_phase_ok():
             raise GameError("not_allowed")
         emergency = self.phase == "awaiting_funds"
-        if not emergency and self.stock_trades_this_turn >= 1:
-            raise GameError("stock_trade_limit")
         stock_id = str(action.get("stock") or "")
         if stock_id not in STOCK_BY_ID:
             raise GameError("invalid_action")
+        if not emergency and stock_id in self.stock_bought_this_turn:
+            raise GameError("stock_same_turn_sell")
         raw_shares = action.get("shares", 1)
         if isinstance(raw_shares, bool) or not isinstance(raw_shares, int) or raw_shares < 1:
             raise GameError("invalid_action")
@@ -2474,8 +2638,24 @@ class Game:
         held = int(holdings.get(stock_id, 0))
         if held < raw_shares:
             raise GameError("insufficient_shares")
-        unit_price = self._stock_sell_price(stock_id, emergency=emergency)
-        total = unit_price * raw_shares
+        lots = self._ensure_stock_lots(actor, stock_id)
+        sold_lots = lots[:raw_shares]
+        del lots[:raw_shares]
+        market_price = int(self.stocks[stock_id]["price"])
+        total = 0
+        total_tax = 0
+        if emergency:
+            unit_emerg = self._stock_sell_unit_price(stock_id, emergency=True)
+            total = unit_emerg * raw_shares
+        else:
+            unit_st = self._stock_sell_unit_price(stock_id, short_term=True)
+            for buy_r in sold_lots:
+                if (self.round_number - buy_r) <= STOCK_SHORT_TERM_ROUNDS:
+                    total += unit_st
+                    total_tax += max(0, market_price - unit_st)
+                else:
+                    total += market_price
+        avg_unit = int(round(total / raw_shares)) if raw_shares > 0 else market_price
         self.players[actor].cash += total
         new_held = held - raw_shares
         holdings[stock_id] = new_held
@@ -2491,8 +2671,9 @@ class Game:
             "player": actor,
             "stock": stock_id,
             "shares": raw_shares,
-            "price": unit_price,
+            "price": avg_unit,
             "total": total,
+            "tax": total_tax,
             "emergency": emergency,
         })
         if emergency:
@@ -2586,19 +2767,35 @@ class Game:
             actor = int(result["actor"])
             emergency = self.phase == "awaiting_funds"
             holdings = self.stock_holdings.get(actor) or {}
-            has_any_shares = any(int(q) > 0 for q in holdings.values())
-            trades_left = max(0, 1 - self.stock_trades_this_turn)
-            result["stock_trades_left"] = trades_left
+            has_sellable = any(
+                int(holdings.get(sid, 0)) > 0 and (emergency or sid not in self.stock_bought_this_turn)
+                for sid in STOCK_IDS
+            )
+            result["stock_trades_left"] = 99 if (emergency or self.phase in DECISION_PHASES) else 0
             result["stock_max_shares"] = STOCK_MAX_SHARES
             result["stock_buy_prices"] = {sid: self._stock_buy_price(sid) for sid in STOCK_IDS}
-            result["stock_sell_prices"] = {sid: self._stock_sell_price(sid, emergency=emergency) for sid in STOCK_IDS}
-            result["can_buy_stock"] = (self.phase in DECISION_PHASES) and trades_left > 0
-            result["can_sell_stock"] = has_any_shares and (emergency or ((self.phase in DECISION_PHASES) and trades_left > 0))
+            result["stock_sell_prices"] = {sid: self._stock_sell_price(sid, emergency=emergency, actor=actor) for sid in STOCK_IDS}
+            result["stock_bought_this_turn"] = list(self.stock_bought_this_turn)
+            result["stock_forecast_bullish"] = [sid for sid in STOCK_IDS if self._is_forecast_bullish(sid)]
+            result["stock_short_term_shares"] = {
+                sid: sum(1 for r in self._ensure_stock_lots(actor, sid) if (self.round_number - r) <= STOCK_SHORT_TERM_ROUNDS)
+                for sid in STOCK_IDS
+            }
+            result["stock_long_term_shares"] = {
+                sid: sum(1 for r in self._ensure_stock_lots(actor, sid) if (self.round_number - r) >= STOCK_LONG_TERM_ROUNDS)
+                for sid in STOCK_IDS
+            }
+            result["can_buy_stock"] = (self.phase in DECISION_PHASES)
+            result["can_sell_stock"] = has_sellable and (emergency or (self.phase in DECISION_PHASES))
         else:
             result["stock_trades_left"] = 0
             result["stock_max_shares"] = STOCK_MAX_SHARES
             result["stock_buy_prices"] = {}
             result["stock_sell_prices"] = {}
+            result["stock_bought_this_turn"] = []
+            result["stock_forecast_bullish"] = []
+            result["stock_short_term_shares"] = {}
+            result["stock_long_term_shares"] = {}
             result["can_buy_stock"] = False
             result["can_sell_stock"] = False
         return result
@@ -2672,6 +2869,9 @@ class Game:
             "stocks": copy.deepcopy(self.stocks),
             "stock_holdings": {str(k): dict(v) for k, v in self.stock_holdings.items()},
             "stock_cost_basis": {str(k): dict(v) for k, v in self.stock_cost_basis.items()},
+            "stock_buy_rounds": {str(k): {sid: list(v.get(sid, [])) for sid in STOCK_IDS} for k, v in self.stock_buy_rounds.items()},
+            "stock_bought_this_turn": list(self.stock_bought_this_turn),
+            "built_spaces_this_turn": list(self.built_spaces_this_turn),
             "stock_trades_this_turn": self.stock_trades_this_turn,
             "round_buildings_delta": self._round_buildings_delta,
             "round_oil_strike": self._round_oil_strike,
@@ -2763,6 +2963,26 @@ class Game:
                 if pi in game.stock_cost_basis and isinstance(v, dict):
                     for sid in STOCK_IDS:
                         game.stock_cost_basis[pi][sid] = max(0, int(v.get(sid, 0) or 0))
+        raw_buy_rounds = snapshot.get("stock_buy_rounds")
+        game.stock_buy_rounds = {i: {sid: [] for sid in STOCK_IDS} for i in range(len(game.players))}
+        if isinstance(raw_buy_rounds, dict):
+            for k, v in raw_buy_rounds.items():
+                try:
+                    pi = int(k)
+                except (TypeError, ValueError):
+                    continue
+                if pi in game.stock_buy_rounds and isinstance(v, dict):
+                    for sid in STOCK_IDS:
+                        arr = v.get(sid)
+                        if isinstance(arr, list):
+                            game.stock_buy_rounds[pi][sid] = [max(1, int(x)) for x in arr]
+        for pi in range(len(game.players)):
+            for sid in STOCK_IDS:
+                game._ensure_stock_lots(pi, sid)
+        raw_sbt = snapshot.get("stock_bought_this_turn")
+        game.stock_bought_this_turn = [str(s) for s in raw_sbt if str(s) in STOCK_BY_ID] if isinstance(raw_sbt, list) else []
+        raw_bst = snapshot.get("built_spaces_this_turn")
+        game.built_spaces_this_turn = [int(s) for s in raw_bst if int(s) in game.props] if isinstance(raw_bst, list) else []
         game.stock_trades_this_turn = int(snapshot.get("stock_trades_this_turn", 0) or 0)
         game._round_buildings_delta = int(snapshot.get("round_buildings_delta", 0) or 0)
         game._round_oil_strike = bool(snapshot.get("round_oil_strike", False))

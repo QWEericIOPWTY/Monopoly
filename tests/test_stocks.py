@@ -50,17 +50,22 @@ class TestStockMarket(unittest.TestCase):
         # Net worth stays 1500 (1300 cash + 200 stock)
         self.assertEqual(g._net_worth(0), 1500)
 
-        # Second trade in same turn is blocked
+        # Second trade in same turn (different stock) is now allowed in V2.3
+        g.apply_action({"type": "buy_stock", "stock": "energy", "shares": 1})
+        self.assertEqual(g.stock_holdings[0]["energy"], 1)
+        self.assertEqual(g.players[0].cash, 1200)
+
+        # Same-turn sell of a newly bought stock is blocked (anti-flip guard)
         with self.assertRaises(GameError) as ctx:
-            g.apply_action({"type": "buy_stock", "stock": "energy", "shares": 1})
-        self.assertEqual(ctx.exception.code, "stock_trade_limit")
+            g.apply_action({"type": "sell_stock", "stock": "transit", "shares": 1})
+        self.assertEqual(ctx.exception.code, "stock_same_turn_sell")
 
         # Next player sees +$5 slippage on transit in same round
         g.phase = "awaiting_turn_end"
         g.apply_action({"type": "end_turn"})
         acts = g.available_actions()
         self.assertEqual(acts["stock_buy_prices"]["transit"], 105)
-        self.assertEqual(acts["stock_buy_prices"]["energy"], 100)
+        self.assertEqual(acts["stock_buy_prices"]["energy"], 105)
         g.apply_action({"type": "buy_stock", "stock": "transit", "shares": 1})
         self.assertEqual(g.players[1].cash, 1395)
 
@@ -73,11 +78,12 @@ class TestStockMarket(unittest.TestCase):
             g.apply_action({"type": "buy_stock", "stock": "transit", "shares": 4})
         self.assertEqual(ctx.exception.code, "stock_max_shares")
 
-        # Sell 1 share of transit at current round 2 market price
+        # Sell 1 share of transit in round 2 (within 2 rounds -> 12% short-term sell tax)
         p2_price = g.stocks["transit"]["price"]
+        expected_net = max(1, (p2_price * 88 + 50) // 100)
         cash_before = g.players[0].cash
         g.apply_action({"type": "sell_stock", "stock": "transit", "shares": 1})
-        self.assertEqual(g.players[0].cash, cash_before + p2_price)
+        self.assertEqual(g.players[0].cash, cash_before + expected_net)
         self.assertEqual(g.stock_holdings[0]["transit"], 1)
 
     def test_round_update_clamps_and_building_boost(self):
@@ -158,13 +164,13 @@ class TestStockMarket(unittest.TestCase):
         g.stock_trades_this_turn = 0
         g.apply_action({"type": "buy_stock", "stock": "transit", "shares": 2})
         self.assertEqual(g.stock_cost_basis[0]["transit"], 440)  # 200 + 240
+        # Advance to next turn so same-turn flip lock clears
+        g.stock_bought_this_turn = []
         # Sell 2 of 4 shares -> proportional cost basis halved to 220
-        g.stock_trades_this_turn = 0
         g.apply_action({"type": "sell_stock", "stock": "transit", "shares": 2})
         self.assertEqual(g.stock_holdings[0]["transit"], 2)
         self.assertEqual(g.stock_cost_basis[0]["transit"], 220)
         # Sell remaining 2 -> cost basis resets to 0
-        g.stock_trades_this_turn = 0
         g.apply_action({"type": "sell_stock", "stock": "transit", "shares": 2})
         self.assertEqual(g.stock_cost_basis[0]["transit"], 0)
 
@@ -177,14 +183,36 @@ class TestStockMarket(unittest.TestCase):
         self.assertGreaterEqual(g.stocks["gold"]["price"], 114)
         self.assertLessEqual(g.stocks["techfin"]["price"], 90)
 
-        # Simulate crowded bullish trade (>= 3 buyers on transit during spring_festival_rush)
+        # Simulate crowded bullish trade (>= 2 buyers on transit during spring_festival_rush)
         g.stocks["transit"]["price"] = 100
-        g.stocks["transit"]["round_buyers"] = 3
+        g.stocks["transit"]["round_buyers"] = 2
         g._last_triggered_event_id = "spring_festival_rush"
         g._update_stock_prices()
         self.assertIn("transit", g.last_stock_driver.get("crowded_stocks", []))
         # Dampened gain stays modest compared to full +18~+26% uncrowded jump
         self.assertLessEqual(g.stocks["transit"]["price"], 114)
+
+    def test_v23_forecast_premium_and_long_term_dividend(self):
+        g = self._make_stock_game(seed=53)
+        # Pending bullish event for gold adds +12% forecast buy premium
+        g.pending_world_event = {"id": "financial_crisis", "trigger_round": 2}
+        self.assertEqual(g._stock_buy_price("gold"), 112)
+        self.assertEqual(g._stock_buy_price("transit"), 100)
+        g.pending_world_event = None
+
+        # Buy 2 shares of energy in round 1; at round 6 (held >= 5 rounds), dividend is x1.5 ($15/sh)
+        g.apply_action({"type": "buy_stock", "stock": "energy", "shares": 2})
+        g.round_number = 10  # held 9 rounds >= 5
+        cash_before = g.players[0].cash
+        g._pay_quarterly_stock_dividends()
+        self.assertEqual(g.players[0].cash, cash_before + 30)  # 2 * 15
+
+        # Selling after >= 3 rounds has 0% short-term tax
+        g.stock_bought_this_turn = []
+        price = g.stocks["energy"]["price"]
+        cash_before = g.players[0].cash
+        g.apply_action({"type": "sell_stock", "stock": "energy", "shares": 2})
+        self.assertEqual(g.players[0].cash, cash_before + 2 * price)
 
     def test_quarterly_dividends_normal_suspended_and_doubled(self):
         g = self._make_stock_game(seed=41)
