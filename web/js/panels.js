@@ -690,9 +690,10 @@ export function renderCenter() {
       box.append(el("div", { class: "auction-custom-row" }, [customInput, customBtn]));
     }
     box.append(el("button", {
-      class: lockCls("btn ghost", canActMain),
+      class: lockCls("btn danger", canActMain),
       type: "button",
       text: t("actions", "pass_auction"),
+      "data-kind": "pass_auction",
       onclick: canActMain ? () => postAction({ type: "pass_auction" }) : null,
       ...lockProps(canActMain),
     }));
@@ -967,8 +968,73 @@ export function syncMobileActionBar() {
   if (banner) {
     target.append(banner.cloneNode(true));
   }
+
+  const st = App.state;
+  if (st && st.phase === "awaiting_auction" && st.auction) {
+    const auc = st.auction;
+    const bidInfo = srcBox.querySelector(".auction-bid-info");
+    const propName = spaceName(auc.space);
+    target.append(el("div", {
+      class: "mobile-auction-info",
+      text: "🔨 " + propName + (bidInfo ? (" · " + bidInfo.textContent) : ""),
+    }));
+
+    const quickBtns = Array.from(srcBox.querySelectorAll(".auction-quick-row button"));
+    if (quickBtns.length) {
+      const qRow = el("div", { class: "mobile-auction-row" });
+      for (const b of quickBtns) {
+        qRow.append(el("button", {
+          type: "button",
+          class: b.className,
+          text: b.textContent,
+          ...(b.disabled ? { disabled: "disabled", "data-locked": "1" } : {}),
+          onclick: b.disabled ? null : () => b.click(),
+        }));
+      }
+      target.append(qRow);
+    }
+
+    const bottomRow = el("div", { class: "mobile-auction-row" });
+    const srcCustomInput = srcBox.querySelector(".auction-custom-row input");
+    const srcCustomBtn = srcBox.querySelector(".auction-custom-row button");
+    if (srcCustomInput && srcCustomBtn) {
+      const mInput = el("input", {
+        type: "number",
+        class: "mobile-auction-input",
+        min: srcCustomInput.min,
+        max: srcCustomInput.max,
+        value: srcCustomInput.value,
+        ...(srcCustomInput.disabled ? { disabled: "disabled" } : {}),
+        oninput: (e) => { srcCustomInput.value = e.target.value; },
+      });
+      bottomRow.append(mInput, el("button", {
+        type: "button",
+        class: srcCustomBtn.className,
+        text: srcCustomBtn.textContent,
+        ...(srcCustomBtn.disabled ? { disabled: "disabled", "data-locked": "1" } : {}),
+        onclick: srcCustomBtn.disabled ? null : () => {
+          srcCustomInput.value = mInput.value;
+          srcCustomBtn.click();
+        },
+      }));
+    }
+    const passBtn = srcBox.querySelector('button[data-kind="pass_auction"]');
+    if (passBtn) {
+      bottomRow.append(el("button", {
+        type: "button",
+        class: passBtn.className,
+        text: passBtn.textContent,
+        ...(passBtn.disabled ? { disabled: "disabled", "data-locked": "1" } : {}),
+        onclick: passBtn.disabled ? null : () => passBtn.click(),
+      }));
+    }
+    if (bottomRow.childNodes.length) target.append(bottomRow);
+    syncMobileDockHeight();
+    return;
+  }
+
   const btns = Array.from(srcBox.querySelectorAll("button"));
-  for (const b of btns.slice(0, 4)) {
+  for (const b of btns) {
     const clone = el("button", {
       type: "button",
       class: b.className,
