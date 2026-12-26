@@ -306,6 +306,8 @@ export function bindEvents() {
       name: defaultPlayerName(i),
       color: VIBRANT_PLAYER_COLORS[i % VIBRANT_PLAYER_COLORS.length],
       token: TOKEN_IDS[i % TOKEN_IDS.length],
+      is_ai: false,
+      ai_level: "smart",
     });
     renderSetup();
   });

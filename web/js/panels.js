@@ -52,6 +52,13 @@ export function renderPlayers() {
       html: tokenSvg(playerTokenId(p.index)),
     }));
     top.append(el("span", { text: p.name }));
+    if (p.is_ai) {
+      const isSmart = p.ai_level !== "casual";
+      top.append(el("span", {
+        class: "ai-badge" + (isSmart ? " smart" : ""),
+        text: t("ui", isSmart ? "ai_badge_smart" : "ai_badge_casual"),
+      }));
+    }
     if (p.index === myClaimedSeat()) top.append(el("span", { class: "lan-seat-badge", text: "📱 YOU" }));
     if (p.index === st.current && st.phase !== "game_over") top.append(el("span", { class: "tag current-tag", text: t("ui", "current_tag") }));
     if (p.index === debtor) top.append(el("span", { class: "tag debtor-tag", text: t("ui", "debtor_tag") }));
@@ -450,6 +457,8 @@ export function isActionAllowedForMe(kind) {
     if (kind === "cancel_trade") requiredActor = st.pending_trade.from;
     else if (kind === "accept_trade" || kind === "reject_trade") requiredActor = st.pending_trade.to;
   }
+  const reqPl = st.players && st.players[requiredActor];
+  if (reqPl && reqPl.is_ai) return false;
   // If I claimed a seat, I can ONLY act when requiredActor === me
   if (me !== null) return me === requiredActor;
   // Guests who have not claimed a seat are strict read-only spectators
@@ -531,9 +540,10 @@ export function renderCenter() {
   const canActMain = isActionAllowedForMe();
   const makeActingBanner = (whoIdx) => {
     const whoPl = st.players[whoIdx];
-    return el("div", { class: "lan-wait-pill acting-banner" }, [
+    const isAiActor = Boolean(whoPl && whoPl.is_ai);
+    return el("div", { class: "lan-wait-pill acting-banner" + (isAiActor ? " ai-acting" : "") }, [
       el("span", { class: "lan-pulse-dot", style: "background:" + (whoPl ? whoPl.color : "#F59E0B") }),
-      el("span", { text: tf("ui", "lan_acting_now", { player: playerName(whoIdx) }) }),
+      el("span", { text: tf("ui", isAiActor ? "ai_thinking" : "lan_acting_now", { player: playerName(whoIdx) }) }),
     ]);
   };
   const lockProps = (allowed) => (allowed ? {} : { disabled: "disabled", "data-locked": "1" });

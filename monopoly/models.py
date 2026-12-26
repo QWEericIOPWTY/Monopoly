@@ -16,6 +16,8 @@ class Player:
     jail_turns: int = 0
     jail_cards: list[dict[str, str]] = field(default_factory=list)
     alive: bool = True
+    is_ai: bool = False
+    ai_level: str = "smart"
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -28,10 +30,15 @@ class Player:
             "jail_turns": self.jail_turns,
             "jail_cards": [dict(c) for c in self.jail_cards],
             "alive": self.alive,
+            "is_ai": self.is_ai,
+            "ai_level": self.ai_level,
         }
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "Player":
+        lvl = str(data.get("ai_level") or "smart")
+        if lvl not in ("casual", "smart"):
+            lvl = "smart"
         return cls(
             index=int(data["index"]),
             name=str(data["name"]),
@@ -42,6 +49,8 @@ class Player:
             jail_turns=int(data["jail_turns"]),
             jail_cards=[{"deck": str(c["deck"]), "id": str(c["id"])} for c in data.get("jail_cards", [])],
             alive=bool(data.get("alive", True)),
+            is_ai=bool(data.get("is_ai", False)),
+            ai_level=lvl,
         )
 
 

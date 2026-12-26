@@ -38,6 +38,7 @@ from monopoly import (
     STOCK_DEFS,
     Game,
     GameError,
+    choose_ai_action,
 )
 from monopoly.engine import DEFAULT_COLORS
 from monopoly.save import SaveError, SaveStore
@@ -118,6 +119,8 @@ class App:
         self.game_id: str = secrets.token_hex(6)
         self.game_started_seq: int = 0
         self.turn_started_at: float = time.time()
+        self.ai_last_step_at: float = 0.0
+        self.ai_trade_cooldown: dict[tuple[int, int], int] = {}
 
     def subscribe_sse(self) -> queue.Queue[str]:
         q: queue.Queue[str] = queue.Queue(maxsize=64)
@@ -267,6 +270,8 @@ class App:
                 "label": info["label"] if info else "",
                 "icon": info.get("icon", "") if info else "",
                 "online": online,
+                "is_ai": bool(getattr(p, "is_ai", False)),
+                "ai_level": str(getattr(p, "ai_level", "smart")),
             }
             if seat_token is not None:
                 item["is_mine"] = bool(claimed and seat_token and info.get("token") == seat_token)
@@ -285,6 +290,8 @@ class App:
             raise GameError("no_game")
         if not 0 <= player_idx < len(self.game.players):
             raise GameError("bad_request")
+        if getattr(self.game.players[player_idx], "is_ai", False):
+            raise GameError("seat_taken")
         cur = self.seats.get(player_idx)
         if cur is not None and cur["token"] != existing_token:
             raise GameError("seat_taken")
@@ -341,7 +348,11 @@ class App:
             color = str(p.get("color") or "")
             if not _valid_color(color):
                 color = DEFAULT_COLORS[i % len(DEFAULT_COLORS)]
-            clean.append({"name": name, "color": color})
+            is_ai = bool(p.get("is_ai", False))
+            ai_level = str(p.get("ai_level") or "smart")
+            if ai_level not in ("casual", "smart"):
+                ai_level = "smart"
+            clean.append({"name": name, "color": color, "is_ai": is_ai, "ai_level": ai_level})
         mode = str(body.get("mode") or "standard")
         try:
             starting_cash = int(body.get("startingCash", 1500))
@@ -377,6 +388,8 @@ class App:
         self.game_started_seq = self.state_seq + 1
         self.seats = {}
         self.turn_started_at = time.time()
+        self.ai_last_step_at = time.time()
+        self.ai_trade_cooldown = {}
         snap = self.snapshot_payload()
         self.broadcast_sse("state", {**snap, "ok": True})
         return snap
@@ -389,11 +402,14 @@ class App:
         # Enforce strict seat ownership in LAN mode:
         # 1) A device that has claimed a seat can ONLY act on its own seat's turn.
         # 2) Any claimed seat can ONLY be controlled by the device holding its token.
+        acts = self.game.available_actions()
+        actor = acts.get("actor")
+        if body.get("type") == "cancel_trade" and self.game.pending_trade:
+            actor = self.game.pending_trade.get("from")
+        if actor is not None and 0 <= int(actor) < len(self.game.players):
+            if getattr(self.game.players[int(actor)], "is_ai", False):
+                raise GameError("not_your_turn")
         if self.seats:
-            acts = self.game.available_actions()
-            actor = acts.get("actor")
-            if body.get("type") == "cancel_trade" and self.game.pending_trade:
-                actor = self.game.pending_trade.get("from")
             caller_seat = next(
                 (idx for idx, info in self.seats.items() if seat_token and info["token"] == seat_token),
                 None,
@@ -406,9 +422,49 @@ class App:
         action = {k: v for k, v in body.items() if k != "ok"}
         self.game.apply_action(action)
         self.turn_started_at = time.time()
+        self.ai_last_step_at = time.time()
         snap = self.snapshot_payload()
         self.broadcast_sse("state", {**snap, "ok": True})
         return snap
+
+    def step_ai(self, min_interval: float = 0.65) -> bool:
+        """Execute one AI decision step if the current actor is an AI player."""
+        with self.lock:
+            if self.game is None or self.game.phase == "game_over":
+                return False
+            acts = self.game.available_actions()
+            actor = acts.get("actor")
+            if actor is None or not (0 <= int(actor) < len(self.game.players)):
+                return False
+            if not getattr(self.game.players[int(actor)], "is_ai", False):
+                return False
+            now = time.time()
+            if min_interval > 0 and (now - self.ai_last_step_at) < min_interval:
+                return False
+            ai_act = choose_ai_action(self.game, actor=int(actor), trade_cooldown=self.ai_trade_cooldown)
+            if ai_act is None:
+                return False
+            try:
+                self.game.apply_action(ai_act)
+            except GameError:
+                prim = acts.get("primary") or []
+                fallback = next(
+                    (a for a in ("end_turn", "roll", "roll_jail", "skip_buy", "pass_auction", "reject_trade", "declare_bankruptcy") if a in prim),
+                    None,
+                )
+                if fallback is None:
+                    self.ai_last_step_at = now
+                    return False
+                try:
+                    self.game.apply_action({"type": fallback})
+                except GameError:
+                    self.ai_last_step_at = now
+                    return False
+            self.turn_started_at = time.time()
+            self.ai_last_step_at = self.turn_started_at
+            snap = self.snapshot_payload()
+            self.broadcast_sse("state", {**snap, "ok": True})
+            return True
 
     def import_save(self, payload: Any) -> dict[str, Any]:
         game = self.store.import_payload(payload)
@@ -417,6 +473,8 @@ class App:
         self.game_started_seq = self.state_seq + 1
         self.seats = {}
         self.turn_started_at = time.time()
+        self.ai_last_step_at = time.time()
+        self.ai_trade_cooldown = {}
         snap = self.snapshot_payload()
         self.broadcast_sse("state", {**snap, "ok": True})
         return snap
@@ -563,6 +621,8 @@ class App:
         self.game_started_seq = self.state_seq + 1
         self.seats = {}
         self.turn_started_at = time.time()
+        self.ai_last_step_at = time.time()
+        self.ai_trade_cooldown = {}
         snap = self.snapshot_payload()
         self.broadcast_sse("state", {**snap, "ok": True})
         return snap
@@ -636,12 +696,14 @@ class RoomManager:
 
     def check_all_timeouts(self) -> None:
         if not self.cloud_mode:
+            self.default_room.step_ai()
             self.default_room.check_turn_timeout()
             return
         with self.lock:
             snapshot = list(self.rooms.values())
         for room in snapshot:
             try:
+                room.step_ai()
                 room.check_turn_timeout()
             except Exception:
                 pass
@@ -1321,11 +1383,11 @@ def make_server(
 
     def _timer_watchdog() -> None:
         tick = 0
-        while not httpd._stop_event.wait(1.0):
+        while not httpd._stop_event.wait(0.5):
             tick += 1
             try:
                 manager.check_all_timeouts()
-                if cloud and tick % 60 == 0:
+                if cloud and tick % 120 == 0:
                     manager.prune_idle_rooms()
             except Exception:
                 pass

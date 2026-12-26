@@ -1448,23 +1448,27 @@ export async function openGuestSeatModal() {
     wrap.append(customizeBox);
 
     const openSeats = App.state.players.filter((pl) => {
+      if (pl.is_ai) return false;
       const sInfo = (App.seats || []).find((x) => x.player === pl.index);
       return !(sInfo && sInfo.claimed);
     });
     const grid = el("div", { class: "guest-seat-grid" });
     for (const pl of App.state.players) {
       const sInfo = (App.seats || []).find((x) => x.player === pl.index) || { claimed: false };
-      const isMine = sInfo.is_mine !== undefined ? Boolean(sInfo.is_mine) : (sInfo.claimed && App.claimedSeat === pl.index && Boolean(App.seatToken));
-      const isLastOpen = !sInfo.claimed && openSeats.length === 1;
-      const statusText = isMine
-        ? t("ui", "lan_claimed_you")
-        : sInfo.claimed
-          ? (t("ui", "lan_claimed_other") + " · " + (sInfo.online ? t("ui", "seat_online") : t("ui", "seat_offline")))
-          : t("ui", "lan_unclaimed");
+      const isAiSeat = Boolean(pl.is_ai || sInfo.is_ai);
+      const isMine = !isAiSeat && (sInfo.is_mine !== undefined ? Boolean(sInfo.is_mine) : (sInfo.claimed && App.claimedSeat === pl.index && Boolean(App.seatToken)));
+      const isLastOpen = !isAiSeat && !sInfo.claimed && openSeats.length === 1;
+      const statusText = isAiSeat
+        ? t("ui", "ai_seat_label")
+        : isMine
+          ? t("ui", "lan_claimed_you")
+          : sInfo.claimed
+            ? (t("ui", "lan_claimed_other") + " · " + (sInfo.online ? t("ui", "seat_online") : t("ui", "seat_offline")))
+            : t("ui", "lan_unclaimed");
       const card = el("button", {
         type: "button",
-        class: "guest-seat-card" + (isMine ? " is-mine" : "") + (isLastOpen ? " last-open" : ""),
-        disabled: sInfo.claimed && !isMine,
+        class: "guest-seat-card" + (isMine ? " is-mine" : "") + (isLastOpen ? " last-open" : "") + (isAiSeat ? " is-ai-seat" : ""),
+        disabled: isAiSeat || (sInfo.claimed && !isMine),
         onclick: async () => {
           if (isMine) {
             hideModal();

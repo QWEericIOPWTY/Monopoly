@@ -153,6 +153,8 @@ export function resetSetupPlayers() {
     name: defaultPlayerName(i),
     color: VIBRANT_PLAYER_COLORS[i % VIBRANT_PLAYER_COLORS.length],
     token: savedTokens[i] || TOKEN_IDS[i % TOKEN_IDS.length],
+    is_ai: false,
+    ai_level: "smart",
   }));
 }
 
@@ -173,6 +175,33 @@ export function renderSetup() {
       });
       picker.append(btn);
     }
+    const roleVal = p.is_ai ? (p.ai_level === "casual" ? "ai_casual" : "ai_smart") : "human";
+    const roleSel = el("select", {
+      class: "player-role-select" + (p.is_ai ? " is-ai" : ""),
+      onchange: (e) => {
+        const v = e.target.value;
+        const wasAi = Boolean(p.is_ai);
+        if (v === "human") {
+          p.is_ai = false;
+          if (wasAi && /^AI\b|^🤖|^🧠/i.test((p.name || "").trim())) {
+            p.name = defaultPlayerName(i);
+          }
+        } else {
+          p.is_ai = true;
+          p.ai_level = v === "ai_casual" ? "casual" : "smart";
+          const curName = (p.name || "").trim();
+          if (!curName || curName === defaultPlayerName(i)) {
+            p.name = (p.ai_level === "smart" ? "AI-" : "Bot-") + (i + 1);
+          }
+        }
+        renderSetup();
+      },
+    }, [
+      el("option", { value: "human", text: t("ui", "role_human") }),
+      el("option", { value: "ai_smart", text: t("ui", "role_ai_smart") }),
+      el("option", { value: "ai_casual", text: t("ui", "role_ai_casual") }),
+    ]);
+    roleSel.value = roleVal;
     const row = el("div", { class: "player-row" }, [
       el("input", {
         type: "color",
@@ -187,6 +216,7 @@ export function renderSetup() {
         placeholder: tf("ui", "player_n", { n: i + 1 }),
         oninput: (e) => { p.name = e.target.value; },
       }),
+      roleSel,
       picker,
       el("button", {
         class: "btn small ghost",
@@ -210,6 +240,8 @@ export async function startGame() {
   const players = App.setupPlayers.map((p, i) => ({
     name: (p.name || "").trim() || defaultPlayerName(i),
     color: p.color,
+    is_ai: Boolean(p.is_ai),
+    ai_level: p.ai_level || "smart",
   }));
   savePlayerTokens(App.setupPlayers.map((p) => p.token || TOKEN_IDS[0]));
   const cash = parseInt($("#cash-input").value, 10) || 1500;

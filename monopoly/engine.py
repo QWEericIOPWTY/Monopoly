@@ -169,18 +169,34 @@ class Game:
         self.round_limit = int(round_limit)
         self.rng = rng if rng is not None else random.Random()
 
-        normalized_players: list[dict[str, str]] = []
+        normalized_players: list[dict[str, Any]] = []
         for i, p in enumerate(players):
             name = str(p.get("name") or f"P{i + 1}").strip()[:24] or f"P{i + 1}"
             color = str(p.get("color") or DEFAULT_COLORS[i % len(DEFAULT_COLORS)])
-            normalized_players.append({"name": name, "color": color})
+            is_ai = bool(p.get("is_ai", False))
+            ai_level = str(p.get("ai_level") or "smart")
+            if ai_level not in ("casual", "smart"):
+                ai_level = "smart"
+            normalized_players.append({
+                "name": name,
+                "color": color,
+                "is_ai": is_ai,
+                "ai_level": ai_level,
+            })
 
         self.order_rolls: list[dict[str, Any]] = []
         if roll_for_order and len(normalized_players) >= 2:
             normalized_players, self.order_rolls = self._roll_turn_order(normalized_players)
 
         self.players: list[Player] = [
-            Player(index=i, name=p["name"], color=p["color"], cash=self.starting_cash)
+            Player(
+                index=i,
+                name=p["name"],
+                color=p["color"],
+                cash=self.starting_cash,
+                is_ai=bool(p.get("is_ai", False)),
+                ai_level=str(p.get("ai_level") or "smart"),
+            )
             for i, p in enumerate(normalized_players)
         ]
 

@@ -1626,6 +1626,41 @@
       "en": "City Stock Market (4 sectors linked to events)",
       "ru": "Городская биржа (4 сектора и события)"
     },
+    "role_human": {
+      "zh": "人类",
+      "en": "Human",
+      "ru": "Игрок"
+    },
+    "role_ai_casual": {
+      "zh": "🤖 休闲 AI",
+      "en": "🤖 Casual AI",
+      "ru": "🤖 Обычный ИИ"
+    },
+    "role_ai_smart": {
+      "zh": "🧠 进阶 AI",
+      "en": "🧠 Smart AI",
+      "ru": "🧠 Умный ИИ"
+    },
+    "ai_badge_casual": {
+      "zh": "🤖 AI",
+      "en": "🤖 AI",
+      "ru": "🤖 ИИ"
+    },
+    "ai_badge_smart": {
+      "zh": "🧠 进阶AI",
+      "en": "🧠 Pro AI",
+      "ru": "🧠 Про ИИ"
+    },
+    "ai_thinking": {
+      "zh": "🤖 {player} 思考决策中…",
+      "en": "🤖 {player} is thinking…",
+      "ru": "🤖 {player} думает…"
+    },
+    "ai_seat_label": {
+      "zh": "🤖 AI 托管",
+      "en": "🤖 AI Controlled",
+      "ru": "🤖 Под управлением ИИ"
+    },
     "assets_tab_props": {
       "zh": "地产",
       "en": "Properties",
