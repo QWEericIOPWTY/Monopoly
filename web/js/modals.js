@@ -333,8 +333,17 @@ export function buildStockMarketView(forPlayerIdx, inModal) {
     wrap.append(el("div", { class: "stock-banner info", text: tf("ui", "stock_trades_left", { n: String(viewingActor ? left : 0) }) }));
   }
 
+  const curRound = Number(st.round_number || 1);
+  const nextDivRound = Math.floor(curRound / 5) * 5 + 5;
+  const leftDiv = Math.max(1, nextDivRound - curRound);
+  wrap.append(el("div", {
+    class: "stock-div-banner",
+    text: tf("ui", "stock_div_countdown", { next_round: String(nextDivRound), left: String(leftDiv) }),
+  }));
+
   const drv = st.last_stock_driver;
-  if (drv && (drv.event_id || drv.oil_strike || drv.buildings_delta)) {
+  const crowded = (drv && Array.isArray(drv.crowded_stocks)) ? drv.crowded_stocks : [];
+  if (drv && (drv.event_id || drv.oil_strike || drv.buildings_delta || crowded.length)) {
     const parts = [];
     if (drv.event_id) parts.push("🌍 " + worldEventText(drv.event_id, "name"));
     if (drv.oil_strike) parts.push("🛢️ " + t("ui", "popup_oil_title"));
@@ -342,16 +351,20 @@ export function buildStockMarketView(forPlayerIdx, inModal) {
       const sign = drv.buildings_delta > 0 ? "+" : "-";
       parts.push("🏗️ " + sign + "$" + Math.abs(drv.buildings_delta));
     }
+    if (crowded.length) {
+      parts.push("⚠️ " + tf("ui", "stock_crowded_driver", { stocks: crowded.map((s) => stockName(s)).join("/") }));
+    }
     if (parts.length) {
       wrap.append(el("div", { class: "stock-driver-bar", text: tf("ui", "stock_driver_label", { factors: parts.join(" · ") }) }));
     }
   }
 
   const defs = (App.meta && App.meta.stocks) || [
-    { id: "transit", icon: "🚄" },
-    { id: "energy", icon: "⚡" },
-    { id: "realestate", icon: "🏙️" },
-    { id: "techfin", icon: "💻" },
+    { id: "transit", icon: "🚄", dividend: 9 },
+    { id: "energy", icon: "⚡", dividend: 10 },
+    { id: "realestate", icon: "🏙️", dividend: 6 },
+    { id: "techfin", icon: "💻", dividend: 4 },
+    { id: "gold", icon: "🪙", dividend: 8 },
   ];
 
   const list = el("div", { class: "stock-list" });
@@ -424,6 +437,7 @@ export function buildStockMarketView(forPlayerIdx, inModal) {
       el("div", { class: "stock-card-foot" }, [
         el("div", { class: "stock-meta" }, [
           el("span", { class: "stock-held", text: tf("ui", "stock_held_n", { n: String(held), max: String(maxShares) }) }),
+          sdef.dividend ? el("span", { class: "stock-div-tag", text: tf("ui", "stock_div_per_share", { div: String(sdef.dividend) }) }) : null,
           pnlNode,
           slippage > 0 ? el("span", { class: "stock-slip", text: tf("ui", "stock_slippage_tip", { extra: String(slippage) }) }) : null,
         ]),

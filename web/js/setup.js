@@ -9,7 +9,21 @@ import { isActionAllowedForMe, renderSpectatorBar, myClaimedSeat } from "./panel
 import { confirmDialog, openCloudInviteModal, openGuestSeatModal } from "./modals.js";
 import { applyPayload, render } from "../app.js";
 
-export function applyChrome() {
+let _chromeKey = "";
+export function applyChrome(force) {
+  const key = [
+    App.lang,
+    App.cloudMode ? "1" : "0",
+    App.roomCode || "",
+    App.isHost ? "1" : "0",
+    App.isGuest ? "1" : "0",
+    App.soundEnabled ? "1" : "0",
+    App.darkMode ? "1" : "0",
+    App.setupMode || "",
+    App.state ? "g" : "s",
+  ].join("|");
+  if (!force && key === _chromeKey) return;
+  _chromeKey = key;
   document.title = t("ui", "title");
   $("#brand-title").textContent = t("ui", "title");
   if ($("#btn-saves")) $("#btn-saves").textContent = t("ui", "btn_saves");

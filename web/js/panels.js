@@ -859,37 +859,79 @@ export function eventParams(ev) {
   return out;
 }
 
-export function renderLog() {
+let _logRenderedLang = "";
+let _logRenderedGameId = null;
+let _logLastSeq = 0;
+const LOG_MAX_ROWS = 150;
+
+function _buildLogRow(ev) {
+  const key = ev.type;
+  let cls = "log-line";
+  if (MONEY_EVENTS.has(key)) cls += " money";
+  else if (BAD_EVENTS.has(key)) cls += " bad";
+  else if (TURN_EVENTS.has(key)) cls += " turn";
+  else if (ROUND_EVENTS.has(key)) cls += " round";
+  let text = "";
+  const uiDict = App.i18n.events || {};
+  if (uiDict[key]) {
+    text = tf("events", key, eventParams(ev));
+    if (key === "bankrupt") {
+      const p = ev.params || {};
+      if (p.creditor !== null && p.creditor !== undefined) {
+        text = tf("events", "bankrupt_personal", eventParams(ev));
+      } else if (p.to_bank) {
+        text = tf("events", "bankrupt_to_bank", eventParams(ev));
+      }
+    }
+  } else {
+    text = key;
+  }
+  return el("div", { class: cls }, [
+    el("span", { class: "seq", text: "#" + ev.seq }),
+    el("span", { text }),
+  ]);
+}
+
+export function renderLog(forceRebuild) {
   const box = $("#log");
-  box.innerHTML = "";
+  if (!box) return;
   const events = App.events || [];
+  const needFull = Boolean(
+    forceRebuild
+    || _logRenderedLang !== App.lang
+    || _logRenderedGameId !== App.gameId
+    || box.childElementCount === 0
+    || (events.length > 0 && events[events.length - 1].seq < _logLastSeq)
+  );
+  if (needFull) {
+    box.innerHTML = "";
+    _logRenderedLang = App.lang;
+    _logRenderedGameId = App.gameId;
+    _logLastSeq = 0;
+    const frag = document.createDocumentFragment();
+    const start = Math.max(0, events.length - LOG_MAX_ROWS);
+    for (let i = events.length - 1; i >= start; i--) {
+      const ev = events[i];
+      if (ev.seq > _logLastSeq) _logLastSeq = ev.seq;
+      frag.append(_buildLogRow(ev));
+    }
+    box.append(frag);
+    return;
+  }
+  // O(1) incremental prepend of only newly arrived events
+  let added = false;
+  const frag = document.createDocumentFragment();
   for (let i = events.length - 1; i >= 0; i--) {
     const ev = events[i];
-    const key = ev.type;
-    let cls = "log-line";
-    if (MONEY_EVENTS.has(key)) cls += " money";
-    else if (BAD_EVENTS.has(key)) cls += " bad";
-    else if (TURN_EVENTS.has(key)) cls += " turn";
-    else if (ROUND_EVENTS.has(key)) cls += " round";
-    let text = "";
-    const uiDict = App.i18n.events || {};
-    if (uiDict[key]) {
-      text = tf("events", key, eventParams(ev));
-      if (key === "bankrupt") {
-        const p = ev.params || {};
-        if (p.creditor !== null && p.creditor !== undefined) {
-          text = tf("events", "bankrupt_personal", eventParams(ev));
-        } else if (p.to_bank) {
-          text = tf("events", "bankrupt_to_bank", eventParams(ev));
-        }
-      }
-    } else {
-      text = key;
-    }
-    box.append(el("div", { class: cls }, [
-      el("span", { class: "seq", text: "#" + ev.seq }),
-      el("span", { text }),
-    ]));
+    if (ev.seq <= _logLastSeq) break;
+    frag.append(_buildLogRow(ev));
+    added = true;
+  }
+  if (!added) return;
+  _logLastSeq = events[events.length - 1].seq;
+  box.prepend(frag);
+  while (box.childElementCount > LOG_MAX_ROWS) {
+    box.lastElementChild.remove();
   }
 }
 

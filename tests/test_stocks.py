@@ -168,6 +168,46 @@ class TestStockMarket(unittest.TestCase):
         g.apply_action({"type": "sell_stock", "stock": "transit", "shares": 2})
         self.assertEqual(g.stock_cost_basis[0]["transit"], 0)
 
+    def test_gold_counter_cyclical_and_crowded_trade_dampening(self):
+        g = self._make_stock_game(seed=31, nplayers=4)
+        self.assertIn("gold", g.stocks)
+        # Simulate financial_crisis: gold surges counter-cyclically while techfin drops
+        g._last_triggered_event_id = "financial_crisis"
+        g._update_stock_prices()
+        self.assertGreaterEqual(g.stocks["gold"]["price"], 114)
+        self.assertLessEqual(g.stocks["techfin"]["price"], 90)
+
+        # Simulate crowded bullish trade (>= 3 buyers on transit during spring_festival_rush)
+        g.stocks["transit"]["price"] = 100
+        g.stocks["transit"]["round_buyers"] = 3
+        g._last_triggered_event_id = "spring_festival_rush"
+        g._update_stock_prices()
+        self.assertIn("transit", g.last_stock_driver.get("crowded_stocks", []))
+        # Dampened gain stays modest compared to full +18~+26% uncrowded jump
+        self.assertLessEqual(g.stocks["transit"]["price"], 114)
+
+    def test_quarterly_dividends_normal_suspended_and_doubled(self):
+        g = self._make_stock_game(seed=41)
+        g.stock_holdings[0]["energy"] = 2   # $10/sh -> $20
+        g.stock_holdings[0]["gold"] = 3     # $8/sh  -> $24 (total $44)
+        g.players[0].cash = 1000
+        g.round_number = 5
+        g._pay_quarterly_stock_dividends()
+        self.assertEqual(g.players[0].cash, 1044)
+        self.assertTrue(any(ev["type"] == "stock_dividend_paid" and ev["params"]["amount"] == 44 for ev in g.events))
+
+        # Financial crisis suspends dividends at round 10
+        g.round_number = 10
+        g._pay_quarterly_stock_dividends(driver_event_id="financial_crisis")
+        self.assertEqual(g.players[0].cash, 1044)
+        self.assertTrue(any(ev["type"] == "stock_dividend_suspended" and ev["params"]["round"] == 10 for ev in g.events))
+
+        # Wall Street Dividend doubles payout at round 15 (+$88)
+        g.round_number = 15
+        g._pay_quarterly_stock_dividends(driver_event_id="wall_street_dividend")
+        self.assertEqual(g.players[0].cash, 1132)
+
+
         # Mean reversion keeps high prices from staying pinned at $250
         g.stocks["techfin"]["price"] = 240
         g._round_buildings_delta = 10

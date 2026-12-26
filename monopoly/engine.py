@@ -34,7 +34,9 @@ from .world_events import (
 from .stocks import (
     STOCK_BUY_SLIPPAGE,
     STOCK_BY_ID,
+    STOCK_CROWDED_BUYERS,
     STOCK_DEFS,
+    STOCK_DIVIDEND_INTERVAL,
     STOCK_EMERGENCY_SELL_PCT,
     STOCK_EVENT_IMPACTS,
     STOCK_HISTORY_LIMIT,
@@ -2331,10 +2333,12 @@ class Game:
                 driver_event_id = aid
 
         changes: dict[str, dict[str, int]] = {}
+        crowded_stocks: list[str] = []
         for sdef in STOCK_DEFS:
             sid = sdef["id"]
             st = self.stocks[sid]
             old_price = int(st["price"])
+            buyers = int(st.get("round_buyers", 0))
             pct = self.rng.randint(int(sdef["base_min_pct"]), int(sdef["base_max_pct"]))
             # Gentle mean reversion so long games stay oscillatory instead of pinning at $250
             if old_price >= 215:
@@ -2348,7 +2352,13 @@ class Game:
             if sid in ev_impacts:
                 lo, hi = ev_impacts[sid]
                 ev_pct = self.rng.randint(lo, hi)
-                pct += int(round(ev_pct * ev_scale))
+                scaled = int(round(ev_pct * ev_scale))
+                # Anti-arbitrage: when >= 3 players pile into a bullish forecast,
+                # trigger 'buy the rumor, sell the news' pullback dampening.
+                if scaled > 0 and buyers >= STOCK_CROWDED_BUYERS:
+                    scaled = int(round(scaled * 0.35)) - 4
+                    crowded_stocks.append(sid)
+                pct += scaled
             if sid == "energy" and self._round_oil_strike and self._last_triggered_event_id != "oil_strike":
                 pct += 35
             new_price = int(round(old_price * (100 + pct) / 100.0))
@@ -2371,11 +2381,41 @@ class Game:
             "event_id": driver_event_id,
             "oil_strike": bool(self._round_oil_strike and driver_event_id != "oil_strike"),
             "buildings_delta": int(self._round_buildings_delta),
+            "crowded_stocks": crowded_stocks,
         }
         self._round_buildings_delta = 0
         self._round_oil_strike = False
         self._last_triggered_event_id = None
         self._emit("stock_market_updated", {"round": self.round_number, "changes": changes})
+        self._pay_quarterly_stock_dividends(driver_event_id)
+
+    def _pay_quarterly_stock_dividends(self, driver_event_id: str = "") -> None:
+        if not self._stock_market_enabled() or self.phase == "game_over":
+            return
+        if self.round_number <= 1 or (self.round_number % STOCK_DIVIDEND_INTERVAL) != 0:
+            return
+        active_id = str((self.active_world_event or {}).get("id") or "")
+        if driver_event_id == "financial_crisis" or active_id == "financial_crisis":
+            self._emit("stock_dividend_suspended", {"round": self.round_number})
+            return
+        mult = 2 if (driver_event_id == "wall_street_dividend" or active_id == "wall_street_dividend") else 1
+        for p in self.players:
+            if not p.alive:
+                continue
+            holdings = self.stock_holdings.get(p.index) or {}
+            payout = 0
+            for sid, qty in holdings.items():
+                n = int(qty or 0)
+                if n > 0 and sid in STOCK_BY_ID:
+                    payout += n * int(STOCK_BY_ID[sid].get("dividend", 0)) * mult
+            if payout > 0:
+                p.cash += payout
+                self._emit("stock_dividend_paid", {
+                    "player": p.index,
+                    "round": self.round_number,
+                    "amount": payout,
+                    "multiplier": mult,
+                })
 
     def _act_buy_stock(self, action: dict[str, Any]) -> None:
         if not self._stock_market_enabled():

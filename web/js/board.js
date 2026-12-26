@@ -5,111 +5,130 @@ import { tokenSvg, buildingSvg, spaceSvgIcon } from "./svg.js";
 import { syncMobileDockHeight } from "./panels.js";
 import { openPropertyModal } from "./modals.js";
 
+let _cellCache = [];
+let _boardStaticKey = "";
+let _cellDynSig = [];
+
 export function buildBoard() {
   const board = $("#board");
   board.innerHTML = "";
+  _cellCache = [];
+  _boardStaticKey = "";
+  _cellDynSig = new Array(40).fill("");
   for (let i = 0; i < 40; i++) {
     const sp = App.meta && App.meta.spaces ? App.meta.spaces[i] : { kind: "street" };
     const cls = "cell " + CELL_EDGE[i] + " kind-" + sp.kind + (sp.kind === "street" ? " has-band" : "");
     const cell = el("div", { class: cls, "data-i": i });
-    cell.append(el("div", { class: "band" }));
-    cell.append(el("div", { class: "body" }, [
-      el("div", { class: "name" }),
-      el("div", { class: "icon" }),
-      el("div", { class: "price" }),
-    ]));
-    cell.append(el("div", { class: "owner-dot" }));
-    cell.append(el("span", { class: "owner-tag" }));
-    cell.append(el("div", { class: "buildings" }));
-    cell.append(el("div", { class: "tokens" }));
+    const band = el("div", { class: "band" });
+    const nameEl = el("div", { class: "name" });
+    const iconEl = el("div", { class: "icon" });
+    const priceEl = el("div", { class: "price" });
+    const dot = el("div", { class: "owner-dot" });
+    const tag = el("span", { class: "owner-tag" });
+    const buildings = el("div", { class: "buildings" });
+    const tokens = el("div", { class: "tokens" });
+    cell.append(band, el("div", { class: "body" }, [nameEl, iconEl, priceEl]), dot, tag, buildings, tokens);
     cell.addEventListener("click", () => openPropertyModal(i));
     board.append(cell);
+    _cellCache[i] = { cell, band, nameEl, iconEl, priceEl, dot, tag, buildings, tokens };
   }
 }
 
 export function updateBoard() {
   const st = App.state;
   if (!st || !App.meta) return;
+  const staticKey = App.lang + "|" + (st.theme || "us");
+  const needStatic = staticKey !== _boardStaticKey;
+  if (needStatic) _boardStaticKey = staticKey;
+
+  // Precompute monopoly ownership per group once (O(28) instead of O(40*40))
+  const groupOwner = {};
+  for (const sp of App.meta.spaces) {
+    if (sp.kind !== "street" || !sp.group) continue;
+    const p = st.props[String(sp.index)];
+    const ow = (p && p.owner !== null && p.owner !== undefined) ? p.owner : -1;
+    if (!(sp.group in groupOwner)) groupOwner[sp.group] = ow;
+    else if (groupOwner[sp.group] !== ow) groupOwner[sp.group] = -1;
+  }
+
   for (let i = 0; i < 40; i++) {
     const sp = App.meta.spaces[i];
-    const cell = document.querySelector('.cell[data-i="' + i + '"]');
-    if (!cell) continue;
-    const nameEl = cell.querySelector(".name");
-    const priceEl = cell.querySelector(".price");
-    const iconEl = cell.querySelector(".icon");
-    const band = cell.querySelector(".band");
+    const ref = _cellCache[i];
+    if (!ref) continue;
+    const { cell, nameEl, priceEl, iconEl, band, dot, tag, buildings } = ref;
 
-    setBilingual(nameEl, "spaces", String(i));
-    cell.title = spaceName(i);
+    if (needStatic) {
+      setBilingual(nameEl, "spaces", String(i));
+      cell.title = spaceName(i);
 
-    if (sp.kind === "street") {
-      band.style.background = groupColor(sp.group);
-      iconEl.style.display = "none";
-      iconEl.innerHTML = "";
-      nameEl.style.display = "";
-    } else {
-      band.style.background = "";
-      iconEl.style.display = "";
-      iconEl.innerHTML = spaceSvgIcon(sp);
-      nameEl.style.display = i === 0 ? "none" : "";
+      if (sp.kind === "street") {
+        band.style.background = groupColor(sp.group);
+        iconEl.style.display = "none";
+        iconEl.innerHTML = "";
+        nameEl.style.display = "";
+      } else {
+        band.style.background = "";
+        iconEl.style.display = "";
+        iconEl.innerHTML = spaceSvgIcon(sp);
+        nameEl.style.display = i === 0 ? "none" : "";
+      }
+
+      if (i === 0) {
+        priceEl.textContent = t("ui", "go_salary");
+        priceEl.style.display = "";
+      } else if (sp.price) {
+        priceEl.textContent = "$" + sp.price;
+        priceEl.style.display = "";
+      } else if (sp.tax) {
+        priceEl.textContent = "-$" + sp.tax;
+        priceEl.style.display = "";
+      } else {
+        priceEl.textContent = "";
+        priceEl.style.display = "none";
+      }
     }
 
-    if (i === 0) {
-      priceEl.textContent = t("ui", "go_salary");
-      priceEl.style.display = "";
-    } else if (sp.price) {
-      priceEl.textContent = "$" + sp.price;
-      priceEl.style.display = "";
-    } else if (sp.tax) {
-      priceEl.textContent = "-$" + sp.tax;
-      priceEl.style.display = "";
-    } else {
-      priceEl.textContent = "";
-      priceEl.style.display = "none";
-    }
-
-    // Property ownership & color-synced SVG buildings
+    // Property ownership & color-synced SVG buildings (skip DOM rewrite when unchanged)
     const p = st.props[String(i)];
-    const dot = cell.querySelector(".owner-dot");
-    const tag = cell.querySelector(".owner-tag");
-    const buildings = cell.querySelector(".buildings");
-    buildings.innerHTML = "";
-    cell.classList.toggle("mortgaged", !!(p && p.mortgaged));
-    if (p && p.owner !== null && p.owner !== undefined) {
-      const ownerPl = st.players[p.owner];
-      const ownerColor = ownerPl.color;
-      if (dot) {
+    const ownerIdx = (p && p.owner !== null && p.owner !== undefined) ? p.owner : -1;
+    const ownerPl = ownerIdx >= 0 ? st.players[ownerIdx] : null;
+    const mort = !!(p && p.mortgaged);
+    const houses = p ? (p.houses || 0) : 0;
+    const isMono = Boolean(sp.kind === "street" && sp.group && ownerIdx >= 0 && groupOwner[sp.group] === ownerIdx);
+    const sig = ownerPl
+      ? `${ownerIdx}|${ownerPl.color}|${ownerPl.name}|${houses}|${mort ? 1 : 0}|${isMono ? 1 : 0}`
+      : `none|${mort ? 1 : 0}`;
+    if (sig !== _cellDynSig[i]) {
+      _cellDynSig[i] = sig;
+      buildings.innerHTML = "";
+      cell.classList.toggle("mortgaged", mort);
+      if (ownerPl) {
+        const ownerColor = ownerPl.color;
+        if (dot) {
+          dot.classList.remove("show");
+          dot.style.background = "";
+        }
+        cell.classList.add("owned-cell");
+        cell.classList.toggle("monopoly-cell", isMono);
+        cell.style.setProperty("--owner-color", ownerColor);
+        if (tag) {
+          const shortName = ownerPl.name.length > 5 ? ownerPl.name.slice(0, 5) : ownerPl.name;
+          tag.textContent = (isMono ? "★ " : "") + shortName;
+        }
+        if (houses === 5) {
+          buildings.append(el("span", { html: buildingSvg(ownerColor, true), title: t("ui", "hotel_tag") }));
+        } else {
+          for (let h = 0; h < houses; h++) {
+            buildings.append(el("span", { html: buildingSvg(ownerColor, false) }));
+          }
+        }
+      } else {
         dot.classList.remove("show");
         dot.style.background = "";
+        cell.classList.remove("owned-cell", "monopoly-cell");
+        cell.style.removeProperty("--owner-color");
+        if (tag) tag.textContent = "";
       }
-      let isMono = false;
-      if (sp.kind === "street" && sp.group) {
-        const groupCells = App.meta.spaces.filter((s) => s.group === sp.group);
-        isMono = groupCells.length > 0 && groupCells.every((s) => {
-          const ps = st.props[String(s.index)];
-          return ps && ps.owner === p.owner;
-        });
-      }
-      cell.classList.add("owned-cell");
-      cell.classList.toggle("monopoly-cell", isMono);
-      cell.style.setProperty("--owner-color", ownerColor);
-      if (tag) {
-        const shortName = ownerPl.name.length > 5 ? ownerPl.name.slice(0, 5) : ownerPl.name;
-        tag.textContent = (isMono ? "★ " : "") + shortName;
-      }
-      if (p.houses === 5) {
-        buildings.append(el("span", { html: buildingSvg(ownerColor, true), title: t("ui", "hotel_tag") }));
-      } else {
-        for (let h = 0; h < p.houses; h++) {
-          buildings.append(el("span", { html: buildingSvg(ownerColor, false) }));
-        }
-      }
-    } else {
-      dot.classList.remove("show");
-      dot.style.background = "";
-      cell.classList.remove("owned-cell", "monopoly-cell");
-      cell.style.removeProperty("--owner-color");
-      if (tag) tag.textContent = "";
     }
 
     // World Events visual overlays on board cells
@@ -230,9 +249,9 @@ export function updateBoardTokens(hoppingPlayerIdx) {
     : -1;
 
   for (let i = 0; i < 40; i++) {
-    const cell = document.querySelector('.cell[data-i="' + i + '"]');
-    if (!cell) continue;
-    const tokens = cell.querySelector(".tokens");
+    const ref = _cellCache[i];
+    if (!ref) continue;
+    const { cell, tokens } = ref;
     tokens.innerHTML = "";
     for (const pl of st.players) {
       if (!pl.alive || pl.index === App.animHiddenPlayer) continue;

@@ -1622,9 +1622,9 @@
       "ru": "Баланс по рейтингу и редкие события"
     },
     "rule_stock_market": {
-      "zh": "城市股市（4 板块联动世界事件）",
-      "en": "City Stock Market (4 sectors linked to events)",
-      "ru": "Городская биржа (4 сектора и события)"
+      "zh": "城市股市（5 板块 + 每 5 轮季报分红）",
+      "en": "City Stock Market (5 sectors + 5-round dividends)",
+      "ru": "Городская биржа (5 секторов + дивиденды каждые 5 раундов)"
     },
     "role_human": {
       "zh": "人类",
@@ -1697,7 +1697,7 @@
       "ru": "-Продать ${price}"
     },
     "stock_slippage_tip": {
-      "zh": "本轮抢筹 +${extra}",
+      "zh": "热门加价 +${extra}",
       "en": "Demand +${extra}",
       "ru": "Спрос +${extra}"
     },
@@ -1722,24 +1722,44 @@
       "ru": "Акции"
     },
     "stock_desc_transit": {
-      "zh": "稳健 · 关联基建/世博/春运，怕暴风雪",
-      "en": "Steady · Linked to boom/expo, hurt by blizzard",
-      "ru": "Умеренная · Рост в стройку/Экспо, спад в буран"
+      "zh": "稳健高息 · 春运/世博/基建大涨，暴风雪大跌",
+      "en": "Steady high-yield · Surges on Rush/Expo/Boom, drops on Blizzard",
+      "ru": "Умеренная · Рост в Экспо/стройку, спад в буран"
     },
     "stock_desc_energy": {
-      "zh": "防御 · 危机抗跌，挖出石油暴涨 +35%",
-      "en": "Defensive · Crisis-resistant, +35% on oil strike",
-      "ru": "Защитная · Устойчива к кризису, +35% при нефти"
+      "zh": "避险高息 · 危机/暴雪抗跌，挖出油田暴涨",
+      "en": "Defensive high-yield · Holds up in crises, surges +35% on Oil Strike",
+      "ru": "Защитная · Устойчива в кризис, взлёт +35% при нефти"
     },
     "stock_desc_realestate": {
-      "zh": "联动 · 建房推涨，怕地震/危机/法拍",
-      "en": "Board-linked · Rises with builds, hurt by crisis/quake",
-      "ru": "Связана с полем · Рост от строек, спад в кризис"
+      "zh": "棋盘中息 · 全图建房/更新推涨，地震危机大跌",
+      "en": "Board-linked · Rises with builds & booms, hit by quakes/crises",
+      "ru": "От поля · Рост от строек и бума, спад в кризис/землетрясение"
     },
     "stock_desc_techfin": {
-      "zh": "高波动 · 利好暴涨，危机与富人税大跌",
-      "en": "Volatile · Surges on booms, drops on crisis/tax",
-      "ru": "Волатильная · Сильный рост в бум, спад в кризис"
+      "zh": "高风险低息 · 顺风红利暴涨，危机/富人税暴跌",
+      "en": "High risk · Booms on dividends/grants, drops on crises/tax",
+      "ru": "Высокий риск · Взлёт на бонусах, обвал в кризис и налог"
+    },
+    "stock_desc_gold": {
+      "zh": "逆周期避险 · 平时微波动，危机/地震逆势大涨",
+      "en": "Counter-cyclical · Calm normally, surges on crises & earthquakes",
+      "ru": "Антикризисная · Тихая обычно, рост в кризис и землетрясение"
+    },
+    "stock_div_per_share": {
+      "zh": "派息 ${div}/股",
+      "en": "Div ${div}/sh",
+      "ru": "Див. ${div}/акц"
+    },
+    "stock_div_countdown": {
+      "zh": "💰 每 5 轮季报分红 · 下次派息：第 {next_round} 轮（还剩 {left} 轮）",
+      "en": "💰 Quarterly dividends every 5 rounds · Next: Round {next_round} ({left} left)",
+      "ru": "💰 Дивиденды каждые 5 раундов · Следующие: раунд {next_round} (осталось {left})"
+    },
+    "stock_crowded_driver": {
+      "zh": "买预期卖事实回吐：{stocks}",
+      "en": "Sell-the-news pullback: {stocks}",
+      "ru": "Откат по факту: {stocks}"
     },
     "stock_close_broadcast": {
       "zh": "股市收盘：{summary}",
@@ -2778,6 +2798,16 @@
       "zh": "{player} 破产清算全部股票，变现 ${amount}",
       "en": "{player}'s stocks were liquidated for ${amount}",
       "ru": "Акции {player} ликвидированы за ${amount}"
+    },
+    "stock_dividend_paid": {
+      "zh": "💰 第 {round} 轮季报分红：{player} 获得股票派息 ${amount}（×{multiplier}）",
+      "en": "💰 Round {round} dividend: {player} received ${amount} (×{multiplier})",
+      "ru": "💰 Дивиденды (раунд {round}): {player} получил(а) ${amount} (×{multiplier})"
+    },
+    "stock_dividend_suspended": {
+      "zh": "⚠️ 受金融危机影响，第 {round} 轮季报分红暂停发放",
+      "en": "⚠️ Round {round} quarterly stock dividends suspended due to Financial Crisis",
+      "ru": "⚠️ Дивиденды в раунде {round} приостановлены из-за финансового кризиса"
     }
   },
   "actions": {
@@ -3343,6 +3373,23 @@
         "zh": "泛欧金科",
         "en": "PanEuro FinTech",
         "ru": "ПанЕвро ФинТех"
+      }
+    },
+    "gold": {
+      "us": {
+        "zh": "黄金国债",
+        "en": "US Gold & Bonds",
+        "ru": "Золото и облигации США"
+      },
+      "china": {
+        "zh": "黄金国债",
+        "en": "Gold & Treasury",
+        "ru": "Золото и гособлигации"
+      },
+      "europe": {
+        "zh": "瑞士黄金",
+        "en": "Swiss Gold & Bonds",
+        "ru": "Швейцарское золото"
       }
     }
   },

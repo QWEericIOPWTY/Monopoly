@@ -342,6 +342,8 @@ const BROADCAST_META = {
   stock_sold: { icon: "💵", kind: "money" },
   stock_market_updated: { icon: "📊", kind: "special" },
   stock_liquidated: { icon: "💥", kind: "bad" },
+  stock_dividend_paid: { icon: "💰", kind: "money" },
+  stock_dividend_suspended: { icon: "⚠️", kind: "bad" },
 };
 
 export function formatEventMessage(ev) {
@@ -404,6 +406,17 @@ export function triggerEffectsForEvents(newEvents, prevPlayers) {
   let floatDelay = 120;
   let broadcastDelay = 0;
 
+  const isAiEvent = (idx) => {
+    const pl = (idx !== null && idx !== undefined && App.state && App.state.players) ? App.state.players[idx] : null;
+    return Boolean(pl && pl.is_ai);
+  };
+  const enqueuePopup = (item, highPriority) => {
+    // Prevent AI multi-turn popup pile-up from making the UI feel lagged
+    if (!highPriority && App.popupQueue.length >= 2) return;
+    if (highPriority && App.popupQueue.length >= 3) App.popupQueue.shift();
+    App.popupQueue.push(item);
+  };
+
   for (const ev of newEvents) {
     const p = ev.params || {};
     if (BROADCAST_META[ev.type]) {
@@ -413,9 +426,9 @@ export function triggerEffectsForEvents(newEvents, prevPlayers) {
     if (ev.type === "roll" || ev.type === "utility_roll") hasRoll = true;
     if (ev.type === "move") moveEvents.push(ev);
     if (ev.type === "card_drawn") {
-      App.popupQueue.push({ kind: "card", ev });
+      enqueuePopup({ kind: "card", ev }, !isAiEvent(p.player));
     } else if (ev.type === "jailed") {
-      App.popupQueue.push({
+      enqueuePopup({
         kind: "event",
         player: p.player,
         theme: "theme-jail",
@@ -425,34 +438,38 @@ export function triggerEffectsForEvents(newEvents, prevPlayers) {
         subParams: { player: playerName(p.player) },
         amountText: "",
         sound: () => Sound.jail(),
-      });
+      }, !isAiEvent(p.player));
     } else if (ev.type === "passed_go") {
-      const isDouble = Number(p.amount) >= 400;
-      App.popupQueue.push({
-        kind: "event",
-        player: p.player,
-        theme: "theme-go",
-        icon: isDouble ? "🌟" : "🏁",
-        titleKey: isDouble ? "popup_go_double_title" : "popup_go_title",
-        subKey: "popup_go_sub",
-        subParams: { player: playerName(p.player), amount: p.amount },
-        amountText: "+$" + p.amount,
-        sound: () => Sound.moneyUp(),
-      });
+      const isDouble = Number(p.amount) >= 300;
+      if (!isAiEvent(p.player) || isDouble) {
+        enqueuePopup({
+          kind: "event",
+          player: p.player,
+          theme: "theme-go",
+          icon: isDouble ? "🌟" : "🏁",
+          titleKey: isDouble ? "popup_go_double_title" : "popup_go_title",
+          subKey: "popup_go_sub",
+          subParams: { player: playerName(p.player), amount: p.amount },
+          amountText: "+$" + p.amount,
+          sound: () => Sound.moneyUp(),
+        }, false);
+      }
     } else if (ev.type === "tax_paid") {
-      App.popupQueue.push({
-        kind: "event",
-        player: p.player,
-        theme: "theme-tax",
-        icon: "🧾",
-        titleKey: "popup_tax_title",
-        subKey: "popup_tax_sub",
-        subParams: { player: playerName(p.player), tax: pairOf("taxes", p.tax || "income"), amount: p.amount },
-        amountText: "-$" + p.amount,
-        sound: () => Sound.moneyDown(),
-      });
+      if (!isAiEvent(p.player)) {
+        enqueuePopup({
+          kind: "event",
+          player: p.player,
+          theme: "theme-tax",
+          icon: "🧾",
+          titleKey: "popup_tax_title",
+          subKey: "popup_tax_sub",
+          subParams: { player: playerName(p.player), tax: pairOf("taxes", p.tax || "income"), amount: p.amount },
+          amountText: "-$" + p.amount,
+          sound: () => Sound.moneyDown(),
+        }, false);
+      }
     } else if (ev.type === "free_parking_jackpot") {
-      App.popupQueue.push({
+      enqueuePopup({
         kind: "event",
         player: p.player,
         theme: "theme-jackpot",
@@ -462,11 +479,11 @@ export function triggerEffectsForEvents(newEvents, prevPlayers) {
         subParams: { player: playerName(p.player), amount: p.amount },
         amountText: "+$" + p.amount,
         sound: () => Sound.win(),
-      });
+      }, true);
       spawnMoneyFloat(20, +p.amount, floatDelay);
       floatDelay += 180;
     } else if (ev.type === "bankrupt") {
-      App.popupQueue.push({
+      enqueuePopup({
         kind: "event",
         player: p.player,
         theme: "theme-bankrupt",
@@ -476,12 +493,12 @@ export function triggerEffectsForEvents(newEvents, prevPlayers) {
         subParams: { player: playerName(p.player) },
         amountText: "",
         sound: () => Sound.jail(),
-      });
+      }, true);
     } else if (ev.type === "world_event_warning") {
       const evId = p.event_id || "";
       const def = ((App.meta && App.meta.world_events) || []).find((x) => x.id === evId);
       const sideLabel = p.side ? sideName(p.side) : "";
-      App.popupQueue.push({
+      enqueuePopup({
         kind: "event",
         player: null,
         theme: "theme-world-warn",
@@ -491,7 +508,7 @@ export function triggerEffectsForEvents(newEvents, prevPlayers) {
         amountText: tf("ui", "round_n", { round: String(p.round || "") }),
         autoMs: 3600,
         sound: () => Sound.worldEvent(true),
-      });
+      }, true);
     } else if (ev.type === "world_event_started") {
       const evId = p.event_id || "";
       const def = ((App.meta && App.meta.world_events) || []).find((x) => x.id === evId);
@@ -644,8 +661,12 @@ export function triggerEffectsForEvents(newEvents, prevPlayers) {
         fx.append(mover);
       }
 
-      const stepMs = allSteps.length > 10 ? 115 : 145;
-      const startDelay = totalAnimMs;
+      const isAiMover = Boolean(plObj && plObj.is_ai);
+      const stepMs = isAiMover
+        ? (allSteps.length > 10 ? 75 : 95)
+        : (allSteps.length > 10 ? 115 : 140);
+      const startDelay = isAiMover ? Math.min(totalAnimMs, 140) : totalAnimMs;
+      let prevCurCell = document.querySelector(".cell.current-space");
       allSteps.forEach((pos, idx) => {
         const tId = setTimeout(() => {
           App.animPos[pIdx] = pos;
@@ -655,8 +676,7 @@ export function triggerEffectsForEvents(newEvents, prevPlayers) {
             mover.style.left = pt.x + "%";
             mover.style.top = pt.y + "%";
             moverInner.classList.remove("hop-arc");
-            void moverInner.offsetWidth;
-            moverInner.classList.add("hop-arc");
+            requestAnimationFrame(() => moverInner.classList.add("hop-arc"));
           }
           if (fx && plObj) {
             const ring = el("div", {
@@ -666,10 +686,12 @@ export function triggerEffectsForEvents(newEvents, prevPlayers) {
             fx.append(ring);
             setTimeout(() => ring.remove(), 420);
           }
-          // Highlight current cell during hop
-          for (const c of $$(".cell.current-space")) c.classList.remove("current-space");
+          if (prevCurCell) prevCurCell.classList.remove("current-space");
           const curCell = document.querySelector('.cell[data-i="' + pos + '"]');
-          if (curCell) curCell.classList.add("current-space");
+          if (curCell) {
+            curCell.classList.add("current-space");
+            prevCurCell = curCell;
+          }
 
           if (idx === allSteps.length - 1) {
             const finId = setTimeout(() => {

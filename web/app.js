@@ -9,6 +9,8 @@ import { renderPlayers, renderAssetsManager, setSideTab, renderCenter, renderLog
 import { syncOverlayViewport, hideModal, exitTradePeek, showGameOverModal, openSaveSlotsModal, openLanModal, openGuestSeatModal, openCloudInviteModal, openMobileMoreModal, exportSave, importSaveFile } from "./js/modals.js";
 import { applyChrome, defaultPlayerName, resetSetupPlayers, renderSetup, renderLobby, createCloudRoom, joinCloudRoom, startGame, newGameFlow, initDarkMode, toggleDarkMode, startTurnTimerLoop, updateTurnTimerDisplay } from "./js/setup.js";
 
+let _lastFitKey = "";
+
 export function applyPayload(payload, animate) {
   if (!payload || payload.ok === false) return;
   updateHostGuestFlags(payload);
@@ -23,8 +25,10 @@ export function applyPayload(payload, animate) {
   if (typeof payload.sync_seq === "number") App.syncSeq = payload.sync_seq;
   if (gameChanged) {
     App.lastSeq = 0;
+    App.events = [];
     App.prevCash = {};
     App.cashDeltas = {};
+    _lastFitKey = "";
     if (App.isGuest) {
       App.claimedSeat = null;
       try { localStorage.removeItem("monopoly_claimed_seat"); } catch (_) {}
@@ -33,7 +37,21 @@ export function applyPayload(payload, animate) {
   if (Array.isArray(payload.seats)) App.seats = payload.seats;
   if (Array.isArray(payload.chat)) syncChatFromList(payload.chat, animate);
   App.state = payload.state;
-  App.events = payload.events || [];
+  const incomingEvents = payload.events || [];
+  if (payload.events_delta && !gameChanged && App.events.length > 0) {
+    let tailSeq = App.events[App.events.length - 1].seq;
+    for (const ev of incomingEvents) {
+      if (ev.seq > tailSeq) {
+        App.events.push(ev);
+        tailSeq = ev.seq;
+      }
+    }
+    if (App.events.length > 250) {
+      App.events = App.events.slice(-250);
+    }
+  } else {
+    App.events = incomingEvents;
+  }
   App.actions = payload.available_actions;
   if ("turn_deadline" in payload) {
     App.turnDeadline = payload.turn_deadline || null;
@@ -69,7 +87,18 @@ export function applyPayload(payload, animate) {
     clearAnimTimers();
   }
   render();
-  fitBoardToViewport();
+  const stNow = App.state;
+  const fitKey = [
+    stNow ? "g" : "s",
+    window.innerWidth,
+    window.innerHeight,
+    Boolean(stNow && (stNow.active_world_event || stNow.pending_world_event || (stNow.house_rules && stNow.house_rules.stock_market))) ? "1" : "0",
+    Boolean(App.isGuest && stNow && myClaimedSeat() === null) ? "1" : "0",
+  ].join("|");
+  if (fitKey !== _lastFitKey) {
+    _lastFitKey = fitKey;
+    fitBoardToViewport();
+  }
   updateTurnTimerDisplay();
   const nowAllowed = App.state ? isActionAllowedForMe() : false;
   if (animate && myClaimedSeat() !== null && !prevAllowed && nowAllowed && App.state && App.state.phase !== "game_over") {

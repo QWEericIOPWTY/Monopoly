@@ -5150,3 +5150,29 @@ html[data-theme="dark"] .lan-wait-pill.ai-acting {
   border-color: #818CF8;
   color: #E0E7FF;
 }
+.stock-div-banner {
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #FFFBEB;
+  color: #92400E;
+  border: 1.5px solid #FDE68A;
+  font-size: 12px;
+  font-weight: 800;
+}
+.stock-div-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #FEF9C3;
+  color: #854D0E;
+}
+html[data-theme="dark"] .stock-div-banner {
+  background: #422006;
+  color: #FDE68A;
+  border-color: #92400E;
+}
+html[data-theme="dark"] .stock-div-tag {
+  background: #713F12;
+  color: #FEF08A;
+}

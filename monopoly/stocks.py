@@ -2,13 +2,13 @@
 
 Display names per theme (us / china / europe) live in ``web/i18n.json`` under
 ``stocks.<id>.<theme>.<lang>``. This module stores only rule metadata, price
-bounds, and world-event impact ranges.
+bounds, quarterly dividend rates, and world-event impact ranges.
 """
 from __future__ import annotations
 
 from typing import Any
 
-STOCK_IDS: tuple[str, ...] = ("transit", "energy", "realestate", "techfin")
+STOCK_IDS: tuple[str, ...] = ("transit", "energy", "realestate", "techfin", "gold")
 
 STOCK_INITIAL_PRICE = 100
 STOCK_MIN_PRICE = 40
@@ -17,6 +17,8 @@ STOCK_MAX_SHARES = 5
 STOCK_BUY_SLIPPAGE = 5
 STOCK_EMERGENCY_SELL_PCT = 95
 STOCK_HISTORY_LIMIT = 8
+STOCK_DIVIDEND_INTERVAL = 5
+STOCK_CROWDED_BUYERS = 3
 
 STOCK_DEFS: tuple[dict[str, Any], ...] = (
     {
@@ -28,6 +30,7 @@ STOCK_DEFS: tuple[dict[str, Any], ...] = (
         "max_shares": STOCK_MAX_SHARES,
         "base_min_pct": -6,
         "base_max_pct": 8,
+        "dividend": 9,
     },
     {
         "id": "energy",
@@ -38,6 +41,7 @@ STOCK_DEFS: tuple[dict[str, Any], ...] = (
         "max_shares": STOCK_MAX_SHARES,
         "base_min_pct": -4,
         "base_max_pct": 6,
+        "dividend": 10,
     },
     {
         "id": "realestate",
@@ -48,6 +52,7 @@ STOCK_DEFS: tuple[dict[str, Any], ...] = (
         "max_shares": STOCK_MAX_SHARES,
         "base_min_pct": -6,
         "base_max_pct": 8,
+        "dividend": 6,
     },
     {
         "id": "techfin",
@@ -58,6 +63,18 @@ STOCK_DEFS: tuple[dict[str, Any], ...] = (
         "max_shares": STOCK_MAX_SHARES,
         "base_min_pct": -12,
         "base_max_pct": 15,
+        "dividend": 4,
+    },
+    {
+        "id": "gold",
+        "icon": "🪙",
+        "initial_price": STOCK_INITIAL_PRICE,
+        "min_price": STOCK_MIN_PRICE,
+        "max_price": STOCK_MAX_PRICE,
+        "max_shares": STOCK_MAX_SHARES,
+        "base_min_pct": -2,
+        "base_max_pct": 3,
+        "dividend": 8,
     },
 )
 
@@ -70,14 +87,17 @@ STOCK_EVENT_IMPACTS: dict[str, dict[str, tuple[int, int]]] = {
         "energy": (-3, 2),
         "realestate": (-22, -14),
         "techfin": (-26, -16),
+        "gold": (16, 24),
     },
     "antitrust_audit": {
         "realestate": (-14, -8),
         "techfin": (-12, -5),
+        "gold": (6, 12),
     },
     "wealth_tax_stimulus": {
         "techfin": (-14, -7),
         "energy": (2, 6),
+        "gold": (4, 8),
     },
     "rent_cap": {
         "realestate": (-10, -4),
@@ -87,18 +107,22 @@ STOCK_EVENT_IMPACTS: dict[str, dict[str, tuple[int, int]]] = {
         "realestate": (-20, -12),
         "transit": (-10, -4),
         "energy": (-4, 4),
+        "gold": (12, 20),
     },
     "blizzard": {
         "transit": (-20, -12),
         "energy": (4, 10),
+        "gold": (5, 10),
     },
     "world_expo": {
         "transit": (14, 22),
         "realestate": (12, 18),
+        "gold": (-8, -3),
     },
     "construction_boom": {
         "transit": (14, 22),
         "realestate": (10, 16),
+        "gold": (-6, -2),
     },
     "bailout_grant": {
         "techfin": (6, 12),
@@ -107,21 +131,26 @@ STOCK_EVENT_IMPACTS: dict[str, dict[str, tuple[int, int]]] = {
     "bank_foreclosure": {
         "realestate": (-14, -8),
         "techfin": (-6, -2),
+        "gold": (8, 14),
     },
     "wall_street_dividend": {
         "techfin": (16, 24),
         "energy": (4, 8),
+        "gold": (-6, -2),
     },
     "silicon_valley_angel": {
         "techfin": (18, 28),
+        "gold": (-8, -3),
     },
     "spring_festival_rush": {
         "transit": (18, 26),
         "energy": (5, 10),
+        "gold": (-6, -2),
     },
     "urban_renewal": {
         "realestate": (16, 24),
         "transit": (8, 14),
+        "gold": (-6, -2),
     },
     "schengen_tax_free": {
         "techfin": (14, 22),
@@ -130,6 +159,7 @@ STOCK_EVENT_IMPACTS: dict[str, dict[str, tuple[int, int]]] = {
     "ecb_rate_cut": {
         "realestate": (12, 18),
         "energy": (4, 8),
+        "gold": (4, 10),
     },
     "oil_strike": {
         "energy": (32, 38),

@@ -259,6 +259,7 @@ export function handleIncomingEmote(item) {
 export function syncChatFromList(list, allowPopup) {
   if (!Array.isArray(list)) return;
   const prevLast = App.lastChatId;
+  const prevLen = (App.chatMessages || []).length;
   const incoming = [];
   for (const item of list) {
     if (!item || typeof item.id !== "number") continue;
@@ -267,7 +268,9 @@ export function syncChatFromList(list, allowPopup) {
       if (prevLast > 0 || allowPopup) incoming.push(item);
     }
   }
-  App.chatMessages = list.slice(-60);
+  const sliced = list.slice(-60);
+  const changed = incoming.length > 0 || sliced.length !== prevLen;
+  App.chatMessages = sliced;
   if (incoming.length) {
     const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
     const chatOpen = vw <= 768 ? (App.mobileDrawer === "chat") : (App.sideTab === "chat");
@@ -277,7 +280,7 @@ export function syncChatFromList(list, allowPopup) {
     }
     updateChatBadges();
   }
-  renderChat();
+  if (changed) renderChat();
 }
 
 export function handleIncomingChat(item) {
