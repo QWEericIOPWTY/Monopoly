@@ -1022,10 +1022,30 @@ class Game:
     # ------------------------------------------------------------------
     # Continuation processing
     # ------------------------------------------------------------------
+    def _recover_from_empty_funds(self) -> None:
+        """Self-heal invariant: never stay in awaiting_funds with no debt token."""
+        if self.phase == "awaiting_funds" and not self.continuations:
+            rp = self._resume_phase
+            if rp in DECISION_PHASES:
+                self.phase = rp
+            else:
+                self.phase = "awaiting_jail_choice" if self.players[self.current].in_jail else "awaiting_roll"
+            self._resume_phase = None
+
     def _process(self) -> None:
         guard = 0
-        if self.phase == "awaiting_funds":
-            self.phase = self._resume_phase or "awaiting_roll"
+        was_awaiting_funds = self.phase == "awaiting_funds"
+        prev_debt_key = None
+        if was_awaiting_funds:
+            if self.continuations:
+                t0 = self.continuations[0]
+                if t0.get("op") == "charge":
+                    prev_debt_key = (t0.get("debtor"), t0.get("amount"), t0.get("kind"), t0.get("space"))
+            rp = self._resume_phase
+            if rp in DECISION_PHASES:
+                self.phase = rp
+            else:
+                self.phase = "awaiting_jail_choice" if self.players[self.current].in_jail else "awaiting_roll"
             self._resume_phase = None
         while self.continuations:
             guard += 1
@@ -1050,17 +1070,23 @@ class Game:
                     self.continuations.pop(0)
                     self._revert_property(tok["space"], "transfer_fee")
                     continue
-                self._emit("debt_started", {
-                    "player": debtor.index,
-                    "amount": tok["amount"],
-                    "creditor": tok.get("creditor"),
-                    "kind": tok["kind"],
-                })
-                self._resume_phase = self.phase
+                debt_key = (debtor.index, tok["amount"], tok.get("kind"), tok.get("space"))
+                if debt_key != prev_debt_key:
+                    self._emit("debt_started", {
+                        "player": debtor.index,
+                        "amount": tok["amount"],
+                        "creditor": tok.get("creditor"),
+                        "kind": tok["kind"],
+                    })
+                if self.phase in DECISION_PHASES:
+                    self._resume_phase = self.phase
+                elif self._resume_phase not in DECISION_PHASES:
+                    self._resume_phase = "awaiting_jail_choice" if self.players[self.current].in_jail else "awaiting_roll"
                 self.phase = "awaiting_funds"
                 return
             self.continuations.pop(0)
             self._exec_token(tok)
+        self._recover_from_empty_funds()
 
     def _can_ever_cover(self, player: Player, amount: int) -> bool:
         """Upper-bound liquidity check used for the full-mode transfer fee."""
@@ -2415,21 +2441,22 @@ class Game:
             return result
         if self.phase == "awaiting_funds":
             if not self.continuations:
-                return result
-            tok = self.continuations[0]
-            actor = int(tok["debtor"])
-            result["actor"] = actor
-            result["primary"] = ["forfeit_property" if tok.get("kind") == "transfer_fee" else "declare_bankruptcy"]
-            result["pending"] = {
-                "debtor": actor,
-                "amount": int(tok["amount"]),
-                "creditor": tok.get("creditor"),
-                "kind": tok["kind"],
-                "space": tok.get("space"),
-                "payees": list(tok.get("payees", [])),
-                "per": tok.get("per"),
-            }
-        else:
+                self._recover_from_empty_funds()
+            else:
+                tok = self.continuations[0]
+                actor = int(tok["debtor"])
+                result["actor"] = actor
+                result["primary"] = ["forfeit_property" if tok.get("kind") == "transfer_fee" else "declare_bankruptcy"]
+                result["pending"] = {
+                    "debtor": actor,
+                    "amount": int(tok["amount"]),
+                    "creditor": tok.get("creditor"),
+                    "kind": tok["kind"],
+                    "space": tok.get("space"),
+                    "payees": list(tok.get("payees", [])),
+                    "per": tok.get("per"),
+                }
+        if self.phase != "awaiting_funds":
             actor = self.current
             result["actor"] = actor
             if self.phase == "awaiting_roll":
@@ -2445,6 +2472,7 @@ class Game:
                 result["primary"] = ["buy", "skip_buy"] if p.cash >= price else ["skip_buy"]
             elif self.phase == "awaiting_turn_end":
                 result["primary"] = ["end_turn"]
+            result["phase"] = self.phase
 
         if self.features["assets"]:
             if self.phase == "awaiting_funds":
@@ -2589,7 +2617,10 @@ class Game:
         game.last_roll = snapshot.get("last_roll")
         game.buy_space = snapshot.get("buy_space")
         game.continuations = [dict(t) for t in snapshot.get("continuations", [])]
-        game._resume_phase = snapshot.get("resume_phase")
+        raw_rp = snapshot.get("resume_phase")
+        game._resume_phase = raw_rp if raw_rp in DECISION_PHASES else None
+        if game.phase == "awaiting_funds" and not game.continuations:
+            game._recover_from_empty_funds()
         game.version = int(snapshot.get("version", 0))
         game.winner = snapshot.get("winner")
         game.ranking = list(snapshot.get("ranking", []))

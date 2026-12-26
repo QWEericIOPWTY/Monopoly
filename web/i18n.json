@@ -2208,14 +2208,14 @@
       "ru": "Отправляйтесь на старт (получите $200)"
     },
     "ch_illinois": {
-      "zh": "前进到 {space}；若经过起点，领取 ",
-      "en": "Advance to {space}. If you pass GO, collect ",
-      "ru": "Перейдите на «{space}». Если пройдёте Старт, получите "
+      "zh": "前进到 {space}；若经过起点，领取 $200",
+      "en": "Advance to {space}. If you pass GO, collect $200",
+      "ru": "Перейдите на «{space}». Если пройдёте Старт, получите $200"
     },
     "ch_stcharles": {
-      "zh": "前进到 {space}；若经过起点，领取 ",
-      "en": "Advance to {space}. If you pass GO, collect ",
-      "ru": "Перейдите на «{space}». Если пройдёте Старт, получите "
+      "zh": "前进到 {space}；若经过起点，领取 $200",
+      "en": "Advance to {space}. If you pass GO, collect $200",
+      "ru": "Перейдите на «{space}». Если пройдёте Старт, получите $200"
     },
     "ch_utility": {
       "zh": "前进到最近的公用事业；无主可购买，已有主人则重掷骰子并按点数的 10 倍付租",
@@ -2263,9 +2263,9 @@
       "ru": "Превышение скорости: штраф $15"
     },
     "ch_reading": {
-      "zh": "前进到 {space}；若经过起点，领取 ",
-      "en": "Advance to {space}. If you pass GO, collect ",
-      "ru": "Перейдите на «{space}». Если пройдёте Старт, получите "
+      "zh": "前进到 {space}；若经过起点，领取 $200",
+      "en": "Advance to {space}. If you pass GO, collect $200",
+      "ru": "Перейдите на «{space}». Если пройдёте Старт, получите $200"
     },
     "ch_chairman": {
       "zh": "你当选董事会主席，向每位玩家支付 $50",
@@ -2660,14 +2660,14 @@
       "ru": "🌍 Событие завершено: «{event_name}»"
     },
     "world_event_tax": {
-      "zh": "{player} 因【{event_name}】缴纳 ",
-      "en": "{player} paid  due to [{event_name}]",
-      "ru": "{player} уплатил(а)  из-за «{event_name}»"
+      "zh": "{player} 因【{event_name}】缴纳 ${amount}",
+      "en": "{player} paid ${amount} due to [{event_name}]",
+      "ru": "{player} уплатил(а) ${amount} из-за «{event_name}»"
     },
     "world_event_payout": {
-      "zh": "{player} 因【{event_name}】获得 ",
-      "en": "{player} received  from [{event_name}]",
-      "ru": "{player} получил(а)  от «{event_name}»"
+      "zh": "{player} 因【{event_name}】获得 ${amount}",
+      "en": "{player} received ${amount} from [{event_name}]",
+      "ru": "{player} получил(а) ${amount} от «{event_name}»"
     },
     "world_event_earthquake": {
       "zh": "🌋 地震波及{side}，共 {damaged} 处街区建筑受损 1 级",
@@ -3223,24 +3223,72 @@
   },
   "stocks": {
     "transit": {
-      "us": {"zh": "联合铁路", "en": "Union Rail", "ru": "Юнион Рейл"},
-      "china": {"zh": "中铁基建", "en": "China Rail Infra", "ru": "Чайна Рейл Инфра"},
-      "europe": {"zh": "欧铁集团", "en": "EuroRail Group", "ru": "ЕвроРейл Групп"}
+      "us": {
+        "zh": "联合铁路",
+        "en": "Union Rail",
+        "ru": "Юнион Рейл"
+      },
+      "china": {
+        "zh": "中铁基建",
+        "en": "China Rail Infra",
+        "ru": "Чайна Рейл Инфра"
+      },
+      "europe": {
+        "zh": "欧铁集团",
+        "en": "EuroRail Group",
+        "ru": "ЕвроРейл Групп"
+      }
     },
     "energy": {
-      "us": {"zh": "艾克森能源", "en": "Apex Energy", "ru": "Апекс Энерджи"},
-      "china": {"zh": "国家能源", "en": "State Energy", "ru": "ГосЭнерго"},
-      "europe": {"zh": "北海能源", "en": "North Sea Energy", "ru": "Северное Море Энерго"}
+      "us": {
+        "zh": "艾克森能源",
+        "en": "Apex Energy",
+        "ru": "Апекс Энерджи"
+      },
+      "china": {
+        "zh": "国家能源",
+        "en": "State Energy",
+        "ru": "ГосЭнерго"
+      },
+      "europe": {
+        "zh": "北海能源",
+        "en": "North Sea Energy",
+        "ru": "Северное Море Энерго"
+      }
     },
     "realestate": {
-      "us": {"zh": "曼哈顿地产", "en": "Manhattan REIT", "ru": "Манхэттен REIT"},
-      "china": {"zh": "陆家嘴置地", "en": "Lujiazui Land", "ru": "Луцзяцзуй Лэнд"},
-      "europe": {"zh": "欧洲置地", "en": "EuroLand REIT", "ru": "ЕвроЛэнд REIT"}
+      "us": {
+        "zh": "曼哈顿地产",
+        "en": "Manhattan REIT",
+        "ru": "Манхэттен REIT"
+      },
+      "china": {
+        "zh": "陆家嘴置地",
+        "en": "Lujiazui Land",
+        "ru": "Луцзяцзуй Лэнд"
+      },
+      "europe": {
+        "zh": "欧洲置地",
+        "en": "EuroLand REIT",
+        "ru": "ЕвроЛэнд REIT"
+      }
     },
     "techfin": {
-      "us": {"zh": "硅谷科技", "en": "Silicon Tech", "ru": "Силикон Тех"},
-      "china": {"zh": "科创互联", "en": "StarTech Fin", "ru": "СтарТех Фин"},
-      "europe": {"zh": "泛欧金科", "en": "PanEuro FinTech", "ru": "ПанЕвро ФинТех"}
+      "us": {
+        "zh": "硅谷科技",
+        "en": "Silicon Tech",
+        "ru": "Силикон Тех"
+      },
+      "china": {
+        "zh": "科创互联",
+        "en": "StarTech Fin",
+        "ru": "СтарТех Фин"
+      },
+      "europe": {
+        "zh": "泛欧金科",
+        "en": "PanEuro FinTech",
+        "ru": "ПанЕвро ФинТех"
+      }
     }
   },
   "world_events": {
@@ -3251,14 +3299,14 @@
         "ru": "Финансовый кризис"
       },
       "warning": {
-        "zh": "市场流动性告急！下回合全图租金将打 7 折，且按建筑开征压力税（房  / 酒店 ）",
-        "en": "Liquidity crunch ahead! Next round: 30% rent cut for 2 rounds + building stress tax (/house, /hotel)",
-        "ru": "Кризис ликвидности! В следующем раунде: скидка 30% на аренду (2 раунда) и налог на постройки (/дом, /отель)"
+        "zh": "市场流动性告急！下回合全图租金将打 7 折，且按建筑开征压力税（房 $25 / 酒店 $100）",
+        "en": "Liquidity crunch ahead! Next round: 30% rent cut for 2 rounds + building stress tax ($25/house, $100/hotel)",
+        "ru": "Кризис ликвидности! В следующем раунде: скидка 30% на аренду (2 раунда) и налог на постройки ($25/дом, $100/отель)"
       },
       "desc": {
-        "zh": "持续 2 回合：全图租金打 7 折；生效时按建筑收税（每房  / 每酒店 ，简洁模式对超  现金收 10%）",
-        "en": "2 rounds: all rents 30% off; immediate stress tax (/house, /hotel; Simple mode: 10% on cash over )",
-        "ru": "2 раунда: аренда -30%; сразу взимается налог (/дом, /отель; в простом режиме 10% с наличных >)"
+        "zh": "持续 2 回合：全图租金打 7 折；生效时按建筑收税（每房 $25 / 每酒店 $100，简洁模式按净资产超 $1500 收 10%、上限 $350）",
+        "en": "2 rounds: all rents 30% off; immediate stress tax ($25/house, $100/hotel; Simple mode: 10% on net worth over $1500, cap $350)",
+        "ru": "2 раунда: аренда -30%; сразу взимается налог ($25/дом, $100/отель; в простом режиме 10% с активов >$1500, макс. $350)"
       }
     },
     "antitrust_audit": {
@@ -3269,13 +3317,13 @@
       },
       "warning": {
         "zh": "监管机构介入！下回合绝对领先者的最贵完整色系将暂停收租 1 轮（势均力敌则全员退税 ）",
-        "en": "Regulators stepping in! Next round: dominant leader's priciest monopoly suspends rent for 1 round (or  rebate if balanced)",
-        "ru": "Проверка регулятора! Если есть явный лидер, его самая дорогая монополия не берёт аренду 1 раунд (иначе всем +)"
+        "en": "Regulators stepping in! Next round: dominant leader's priciest monopoly suspends rent for 1 round (or $50 rebate if balanced)",
+        "ru": "Проверка регулятора! Если есть явный лидер, его самая дорогая монополия не берёт аренду 1 раунд (иначе всем +$50)"
       },
       "desc": {
-        "zh": "持续 1 回合：净资产超全场均值 1.35 倍的第一名，其最贵完整色系暂停收租 1 轮；无人达标则全员领 ",
-        "en": "1 round: leader (>1.35x avg net worth) cannot collect rent on their priciest monopoly; otherwise everyone gets ",
-        "ru": "1 раунд: лидер (>1.35× среднего капитала) не получает аренду с самой дорогой монополии; иначе всем +"
+        "zh": "持续 1 回合：净资产超全场均值 1.35 倍的第一名，其最贵完整色系暂停收租 1 轮；无人达标则全员领 $50",
+        "en": "1 round: leader (>1.35x avg net worth) cannot collect rent on their priciest monopoly; otherwise everyone gets $50",
+        "ru": "1 раунд: лидер (>1.35× среднего капитала) не получает аренду с самой дорогой монополии; иначе всем +$50"
       }
     },
     "wealth_tax_stimulus": {
@@ -3302,14 +3350,14 @@
         "ru": "Закон о потолке аренды"
       },
       "warning": {
-        "zh": "租客协会施压！下回合起连续 2 轮，全图单次租金上限封顶为 ",
-        "en": "Tenant relief bill passing! Starting next round, all single rent payments are capped at  for 2 rounds",
-        "ru": "Защита арендаторов! Со следующего раунда максимальная аренда ограничена  на 2 раунда"
+        "zh": "租客协会施压！下回合起连续 2 轮，全图单次租金上限封顶为 $180",
+        "en": "Tenant relief bill passing! Starting next round, all single rent payments are capped at $180 for 2 rounds",
+        "ru": "Защита арендаторов! Со следующего раунда максимальная аренда ограничена $180 на 2 раунда"
       },
       "desc": {
-        "zh": "持续 2 回合：全图任意单次租金最高不超过 ，给落后者喘息窗口",
-        "en": "2 rounds: every single rent payment is capped at  max",
-        "ru": "2 раунда: любая арендная плата не превышает "
+        "zh": "持续 2 回合：全图任意单次租金最高不超过 $180，给落后者喘息窗口",
+        "en": "2 rounds: every single rent payment is capped at $180 max",
+        "ru": "2 раунда: любая арендная плата не превышает $180"
       }
     },
     "earthquake": {
@@ -3387,14 +3435,14 @@
         "ru": "Антикризисная поддержка"
       },
       "warning": {
-        "zh": "纾困基金启动！下回合净资产最低的玩家将获免费解押 1 块最贵抵押地（或领 ）",
-        "en": "Relief fund ready! Next round: player with lowest net worth gets their priciest mortgaged property freed (or +)",
-        "ru": "Фонд поддержки! В следующем раунде самый отстающий бесплатно выкупит самый дорогой залог (или получит )"
+        "zh": "纾困基金启动！下回合净资产最低的玩家将获免费解押 1 块最贵抵押地（或领 $200）",
+        "en": "Relief fund ready! Next round: player with lowest net worth gets their priciest mortgaged property freed (or +$200)",
+        "ru": "Фонд поддержки! В следующем раунде самый отстающий бесплатно выкупит самый дорогой залог (или получит $200)"
       },
       "desc": {
-        "zh": "即时生效：净资产最低者免费解押最贵抵押地，无抵押地则获  现金补贴",
-        "en": "Instant: lowest net worth player unmortgages their priciest property for free (or receives  cash)",
-        "ru": "Мгновенно: отстающий бесплатно снимает залог с самого дорогого участка (или получает )"
+        "zh": "即时生效：净资产最低者免费解押最贵抵押地，无抵押地则获 $200 现金补贴",
+        "en": "Instant: lowest net worth player unmortgages their priciest property for free (or receives $200 cash)",
+        "ru": "Мгновенно: отстающий бесплатно снимает залог с самого дорогого участка (или получает $200)"
       }
     },
     "bank_foreclosure": {
@@ -3404,14 +3452,14 @@
         "ru": "Банковский аукцион"
       },
       "warning": {
-        "zh": "司法拍卖预告！下回合开始时，银行将抽取 1 块高价无主地以  起拍全场竞价",
-        "en": "Foreclosure auction next round! Bank will auction a prime unowned property starting at ",
-        "ru": "Аукцион банка! В начале следующего раунда свободный дорогой участок пойдёт с молотка от "
+        "zh": "司法拍卖预告！下回合开始时，银行将抽取 1 块高价无主地以 $1 起拍全场竞价",
+        "en": "Foreclosure auction next round! Bank will auction a prime unowned property starting at $1",
+        "ru": "Аукцион банка! В начале следующего раунда свободный дорогой участок пойдёт с молотка от $1"
       },
       "desc": {
-        "zh": "即时生效：抽取 1 块高价无主地立刻开启  起拍全场拍卖",
-        "en": "Instant: a prime unowned property immediately goes to a -start auction",
-        "ru": "Мгновенно: дорогой свободный участок выставляется на аукцион от "
+        "zh": "即时生效：抽取 1 块高价无主地立刻开启 $1 起拍全场拍卖",
+        "en": "Instant: a prime unowned property immediately goes to a $1-start auction",
+        "ru": "Мгновенно: дорогой свободный участок выставляется на аукцион от $1"
       }
     },
     "wall_street_dividend": {
@@ -3421,14 +3469,14 @@
         "ru": "Дивиденды Уолл-стрит"
       },
       "warning": {
-        "zh": "美股大涨！下回合按持有地产每块分红 （上限 ），但榜首需缴  利得税",
-        "en": "Bull run! Next round:  dividend per owned property (max ), but #1 leader pays  capital gains tax",
-        "ru": "Биржевой рост! В следующем раунде: + за каждый участок (до ), но лидер платит  налога"
+        "zh": "美股大涨！下回合按持有地产每块分红 $25（上限 $200），但榜首需缴 $100 利得税",
+        "en": "Bull run! Next round: $25 dividend per owned property (max $200), but #1 leader pays $100 capital gains tax",
+        "ru": "Биржевой рост! В следующем раунде: +$25 за каждый участок (до $200), но лидер платит $100 налога"
       },
       "desc": {
-        "zh": "美国地图彩蛋（即时）：每块地产领  股息（最高 ），净资产第 1 名缴  利得税",
-        "en": "US Event (Instant): /property dividend (up to ); top leader pays  capital gains tax",
-        "ru": "Событие США (мгновенно): дивиденды /участок (до ); лидер платит налог "
+        "zh": "美国地图彩蛋（即时）：每块地产领 $25 股息（最高 $200），净资产第 1 名缴 $100 利得税",
+        "en": "US Event (Instant): $25/property dividend (up to $200); top leader pays $100 capital gains tax",
+        "ru": "Событие США (мгновенно): дивиденды $25/участок (до $200); лидер платит налог $100"
       }
     },
     "silicon_valley_angel": {
@@ -3438,14 +3486,14 @@
         "ru": "Ангельские инвестиции"
       },
       "warning": {
-        "zh": "创投风口来临！下回合当前现金最少的玩家将获得  天使融资",
-        "en": "VC term sheet incoming! Next round: the player with the least cash receives  angel funding",
-        "ru": "Венчурный раунд! В следующем раунде игрок с наименьшей наличностью получит "
+        "zh": "创投风口来临！下回合当前现金最少的玩家将获得 $250 天使融资",
+        "en": "VC term sheet incoming! Next round: the player with the least cash receives $250 angel funding",
+        "ru": "Венчурный раунд! В следующем раунде игрок с наименьшей наличностью получит $250"
       },
       "desc": {
-        "zh": "美国地图彩蛋（即时）：当前现金最少的玩家获得  融资",
-        "en": "US Event (Instant): player with lowest cash receives  angel investment",
-        "ru": "Событие США (мгновенно): игрок с минимумом наличных получает "
+        "zh": "美国地图彩蛋（即时）：当前现金最少的玩家获得 $250 融资",
+        "en": "US Event (Instant): player with lowest cash receives $250 angel investment",
+        "ru": "Событие США (мгновенно): игрок с минимумом наличных получает $250"
       }
     },
     "spring_festival_rush": {
@@ -3455,14 +3503,14 @@
         "ru": "Пик Чуньюнь"
       },
       "warning": {
-        "zh": "春运即将开启！下回合起连续 2 轮，全图高铁租金翻倍，过起点额外领  红包",
-        "en": "Holiday travel rush! Next round (2 rounds): all High-Speed Rail rents double, plus + bonus when passing GO",
-        "ru": "Праздничный ажиотаж! На 2 раунда: двойная аренда на всех ВСМ и бонус + за проход Старта"
+        "zh": "春运即将开启！下回合起连续 2 轮，全图高铁租金翻倍，过起点额外领 $100 红包",
+        "en": "Holiday travel rush! Next round (2 rounds): all High-Speed Rail rents double, plus +$100 bonus when passing GO",
+        "ru": "Праздничный ажиотаж! На 2 раунда: двойная аренда на всех ВСМ и бонус +$100 за проход Старта"
       },
       "desc": {
-        "zh": "中国地图彩蛋（2 回合）：全图高铁租金 ×2，路过起点额外 +",
-        "en": "China Event (2 rounds): all rail rents 2x, plus + extra on passing GO",
-        "ru": "Событие Китая (2 раунда): аренда ВСМ ×2, плюс + при проходе Старта"
+        "zh": "中国地图彩蛋（2 回合）：全图高铁租金 ×2，路过起点额外 +$100",
+        "en": "China Event (2 rounds): all rail rents 2x, plus +$100 extra on passing GO",
+        "ru": "Событие Китая (2 раунда): аренда ВСМ ×2, плюс +$100 при проходе Старта"
       }
     },
     "urban_renewal": {
@@ -3489,14 +3537,14 @@
         "ru": "Шенгенские налоговые каникулы"
       },
       "warning": {
-        "zh": "免税政策落地！下回合起连续 2 轮，所得税/奢侈税全免，踩税格反而领  退税！",
-        "en": "Tax holiday ahead! Next 2 rounds: Income & Luxury Tax waived — landing on tax spaces awards  refund!",
-        "ru": "Налоговые каникулы! На 2 раунда: налоги отменены, а попадание на налоговую клетку даёт возврат !"
+        "zh": "免税政策落地！下回合起连续 2 轮，所得税/奢侈税全免，踩税格反而领 $80 退税！",
+        "en": "Tax holiday ahead! Next 2 rounds: Income & Luxury Tax waived — landing on tax spaces awards $80 refund!",
+        "ru": "Налоговые каникулы! На 2 раунда: налоги отменены, а попадание на налоговую клетку даёт возврат $80!"
       },
       "desc": {
-        "zh": "欧洲地图彩蛋（2 回合）：税收格免交且反拿  退税",
-        "en": "Europe Event (2 rounds): tax spaces charge  and award an  refund instead",
-        "ru": "Событие Европы (2 раунда): налоговые клетки вместо штрафа приносят "
+        "zh": "欧洲地图彩蛋（2 回合）：税收格免交且反拿 $80 退税",
+        "en": "Europe Event (2 rounds): tax spaces charge $0 and award an $80 refund instead",
+        "ru": "Событие Европы (2 раунда): налоговые клетки вместо штрафа приносят $80"
       }
     },
     "ecb_rate_cut": {

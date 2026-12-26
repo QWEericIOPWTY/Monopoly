@@ -154,6 +154,44 @@ class TestV21Rules(unittest.TestCase):
         g2 = Game.from_snapshot(g.to_snapshot())
         self.assertEqual(g2.order_rolls, g.order_rolls)
 
+    def test_no_duplicate_debt_started_and_empty_funds_self_heals(self):
+        g = _mk(2, world_events="standard")
+        # Player 1 needs $350 from financial crisis, raises via 3 mortgages
+        give(g, 1, (21, 23, 24))
+        g.players[1].cash = 83
+        g.phase = "awaiting_roll"
+        g.continuations = [{"op": "charge", "debtor": 1, "creditor": None, "amount": 350, "kind": "world_event", "event_id": "financial_crisis"}]
+        g._process()
+        self.assertEqual(g.phase, "awaiting_funds")
+        initial_debts = sum(1 for e in g.events if e["type"] == "debt_started")
+        self.assertEqual(initial_debts, 1)
+
+        g.apply_action({"type": "mortgage", "space": 21})  # +110 -> 193
+        g.apply_action({"type": "mortgage", "space": 23})  # +110 -> 303
+        self.assertEqual(sum(1 for e in g.events if e["type"] == "debt_started"), 1)
+        g.apply_action({"type": "mortgage", "space": 24})  # +120 -> 423 -> pays 350 -> 73
+        self.assertEqual(g.players[1].cash, 73)
+        self.assertEqual(g.phase, "awaiting_roll")
+        self.assertEqual(g.continuations, [])
+
+        # Simulate corrupted snapshot: phase=awaiting_funds, resume_phase=awaiting_funds, empty continuations
+        snap = g.to_snapshot()
+        snap["phase"] = "awaiting_funds"
+        snap["resume_phase"] = "awaiting_funds"
+        snap["continuations"] = []
+        g_healed = Game.from_snapshot(snap)
+        self.assertEqual(g_healed.phase, "awaiting_roll")
+        self.assertIsNone(g_healed._resume_phase)
+        self.assertIn("roll", g_healed.available_actions()["primary"])
+
+        # Also check runtime self-heal via available_actions()
+        g_healed.phase = "awaiting_funds"
+        g_healed._resume_phase = "awaiting_funds"
+        g_healed.continuations = []
+        acts = g_healed.available_actions()
+        self.assertEqual(g_healed.phase, "awaiting_roll")
+        self.assertIn("roll", acts["primary"])
+
 
 class TestV21ChatAndEmotes(unittest.TestCase):
     def setUp(self):

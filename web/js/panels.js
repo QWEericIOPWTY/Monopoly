@@ -397,7 +397,11 @@ export function renderPhaseLabel() {
   const node = $("#phase-label");
   if (!st || !node) return;
   if (st.phase === "awaiting_funds") {
-    const pending = st.pending || {};
+    const pending = st.pending;
+    if (!pending || pending.debtor === null || pending.debtor === undefined || pending.amount === null || pending.amount === undefined) {
+      setBilingual(node, "ui", "phase_awaiting_roll");
+      return;
+    }
     if (pending.kind === "transfer_fee") {
       setBilingual(node, "ui", "phase_awaiting_funds_transfer", {
         player: playerName(pending.debtor), space: spacePair(pending.space), amount: pending.amount,
