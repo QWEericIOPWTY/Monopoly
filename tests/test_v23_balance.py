@@ -77,7 +77,7 @@ class TestV23Balance(unittest.TestCase):
         # Push both players' net worth to $3000 -> board economy scale = 2.0x
         g.players[0].cash = 3000
         g.players[1].cash = 3000
-        g.decks["chance"].appendleft("ch_dividend")  # base $50 -> $100 at 2.0x
+        g.decks["chance"].insert(0, "ch_dividend")  # base $50 -> $100 at 2.0x
         g._exec_draw_card({"deck": "chance", "player": 0})
         self.assertEqual(g.players[0].cash, 3100)
         drawn = [ev for ev in g.events if ev["type"] == "card_drawn"][-1]
@@ -85,7 +85,7 @@ class TestV23Balance(unittest.TestCase):
 
         # Negative card: cc_hospital = 8% of drawer net worth (min $100, max $500)
         g.players[0].cash = 4000  # 8% = $320
-        g.decks["community"].appendleft("cc_hospital")
+        g.decks["community"].insert(0, "cc_hospital")
         g._exec_draw_card({"deck": "community", "player": 0})
         self.assertEqual(g.players[0].cash, 3680)
         drawn = [ev for ev in g.events if ev["type"] == "card_drawn"][-1]
@@ -93,7 +93,7 @@ class TestV23Balance(unittest.TestCase):
 
         # Floor check: low net worth drawer hits $100 minimum
         g.players[1].cash = 500  # 8% = $40 -> clamped to $100
-        g.decks["community"].appendleft("cc_hospital")
+        g.decks["community"].insert(0, "cc_hospital")
         g._exec_draw_card({"deck": "community", "player": 1})
         self.assertEqual(g.players[1].cash, 400)
         drawn = [ev for ev in g.events if ev["type"] == "card_drawn"][-1]
@@ -102,7 +102,7 @@ class TestV23Balance(unittest.TestCase):
         # Player-transfer card: ch_chairman base $40 scales with board economy
         g.players[0].cash = 3000
         g.players[1].cash = 3000  # avg = 3000 -> 2.0x -> $80 each
-        g.decks["chance"].appendleft("ch_chairman")
+        g.decks["chance"].insert(0, "ch_chairman")
         g._exec_draw_card({"deck": "chance", "player": 0})
         self.assertEqual(g.players[0].cash, 2920)
         self.assertEqual(g.players[1].cash, 3080)

@@ -230,10 +230,10 @@ class TestStockMarket(unittest.TestCase):
         self.assertEqual(g.players[0].cash, 1044)
         self.assertTrue(any(ev["type"] == "stock_dividend_suspended" and ev["params"]["round"] == 10 for ev in g.events))
 
-        # Wall Street Dividend doubles payout at round 15 (+$88)
+        # Wall Street Dividend doubles payout at round 15, plus 1.5x long-term holding bonus (+$132)
         g.round_number = 15
         g._pay_quarterly_stock_dividends(driver_event_id="wall_street_dividend")
-        self.assertEqual(g.players[0].cash, 1132)
+        self.assertEqual(g.players[0].cash, 1176)
 
 
         # Mean reversion keeps high prices from staying pinned at $250
