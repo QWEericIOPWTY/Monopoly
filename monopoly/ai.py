@@ -2,46 +2,62 @@
 
 Supports two difficulty tiers:
 - ``casual``: Accessible baseline AI for relaxed play.
-- ``smart``: Evolutionary self-play trained AI optimized under the V2.1 rules
+- ``smart``: Evolutionary self-play trained AI optimized under the V2.2 rules
   (``bankruptcy_unowned``, ``rank_balance``, net-worth ``wealth_tax_stimulus``,
-  ``$300`` exact GO, World Events, and the City Stock Market).
+  ``$300`` exact GO, World Events, and the 5-stock City Stock Market with
+  quarterly dividends and crowded-trade dampening), calibrated with real-match
+  human telemetry.
 """
 from __future__ import annotations
 
 from typing import Any
 
 from .board import BOARD, GROUPS, PROPERTY_INDEXES, STREET_GROUPS
-from .stocks import STOCK_EVENT_IMPACTS, STOCK_IDS, STOCK_MAX_SHARES
+from .stocks import (
+    STOCK_BY_ID,
+    STOCK_DIVIDEND_INTERVAL,
+    STOCK_EVENT_IMPACTS,
+    STOCK_IDS,
+    STOCK_MAX_SHARES,
+)
 
 AI_LEVELS: tuple[str, ...] = ("casual", "smart")
 
-# Empirically optimized via 8-generation evolutionary self-play under V2.1 +
-# City Stock Market + World Events (68.3% win rate in 240 unseen 1v3 games vs
-# Casual baseline; avg net worth $5,547 vs $2,939).
+# Empirically optimized via V2.2 evolutionary self-play against a mixed pool
+# (old V2.1 Smart + human-like aggressive archetype + Casual baseline):
+# - 74.2% win rate vs 3x Casual (avg NW $6,735 vs $1,770)
+# - 29.2% win rate vs 3x old V2.1 Smart (25.0% = parity)
+# - 25.8% win rate vs 3x human-like aggressive opponents
 TRAINED_SMART_WEIGHTS: dict[str, float] = {
-    "w_brown": 1.028,
-    "w_lightblue": 1.256,
-    "w_pink": 1.488,
+    "w_brown": 1.002,
+    "w_lightblue": 1.237,
+    "w_pink": 1.322,
     "w_orange": 1.327,
     "w_red": 1.335,
-    "w_yellow": 0.934,
-    "w_green": 0.552,
-    "w_darkblue": 1.100,
+    "w_yellow": 0.893,
+    "w_green": 0.506,
+    "w_darkblue": 1.105,
     "w_railroad": 1.096,
     "w_utility": 0.538,
     "buy_reserve": 57.574,
-    "build_reserve_base": 86.908,
+    "build_reserve_base": 59.569,
     "build_danger_mult": 0.202,
     "auction_complete_mult": 1.764,
-    "auction_block_mult": 1.297,
-    "auction_base_mult": 0.911,
-    "jail_danger_stay": 231.017,
-    "stock_buy_max_price": 89.830,
-    "stock_sell_min_price": 122.747,
-    "stock_event_buy_boost": 26.449,
-    "stock_max_cash_frac": 0.207,
-    "trade_cash_premium": 1.681,
+    "auction_block_mult": 1.473,
+    "auction_base_mult": 0.869,
+    "jail_danger_stay": 316.722,
+    "stock_buy_max_price": 91.532,
+    "stock_sell_min_price": 117.733,
+    "stock_event_buy_boost": 25.802,
+    "stock_max_cash_frac": 0.158,
+    "trade_cash_premium": 1.691,
     "trade_accept_margin": 1.043,
+    "stock_early_unowned_gate": 15.980,
+    "stock_div_weight": 1.907,
+    "build_3house_bonus": 1.424,
+    "pending_tax_reserve": 178.698,
+    "rr_34_block_mult": 1.665,
+    "leader_trade_penalty": 1.271,
 }
 
 CASUAL_WEIGHTS: dict[str, float] = {
@@ -68,6 +84,12 @@ CASUAL_WEIGHTS: dict[str, float] = {
     "stock_max_cash_frac": 0.10,
     "trade_cash_premium": 1.10,
     "trade_accept_margin": 1.15,
+    "stock_early_unowned_gate": 0.0,
+    "stock_div_weight": 0.0,
+    "build_3house_bonus": 1.0,
+    "pending_tax_reserve": 0.0,
+    "rr_34_block_mult": 1.0,
+    "leader_trade_penalty": 1.0,
 }
 
 
@@ -83,6 +105,33 @@ def _group_w(w: dict[str, float], group: str | None) -> float:
 
 def _has_monopoly(game: Any, pid: int, group: str) -> bool:
     return all(game.props[i].owner == pid for i in GROUPS[group])
+
+
+def _player_net_worth(game: Any, pid: int) -> int:
+    p = game.players[pid]
+    if not p.alive:
+        return 0
+    tot = int(p.cash)
+    for idx in PROPERTY_INDEXES:
+        prop = game.props[idx]
+        if prop.owner == pid:
+            sp = BOARD[idx]
+            tot += (sp.price // 2) if prop.mortgaged else sp.price
+            tot += prop.houses * sp.house_cost
+    stocks = getattr(game, "stocks", None) or {}
+    holdings = (getattr(game, "stock_holdings", None) or {}).get(pid) or {}
+    for sid in STOCK_IDS:
+        qty = int(holdings.get(sid, 0))
+        if qty > 0 and sid in stocks:
+            tot += qty * int(stocks[sid]["price"])
+    return tot
+
+
+def _leader_id(game: Any) -> int | None:
+    alive_ids = [p.index for p in game.players if p.alive]
+    if not alive_ids:
+        return None
+    return max(alive_ids, key=lambda pid: _player_net_worth(game, pid))
 
 
 def _max_opponent_rent(game: Any, pid: int) -> int:
@@ -129,6 +178,10 @@ def _stock_event_bias(game: Any, sid: str) -> float:
     return bias
 
 
+def _stock_dividend(sid: str) -> float:
+    return float(STOCK_BY_ID.get(sid, {}).get("dividend", 0))
+
+
 def _property_strategic_value(
     game: Any,
     pid: int,
@@ -157,9 +210,18 @@ def _property_strategic_value(
                         val *= w["auction_block_mult"]
                         break
     elif sp.kind == "railroad":
-        own_cnt = sum(1 for i in GROUPS["railroad"] if game.props[i].owner == pid)
+        own_cnt = sum(
+            1 for i in GROUPS["railroad"] if game.props[i].owner == pid or (extra_owned and i in extra_owned)
+        )
         if own_cnt >= 2:
             val *= 1.18
+        elif is_smart:
+            for opp in game.players:
+                if opp.index != pid and opp.alive:
+                    opp_cnt = sum(1 for i in GROUPS["railroad"] if game.props[i].owner == opp.index)
+                    if opp_cnt >= 2:
+                        val *= 1.25
+                        break
     return val
 
 
@@ -171,11 +233,13 @@ def _choose_unmortgage_or_build(
     is_smart: bool,
 ) -> dict[str, Any] | None:
     p = game.players[actor]
-    active_id, _ = _active_and_pending_events(game)
+    active_id, pending_id = _active_and_pending_events(game)
     danger = _max_opponent_rent(game, actor)
     reserve = w["build_reserve_base"] + w["build_danger_mult"] * danger
     if is_smart and active_id == "construction_boom":
         reserve *= 0.55
+    if is_smart and pending_id in ("financial_crisis", "wealth_tax_stimulus"):
+        reserve += w["pending_tax_reserve"]
 
     # 1) Unmortgage properties in completed monopolies first, then high-weight streets
     can_unmort: list[int] = acts.get("can_unmortgage") or []
@@ -197,12 +261,15 @@ def _choose_unmortgage_or_build(
         if best_um is not None:
             return {"type": "unmortgage", "space": best_um}
 
-    # 2) Build houses/hotels (skip during rent_cap for smart AI)
+    # 2) Build houses/hotels (skip during rent_cap, or when rent_cap / construction_boom is pending next round)
     can_build: list[int] = acts.get("can_build") or []
     build_costs: dict[str, int] = acts.get("build_costs") or {}
-    if can_build and not (is_smart and active_id == "rent_cap"):
+    if can_build and not (
+        is_smart and (active_id == "rent_cap" or pending_id in ("rent_cap", "construction_boom"))
+    ):
         best_b = None
         best_roi = -1.0
+        bonus_3h = w.get("build_3house_bonus", 1.0)
         for idx in can_build:
             cost = int(build_costs.get(str(idx), BOARD[idx].house_cost))
             if p.cash - cost < reserve:
@@ -213,6 +280,12 @@ def _choose_unmortgage_or_build(
                 continue
             delta_r = sp.rent[h + 1] - sp.rent[h]
             roi = (delta_r / max(1, cost)) * _group_w(w, sp.group)
+            if is_smart and sp.group and bonus_3h > 1.0:
+                max_h_g = max(game.props[mi].houses for mi in GROUPS[sp.group])
+                if 1 <= max_h_g <= 2 and h < 3:
+                    roi *= bonus_3h
+                elif h == 2:
+                    roi *= 1.0 + (bonus_3h - 1.0) * 1.2
             if roi > best_roi:
                 best_roi = roi
                 best_b = idx
@@ -235,6 +308,10 @@ def _choose_stock_action(
     stocks = getattr(game, "stocks", None) or {}
     holdings = (getattr(game, "stock_holdings", None) or {}).get(actor) or {}
     p = game.players[actor]
+    rnd = int(getattr(game, "round_number", 1) or 1)
+    active_id, pending_id = _active_and_pending_events(game)
+    crisis_near = active_id == "financial_crisis" or pending_id == "financial_crisis"
+    div_near = (rnd % STOCK_DIVIDEND_INTERVAL) in (STOCK_DIVIDEND_INTERVAL - 1, 0)
 
     # 1) Consider selling overvalued or bearish-event stocks
     if acts.get("can_sell_stock"):
@@ -247,6 +324,8 @@ def _choose_stock_action(
             price = int(stocks[sid]["price"])
             ev_bias = _stock_event_bias(game, sid) if is_smart else 0.0
             eff_price = price - ev_bias * 0.7
+            if is_smart and (rnd % STOCK_DIVIDEND_INTERVAL == STOCK_DIVIDEND_INTERVAL - 1) and not crisis_near:
+                eff_price -= _stock_dividend(sid) * w.get("stock_div_weight", 0.0) * 0.5
             if eff_price >= w["stock_sell_min_price"] or (is_smart and ev_bias <= -12 and price >= 85):
                 score = eff_price - w["stock_sell_min_price"] + max(0.0, -ev_bias)
                 if score > best_sell_score:
@@ -255,15 +334,25 @@ def _choose_stock_action(
         if best_sell is not None:
             return {"type": "sell_stock", "stock": best_sell[0], "shares": best_sell[1]}
 
-    # 2) Consider buying undervalued or bullish-event stocks
+    # 2) Consider buying undervalued, dividend-rich, or bullish-event stocks
     if acts.get("can_buy_stock"):
         buy_prices: dict[str, int] = acts.get("stock_buy_prices") or {}
+        unowned = sum(1 for i in PROPERTY_INDEXES if game.props[i].owner is None)
         danger = _max_opponent_rent(game, actor)
         reserve = w["build_reserve_base"] + w["build_danger_mult"] * danger
+        if is_smart and pending_id in ("financial_crisis", "wealth_tax_stimulus"):
+            reserve += w["pending_tax_reserve"]
         avail = p.cash - reserve
         if avail < 60:
             return None
-        max_budget = min(int(avail), int(p.cash * w["stock_max_cash_frac"]))
+        early_gate = w.get("stock_early_unowned_gate", 0.0)
+        cash_frac = w["stock_max_cash_frac"]
+        if is_smart and unowned >= early_gate > 0:
+            # Early land-grab cash protection: keep cash liquid for properties & auctions
+            cash_frac *= 0.35
+        max_budget = min(int(avail), int(p.cash * cash_frac))
+        if max_budget < 50:
+            return None
         best_buy = None
         best_buy_score = 0.0
         for sid in STOCK_IDS:
@@ -275,9 +364,23 @@ def _choose_stock_action(
             if buy_p <= 0 or buy_p > max_budget or buy_p > p.cash:
                 continue
             ev_bias = _stock_event_bias(game, sid) if is_smart else 0.0
-            threshold = w["stock_buy_max_price"] + (
+            buyers_cnt = int(stocks[sid].get("round_buyers", 0) or 0)
+            slip = max(0, buy_p - price)
+            if is_smart:
+                if unowned >= early_gate > 0 and ev_bias < 8 and price > 78:
+                    continue
+                if buyers_cnt >= 2 and ev_bias < 15:
+                    continue
+                div_bonus = _stock_dividend(sid) * w.get("stock_div_weight", 0.0)
+                if div_near and not crisis_near:
+                    div_bonus *= 1.35
+                elif crisis_near:
+                    div_bonus *= 0.3
+            else:
+                div_bonus = 0.0
+            threshold = w["stock_buy_max_price"] + div_bonus + (
                 w["stock_event_buy_boost"] if ev_bias > 5 else (-22.0 if ev_bias < -5 else 0.0)
-            )
+            ) - slip
             if price <= threshold:
                 score = (threshold - price) + ev_bias * 0.6
                 if score > best_buy_score:
@@ -311,7 +414,7 @@ def _evaluate_incoming_trade(game: Any, actor: int, trade: dict[str, Any], w: di
     for idx in offer_props:
         gain += _property_strategic_value(game, actor, idx, w, is_smart, extra_owned=offer_set)
 
-    # Value lost by AI (including penalty if handing sender a monopoly!)
+    # Value lost by AI (including penalty if handing sender a monopoly, 3rd/4th RR, or 2nd utility)
     loss = float(request_cash) + request_jc * 45.0
     req_set = set(request_props)
     sender_completes_monopoly = False
@@ -328,6 +431,14 @@ def _evaluate_incoming_trade(game: Any, actor: int, trade: dict[str, Any], w: di
             if sender_after == len(members):
                 sender_completes_monopoly = True
                 v *= 1.55 if is_smart else 1.15
+        elif is_smart and sp.kind == "railroad":
+            sender_rr = sum(1 for i in GROUPS["railroad"] if game.props[i].owner == sender or i in req_set)
+            if sender_rr >= 3:
+                v *= w.get("rr_34_block_mult", 1.55)
+        elif is_smart and sp.kind == "utility":
+            sender_u = sum(1 for i in GROUPS["utility"] if game.props[i].owner == sender or i in req_set)
+            if sender_u == 2:
+                v *= 1.35
         loss += v
 
     # Check if AI also completes a monopoly from this trade
@@ -345,7 +456,11 @@ def _evaluate_incoming_trade(game: Any, actor: int, trade: dict[str, Any], w: di
         if gain < loss * 1.35:
             return {"type": "reject_trade"}
 
-    if gain >= loss * w["trade_accept_margin"] and (p.cash - request_cash >= 60 or ai_completes_monopoly):
+    margin = w["trade_accept_margin"]
+    if is_smart and not ai_completes_monopoly and sender == _leader_id(game):
+        margin *= w.get("leader_trade_penalty", 1.0)
+
+    if gain >= loss * margin and (p.cash - request_cash >= 60 or ai_completes_monopoly):
         return {"type": "accept_trade"}
     return {"type": "reject_trade"}
 

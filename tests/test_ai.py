@@ -194,6 +194,61 @@ class TestMonopolyAI(unittest.TestCase):
             stepped = app.step_ai(min_interval=0.0)
             self.assertTrue(stepped)
 
+    def test_v22_early_stock_cash_protection_and_pending_event_restraint(self) -> None:
+        g = self._make_ai_game(
+            players=[
+                {"name": "SmartAI", "is_ai": True, "ai_level": "smart"},
+                {"name": "Human", "is_ai": False},
+            ],
+            seed=21,
+            stock_market=True,
+            world_events="standard",
+        )
+        # Early game (28 unowned properties): techfin at $88 with no bullish event should NOT be bought
+        g.stocks["techfin"]["price"] = 88
+        act = choose_ai_action(g)
+        self.assertIsNotNone(act)
+        assert act is not None
+        self.assertEqual(act["type"], "roll")
+
+        # Pending rent_cap should pause building houses before next round
+        give(g, 0, (37, 39))
+        g.players[0].cash = 1000
+        g.pending_world_event = {"id": "rent_cap", "round": 2}
+        act2 = choose_ai_action(g)
+        self.assertIsNotNone(act2)
+        assert act2 is not None
+        self.assertEqual(act2["type"], "roll")
+
+    def test_v22_rejects_handing_leader_fourth_railroad(self) -> None:
+        g = self._make_ai_game(
+            players=[
+                {"name": "Leader", "is_ai": False},
+                {"name": "SmartAI", "is_ai": True, "ai_level": "smart"},
+            ],
+            seed=22,
+            stock_market=False,
+            world_events="off",
+        )
+        # Leader already has 3 railroads + high cash; SmartAI holds 4th railroad (space 5)
+        give(g, 0, (15, 25, 35))
+        g.players[0].cash = 2500
+        give(g, 1, (5,))
+        g.apply_action({
+            "type": "propose_trade",
+            "to": 1,
+            "offer_cash": 260,
+            "request_cash": 0,
+            "offer_props": [],
+            "request_props": [5],
+            "offer_jail_cards": 0,
+            "request_jail_cards": 0,
+        })
+        act = choose_ai_action(g)
+        self.assertIsNotNone(act)
+        assert act is not None
+        self.assertEqual(act["type"], "reject_trade")
+
 
 if __name__ == "__main__":
     unittest.main()
