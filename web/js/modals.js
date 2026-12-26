@@ -319,6 +319,7 @@ export function buildStockMarketView(forPlayerIdx, inModal) {
   const canActMe = viewingActor && isActionAllowedForMe();
   const emergency = st.phase === "awaiting_funds";
   const holdings = (st.stock_holdings && st.stock_holdings[String(viewIdx)]) || {};
+  const costBasisMap = (st.stock_cost_basis && st.stock_cost_basis[String(viewIdx)]) || {};
   const maxShares = acts.stock_max_shares || 5;
   const buyPrices = acts.stock_buy_prices || {};
   const sellPrices = acts.stock_sell_prices || {};
@@ -330,6 +331,20 @@ export function buildStockMarketView(forPlayerIdx, inModal) {
   } else {
     const left = acts.stock_trades_left !== undefined ? acts.stock_trades_left : 0;
     wrap.append(el("div", { class: "stock-banner info", text: tf("ui", "stock_trades_left", { n: String(viewingActor ? left : 0) }) }));
+  }
+
+  const drv = st.last_stock_driver;
+  if (drv && (drv.event_id || drv.oil_strike || drv.buildings_delta)) {
+    const parts = [];
+    if (drv.event_id) parts.push("🌍 " + worldEventText(drv.event_id, "name"));
+    if (drv.oil_strike) parts.push("🛢️ " + t("ui", "popup_oil_title"));
+    if (drv.buildings_delta) {
+      const sign = drv.buildings_delta > 0 ? "+" : "-";
+      parts.push("🏗️ " + sign + "$" + Math.abs(drv.buildings_delta));
+    }
+    if (parts.length) {
+      wrap.append(el("div", { class: "stock-driver-bar", text: tf("ui", "stock_driver_label", { factors: parts.join(" · ") }) }));
+    }
   }
 
   const defs = (App.meta && App.meta.stocks) || [
@@ -355,6 +370,38 @@ export function buildStockMarketView(forPlayerIdx, inModal) {
 
     const canBuyThis = canActMe && Boolean(acts.can_buy_stock) && held < maxShares && cash >= buyPrice;
     const canSellThis = canActMe && Boolean(acts.can_sell_stock) && held > 0;
+    const maxBuyable = buyPrice > 0 ? Math.min(maxShares - held, Math.floor(cash / buyPrice)) : 0;
+    const totalCost = Number(costBasisMap[sid] || 0);
+    let pnlNode = null;
+    if (held > 0 && totalCost > 0) {
+      const avgCost = Math.round(totalCost / held);
+      const marketVal = held * price;
+      const pnl = marketVal - totalCost;
+      const pnlPct = Math.round((pnl * 100) / totalCost);
+      const sign = pnl > 0 ? "+" : (pnl < 0 ? "-" : "");
+      const pnlCls = pnl > 0 ? "up" : (pnl < 0 ? "down" : "flat");
+      pnlNode = el("span", {
+        class: "stock-pnl " + pnlCls,
+        text: tf("ui", "stock_avg_pnl", {
+          avg: String(avgCost),
+          pnl: `${sign}$${Math.abs(pnl)} (${pnl > 0 ? "+" : ""}${pnlPct}%)`,
+        }),
+      });
+    }
+
+    const doBuy = async (qty) => {
+      await postAction({ type: "buy_stock", stock: sid, shares: qty });
+      const modalEl = $("#modal");
+      if (inModal && modalEl && !modalEl.classList.contains("hidden")) openStockModal();
+    };
+    const doSell = async (qty) => {
+      await postAction({ type: "sell_stock", stock: sid, shares: qty });
+      const modalEl = $("#modal");
+      if (inModal && modalEl && !modalEl.classList.contains("hidden")) {
+        if (App.state && App.state.phase !== "awaiting_funds" && emergency) hideModal();
+        else openStockModal();
+      }
+    };
 
     const chgText = (pct > 0 ? "+" : "") + pct + "%";
     const card = el("div", { class: "stock-card" }, [
@@ -377,6 +424,7 @@ export function buildStockMarketView(forPlayerIdx, inModal) {
       el("div", { class: "stock-card-foot" }, [
         el("div", { class: "stock-meta" }, [
           el("span", { class: "stock-held", text: tf("ui", "stock_held_n", { n: String(held), max: String(maxShares) }) }),
+          pnlNode,
           slippage > 0 ? el("span", { class: "stock-slip", text: tf("ui", "stock_slippage_tip", { extra: String(slippage) }) }) : null,
         ]),
         el("div", { class: "stock-actions" }, [
@@ -385,24 +433,27 @@ export function buildStockMarketView(forPlayerIdx, inModal) {
             class: "btn small primary stock-btn" + (canBuyThis ? "" : " btn-turn-locked"),
             text: tf("ui", "stock_buy_btn", { price: String(buyPrice) }),
             disabled: !canBuyThis,
-            onclick: canBuyThis ? async () => {
-              await postAction({ type: "buy_stock", stock: sid, shares: 1 });
-              if (inModal && !$("#modal-overlay").classList.contains("hidden")) openStockModal();
-            } : null,
+            onclick: canBuyThis ? () => doBuy(1) : null,
           }),
+          (canBuyThis && maxBuyable >= 2) ? el("button", {
+            type: "button",
+            class: "btn small blue stock-btn",
+            text: tf("ui", "stock_buy_all_btn", { n: String(maxBuyable) }),
+            onclick: () => doBuy(maxBuyable),
+          }) : null,
           el("button", {
             type: "button",
             class: "btn small " + (emergency ? "warn" : "ghost") + " stock-btn" + (canSellThis ? "" : " btn-turn-locked"),
             text: tf("ui", "stock_sell_btn", { price: String(sellPrice) }),
             disabled: !canSellThis,
-            onclick: canSellThis ? async () => {
-              await postAction({ type: "sell_stock", stock: sid, shares: 1 });
-              if (inModal && !$("#modal-overlay").classList.contains("hidden")) {
-                if (App.state && App.state.phase !== "awaiting_funds" && emergency) hideModal();
-                else openStockModal();
-              }
-            } : null,
+            onclick: canSellThis ? () => doSell(1) : null,
           }),
+          (canSellThis && held >= 2) ? el("button", {
+            type: "button",
+            class: "btn small " + (emergency ? "danger" : "warn") + " stock-btn",
+            text: tf("ui", "stock_sell_all_btn", { n: String(held) }),
+            onclick: () => doSell(held),
+          }) : null,
         ]),
       ]),
     ]);

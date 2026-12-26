@@ -230,10 +230,14 @@ class Game:
         self.stock_holdings: dict[int, dict[str, int]] = {
             i: {sid: 0 for sid in STOCK_IDS} for i in range(len(self.players))
         }
+        self.stock_cost_basis: dict[int, dict[str, int]] = {
+            i: {sid: 0 for sid in STOCK_IDS} for i in range(len(self.players))
+        }
         self.stock_trades_this_turn: int = 0
         self._round_buildings_delta: int = 0
         self._round_oil_strike: bool = False
         self._last_triggered_event_id: str | None = None
+        self.last_stock_driver: dict[str, Any] | None = None
         self.net_worth_history: list[dict[str, Any]] = []
 
         if self.house_rules["quick_start"]:
@@ -1441,6 +1445,7 @@ class Game:
         # 1b. forced liquidation of all stock holdings at market price
         if self._stock_market_enabled():
             holdings = self.stock_holdings.get(debtor_idx)
+            costs = self.stock_cost_basis.get(debtor_idx)
             if holdings:
                 stock_gain = 0
                 for sid in STOCK_IDS:
@@ -1448,6 +1453,8 @@ class Game:
                     if qty > 0:
                         stock_gain += qty * int(self.stocks[sid]["price"])
                         holdings[sid] = 0
+                    if costs is not None:
+                        costs[sid] = 0
                 if stock_gain > 0:
                     debtor.cash += stock_gain
                     self._emit("stock_liquidated", {"player": debtor_idx, "amount": stock_gain})
@@ -2295,14 +2302,17 @@ class Game:
         # ongoing multi-round event gets half weight on subsequent rounds.
         ev_impacts: dict[str, tuple[int, int]] = {}
         ev_scale = 1.0
+        driver_event_id = ""
         if self._last_triggered_event_id and self._last_triggered_event_id in STOCK_EVENT_IMPACTS:
             ev_impacts = STOCK_EVENT_IMPACTS[self._last_triggered_event_id]
             ev_scale = 1.0
+            driver_event_id = self._last_triggered_event_id
         elif self.active_world_event is not None:
             aid = str(self.active_world_event.get("id") or "")
             if aid in STOCK_EVENT_IMPACTS:
                 ev_impacts = STOCK_EVENT_IMPACTS[aid]
                 ev_scale = 0.5
+                driver_event_id = aid
 
         changes: dict[str, dict[str, int]] = {}
         for sdef in STOCK_DEFS:
@@ -2310,6 +2320,15 @@ class Game:
             st = self.stocks[sid]
             old_price = int(st["price"])
             pct = self.rng.randint(int(sdef["base_min_pct"]), int(sdef["base_max_pct"]))
+            # Gentle mean reversion so long games stay oscillatory instead of pinning at $250
+            if old_price >= 215:
+                pct -= 7
+            elif old_price >= 180:
+                pct -= 4
+            elif old_price <= 55:
+                pct += 7
+            elif old_price <= 70:
+                pct += 4
             if sid in ev_impacts:
                 lo, hi = ev_impacts[sid]
                 ev_pct = self.rng.randint(lo, hi)
@@ -2331,6 +2350,12 @@ class Game:
             delta_pct = int(round((new_price - old_price) * 100.0 / max(1, old_price)))
             changes[sid] = {"price": new_price, "prev": old_price, "delta": new_price - old_price, "pct": delta_pct}
 
+        self.last_stock_driver = {
+            "round": self.round_number,
+            "event_id": driver_event_id,
+            "oil_strike": bool(self._round_oil_strike and driver_event_id != "oil_strike"),
+            "buildings_delta": int(self._round_buildings_delta),
+        }
         self._round_buildings_delta = 0
         self._round_oil_strike = False
         self._last_triggered_event_id = None
@@ -2362,6 +2387,8 @@ class Game:
             raise GameError("insufficient_cash")
         p.cash -= total
         holdings[stock_id] = held + raw_shares
+        costs = self.stock_cost_basis.setdefault(actor, {sid: 0 for sid in STOCK_IDS})
+        costs[stock_id] = int(costs.get(stock_id, 0)) + total
         self.stocks[stock_id]["round_buyers"] = int(self.stocks[stock_id].get("round_buyers", 0)) + 1
         self.stock_trades_this_turn += 1
         self._emit("stock_bought", {
@@ -2394,7 +2421,14 @@ class Game:
         unit_price = self._stock_sell_price(stock_id, emergency=emergency)
         total = unit_price * raw_shares
         self.players[actor].cash += total
-        holdings[stock_id] = held - raw_shares
+        new_held = held - raw_shares
+        holdings[stock_id] = new_held
+        costs = self.stock_cost_basis.setdefault(actor, {sid: 0 for sid in STOCK_IDS})
+        prev_cost = int(costs.get(stock_id, 0))
+        if new_held <= 0:
+            costs[stock_id] = 0
+        elif prev_cost > 0 and held > 0:
+            costs[stock_id] = int(round(prev_cost * new_held / held))
         if not emergency:
             self.stock_trades_this_turn += 1
         self._emit("stock_sold", {
@@ -2581,9 +2615,11 @@ class Game:
             "player_auctions_this_turn": self.player_auctions_this_turn,
             "stocks": copy.deepcopy(self.stocks),
             "stock_holdings": {str(k): dict(v) for k, v in self.stock_holdings.items()},
+            "stock_cost_basis": {str(k): dict(v) for k, v in self.stock_cost_basis.items()},
             "stock_trades_this_turn": self.stock_trades_this_turn,
             "round_buildings_delta": self._round_buildings_delta,
             "round_oil_strike": self._round_oil_strike,
+            "last_stock_driver": copy.deepcopy(self.last_stock_driver),
             "order_rolls": copy.deepcopy(self.order_rolls),
             "rng": self._rng_state_json(),
         }
@@ -2660,10 +2696,23 @@ class Game:
                 if pi in game.stock_holdings and isinstance(v, dict):
                     for sid in STOCK_IDS:
                         game.stock_holdings[pi][sid] = max(0, int(v.get(sid, 0) or 0))
+        raw_costs = snapshot.get("stock_cost_basis")
+        game.stock_cost_basis = {i: {sid: 0 for sid in STOCK_IDS} for i in range(len(game.players))}
+        if isinstance(raw_costs, dict):
+            for k, v in raw_costs.items():
+                try:
+                    pi = int(k)
+                except (TypeError, ValueError):
+                    continue
+                if pi in game.stock_cost_basis and isinstance(v, dict):
+                    for sid in STOCK_IDS:
+                        game.stock_cost_basis[pi][sid] = max(0, int(v.get(sid, 0) or 0))
         game.stock_trades_this_turn = int(snapshot.get("stock_trades_this_turn", 0) or 0)
         game._round_buildings_delta = int(snapshot.get("round_buildings_delta", 0) or 0)
         game._round_oil_strike = bool(snapshot.get("round_oil_strike", False))
         game._last_triggered_event_id = None
+        raw_lsd = snapshot.get("last_stock_driver")
+        game.last_stock_driver = copy.deepcopy(raw_lsd) if isinstance(raw_lsd, dict) else None
         game.free_parking_pool = int(snapshot.get("free_parking_pool", 0))
         raw_trade = snapshot.get("pending_trade")
         game.pending_trade = dict(raw_trade) if isinstance(raw_trade, dict) else None

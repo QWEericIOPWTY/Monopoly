@@ -1945,6 +1945,26 @@
       "zh": "同点加赛（第 {n} 轮）",
       "en": "Tie-breaker (Round {n})",
       "ru": "Переброс (Раунд {n})"
+    },
+    "stock_driver_label": {
+      "zh": "📰 本轮行情驱动：{factors}",
+      "en": "📰 Round drivers: {factors}",
+      "ru": "📰 Факторы раунда: {factors}"
+    },
+    "stock_avg_pnl": {
+      "zh": "均价 ${avg} · {pnl}",
+      "en": "Avg ${avg} · {pnl}",
+      "ru": "Ср. ${avg} · {pnl}"
+    },
+    "stock_buy_all_btn": {
+      "zh": "买满 ×{n}",
+      "en": "Max ×{n}",
+      "ru": "Макс ×{n}"
+    },
+    "stock_sell_all_btn": {
+      "zh": "清仓 ×{n}",
+      "en": "Sell All ×{n}",
+      "ru": "Всё ×{n}"
     }
   },
   "spaces": {

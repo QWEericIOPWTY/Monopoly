@@ -144,8 +144,42 @@ class TestStockMarket(unittest.TestCase):
         restored = Game.from_snapshot(snap, g.events)
         self.assertTrue(restored.house_rules["stock_market"])
         self.assertEqual(restored.stock_holdings[0]["techfin"], 3)
+        self.assertEqual(restored.stock_cost_basis[0]["techfin"], 300)
         self.assertEqual(restored.stocks["techfin"]["round_buyers"], 1)
         self.assertEqual(restored.stock_trades_this_turn, 1)
+
+    def test_cost_basis_mean_reversion_and_driver(self):
+        g = self._make_stock_game(seed=23)
+        g.apply_action({"type": "buy_stock", "stock": "transit", "shares": 2})
+        self.assertEqual(g.stock_cost_basis[0]["transit"], 200)
+        # Round 2 at a higher price, buy 2 more -> cost basis updates accurately
+        g.stocks["transit"]["price"] = 120
+        g.stocks["transit"]["round_buyers"] = 0
+        g.stock_trades_this_turn = 0
+        g.apply_action({"type": "buy_stock", "stock": "transit", "shares": 2})
+        self.assertEqual(g.stock_cost_basis[0]["transit"], 440)  # 200 + 240
+        # Sell 2 of 4 shares -> proportional cost basis halved to 220
+        g.stock_trades_this_turn = 0
+        g.apply_action({"type": "sell_stock", "stock": "transit", "shares": 2})
+        self.assertEqual(g.stock_holdings[0]["transit"], 2)
+        self.assertEqual(g.stock_cost_basis[0]["transit"], 220)
+        # Sell remaining 2 -> cost basis resets to 0
+        g.stock_trades_this_turn = 0
+        g.apply_action({"type": "sell_stock", "stock": "transit", "shares": 2})
+        self.assertEqual(g.stock_cost_basis[0]["transit"], 0)
+
+        # Mean reversion keeps high prices from staying pinned at $250
+        g.stocks["techfin"]["price"] = 240
+        g._round_buildings_delta = 10
+        self._finish_round(g)
+        self.assertIsNotNone(g.last_stock_driver)
+        self.assertEqual(g.last_stock_driver["buildings_delta"], 10)
+        # Over 15 rounds from $240, average should pull down below $240
+        prices = []
+        for _ in range(15):
+            self._finish_round(g)
+            prices.append(g.stocks["techfin"]["price"])
+        self.assertLess(min(prices), 240)
 
 
 if __name__ == "__main__":
