@@ -285,9 +285,9 @@ class TestV23Balance(unittest.TestCase):
         give(g, 0, (5, 15, 25, 12))
         g.props[25].mortgaged = True
         g.stock_holdings[0]["transit"] = 2
-        g.stock_lots[0]["transit"] = [4, 4]  # short-term
+        g.stock_buy_rounds[0]["transit"] = [4, 4]  # short-term
         g.stock_holdings[0]["energy"] = 1
-        g.stock_lots[0]["energy"] = [4]  # short-term
+        g.stock_buy_rounds[0]["energy"] = [4]  # short-term
         g.round_number = 5
         cash_before = g.players[0].cash
         g._pay_quarterly_stock_dividends()
