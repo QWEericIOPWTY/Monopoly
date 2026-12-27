@@ -19,6 +19,7 @@ from .stocks import (
     STOCK_EVENT_IMPACTS,
     STOCK_IDS,
     STOCK_MAX_SHARES,
+    STOCK_MAX_TOTAL_SHARES,
 )
 
 AI_LEVELS: tuple[str, ...] = ("casual", "smart")
@@ -370,6 +371,10 @@ def _choose_stock_action(
         max_budget = min(int(avail), int(p.cash * cash_frac))
         if max_budget < 50:
             return None
+        total_held = sum(int(holdings.get(sid, 0)) for sid in STOCK_IDS)
+        total_room = STOCK_MAX_TOTAL_SHARES - total_held
+        if total_room <= 0:
+            return None
         best_buy = None
         best_buy_score = 0.0
         for sid in STOCK_IDS:
@@ -402,7 +407,7 @@ def _choose_stock_action(
                 score = (threshold - price) + ev_bias * 0.6
                 if score > best_buy_score:
                     best_buy_score = score
-                    best_buy = (sid, buy_p, STOCK_MAX_SHARES - cur_q)
+                    best_buy = (sid, buy_p, min(STOCK_MAX_SHARES - cur_q, total_room))
         if best_buy is not None:
             sid, buy_p, room = best_buy
             qty = min(room, max_budget // buy_p)

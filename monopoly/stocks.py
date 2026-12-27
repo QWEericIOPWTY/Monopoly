@@ -11,9 +11,10 @@ from typing import Any
 STOCK_IDS: tuple[str, ...] = ("transit", "energy", "realestate", "techfin", "gold")
 
 STOCK_INITIAL_PRICE = 100
-STOCK_MIN_PRICE = 40
-STOCK_MAX_PRICE = 250
-STOCK_MAX_SHARES = 5
+STOCK_MIN_PRICE = 50
+STOCK_MAX_PRICE = 180
+STOCK_MAX_SHARES = 3
+STOCK_MAX_TOTAL_SHARES = 8
 STOCK_BUY_SLIPPAGE = 5
 STOCK_EMERGENCY_SELL_PCT = 95
 STOCK_HISTORY_LIMIT = 8
@@ -24,8 +25,8 @@ STOCK_SHORT_TERM_ROUNDS = 2
 STOCK_SHORT_TERM_TAX_PCT = 12
 STOCK_LONG_TERM_ROUNDS = 5
 STOCK_LONG_TERM_DIV_MULT = 1.5
-STOCK_RAILROAD_DIV_BONUS = 3
-STOCK_UTILITY_DIV_BONUS = 4
+STOCK_RAILROAD_DIV_BONUS = 2
+STOCK_UTILITY_DIV_BONUS = 3
 
 STOCK_DEFS: tuple[dict[str, Any], ...] = (
     {
@@ -36,8 +37,8 @@ STOCK_DEFS: tuple[dict[str, Any], ...] = (
         "max_price": STOCK_MAX_PRICE,
         "max_shares": STOCK_MAX_SHARES,
         "base_min_pct": -6,
-        "base_max_pct": 8,
-        "dividend": 9,
+        "base_max_pct": 6,
+        "dividend": 5,
     },
     {
         "id": "energy",
@@ -46,9 +47,9 @@ STOCK_DEFS: tuple[dict[str, Any], ...] = (
         "min_price": STOCK_MIN_PRICE,
         "max_price": STOCK_MAX_PRICE,
         "max_shares": STOCK_MAX_SHARES,
-        "base_min_pct": -4,
-        "base_max_pct": 6,
-        "dividend": 10,
+        "base_min_pct": -5,
+        "base_max_pct": 5,
+        "dividend": 6,
     },
     {
         "id": "realestate",
@@ -58,8 +59,8 @@ STOCK_DEFS: tuple[dict[str, Any], ...] = (
         "max_price": STOCK_MAX_PRICE,
         "max_shares": STOCK_MAX_SHARES,
         "base_min_pct": -6,
-        "base_max_pct": 8,
-        "dividend": 6,
+        "base_max_pct": 7,
+        "dividend": 4,
     },
     {
         "id": "techfin",
@@ -68,9 +69,9 @@ STOCK_DEFS: tuple[dict[str, Any], ...] = (
         "min_price": STOCK_MIN_PRICE,
         "max_price": STOCK_MAX_PRICE,
         "max_shares": STOCK_MAX_SHARES,
-        "base_min_pct": -10,
-        "base_max_pct": 17,
-        "dividend": 6,
+        "base_min_pct": -11,
+        "base_max_pct": 12,
+        "dividend": 4,
     },
     {
         "id": "gold",
@@ -81,7 +82,7 @@ STOCK_DEFS: tuple[dict[str, Any], ...] = (
         "max_shares": STOCK_MAX_SHARES,
         "base_min_pct": -2,
         "base_max_pct": 3,
-        "dividend": 8,
+        "dividend": 5,
     },
 )
 
@@ -92,14 +93,14 @@ STOCK_EVENT_IMPACTS: dict[str, dict[str, tuple[int, int]]] = {
     "financial_crisis": {
         "transit": (-12, -6),
         "energy": (-3, 2),
-        "realestate": (-22, -14),
-        "techfin": (-26, -16),
-        "gold": (16, 24),
+        "realestate": (-20, -12),
+        "techfin": (-22, -14),
+        "gold": (10, 16),
     },
     "antitrust_audit": {
         "realestate": (-14, -8),
         "techfin": (-12, -5),
-        "gold": (6, 12),
+        "gold": (5, 10),
     },
     "wealth_tax_stimulus": {
         "techfin": (-14, -7),
@@ -111,89 +112,88 @@ STOCK_EVENT_IMPACTS: dict[str, dict[str, tuple[int, int]]] = {
         "energy": (2, 6),
     },
     "earthquake": {
-        "realestate": (-20, -12),
+        "realestate": (-18, -10),
         "transit": (-10, -4),
         "energy": (-4, 4),
-        "gold": (12, 20),
+        "gold": (10, 15),
     },
     "blizzard": {
-        "transit": (-20, -12),
-        "energy": (4, 10),
-        "gold": (5, 10),
+        "transit": (-18, -10),
+        "energy": (4, 9),
+        "gold": (4, 9),
     },
     "world_expo": {
-        "transit": (14, 22),
-        "realestate": (12, 18),
-        "gold": (-8, -3),
-    },
-    "construction_boom": {
-        "transit": (14, 22),
-        "realestate": (10, 16),
+        "transit": (10, 15),
+        "realestate": (8, 13),
         "gold": (-6, -2),
     },
+    "construction_boom": {
+        "transit": (10, 15),
+        "realestate": (8, 13),
+        "gold": (-5, -2),
+    },
     "bailout_grant": {
-        "techfin": (6, 12),
+        "techfin": (5, 10),
         "realestate": (4, 8),
     },
     "bank_foreclosure": {
         "realestate": (-14, -8),
         "techfin": (-6, -2),
-        "gold": (8, 14),
+        "gold": (6, 12),
     },
     "wall_street_dividend": {
-        "techfin": (16, 24),
-        "energy": (4, 8),
-        "gold": (-6, -2),
+        "techfin": (10, 16),
+        "energy": (3, 6),
+        "gold": (-5, -2),
     },
     "silicon_valley_angel": {
-        "techfin": (18, 28),
-        "gold": (-8, -3),
+        "techfin": (10, 16),
+        "gold": (-6, -2),
     },
     "spring_festival_rush": {
-        "transit": (18, 26),
-        "energy": (5, 10),
-        "gold": (-6, -2),
+        "transit": (10, 16),
+        "energy": (4, 8),
+        "gold": (-5, -2),
     },
     "urban_renewal": {
-        "realestate": (16, 24),
-        "transit": (8, 14),
-        "gold": (-6, -2),
+        "realestate": (10, 15),
+        "transit": (6, 10),
+        "gold": (-5, -2),
     },
     "ai_compute_boom": {
-        "techfin": (18, 26),
-        "energy": (6, 12),
-        "gold": (-6, -2),
+        "techfin": (10, 16),
+        "energy": (4, 8),
+        "gold": (-5, -2),
     },
     "tech_subsidy_china": {
-        "techfin": (18, 26),
-        "gold": (-6, -2),
+        "techfin": (10, 16),
+        "gold": (-5, -2),
     },
     "schengen_tax_free": {
-        "techfin": (14, 22),
-        "transit": (8, 14),
+        "techfin": (10, 15),
+        "transit": (6, 10),
     },
     "ecb_rate_cut": {
-        "realestate": (12, 18),
-        "energy": (4, 8),
-        "gold": (4, 10),
+        "realestate": (9, 14),
+        "energy": (3, 6),
+        "gold": (3, 7),
     },
     "oil_strike": {
-        "energy": (32, 38),
+        "energy": (18, 24),
     },
 }
 
 # Direct stock-price nudges (%) when stock/industry-relevant Chance/Community cards are drawn.
 STOCK_CARD_IMPACTS: dict[str, dict[str, int]] = {
-    "ch_dividend": {"techfin": 6},
-    "cc_stock": {"techfin": 5, "gold": 3},
-    "ch_loan": {"realestate": 6},
-    "cc_bank_error": {"techfin": -5, "gold": 4},
-    "ch_repairs": {"realestate": -6},
-    "ch_property_tax": {"realestate": -6},
-    "cc_street_repairs": {"realestate": -6},
-    "cc_property_tax": {"realestate": -6},
-    "ch_railroad": {"transit": 5},
-    "ch_railroad2": {"transit": 5},
-    "ch_reading": {"transit": 5},
-    "ch_utility": {"energy": 6},
+    "ch_dividend": {"techfin": 5},
+    "cc_stock": {"techfin": 4, "gold": 2},
+    "ch_loan": {"realestate": 5},
+    "cc_bank_error": {"techfin": -4, "gold": 3},
+    "ch_repairs": {"realestate": -5},
+    "ch_property_tax": {"realestate": -5},
+    "cc_street_repairs": {"realestate": -5},
+    "ch_railroad": {"transit": 4},
+    "ch_railroad2": {"transit": 4},
+    "ch_reading": {"transit": 4},
+    "ch_utility": {"energy": 5},
 }

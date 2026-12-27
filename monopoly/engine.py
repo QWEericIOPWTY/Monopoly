@@ -8,6 +8,7 @@ them in the currently selected language.
 from __future__ import annotations
 
 import copy
+import math
 import random
 from typing import Any
 
@@ -48,6 +49,7 @@ from .stocks import (
     STOCK_LONG_TERM_ROUNDS,
     STOCK_MAX_PRICE,
     STOCK_MAX_SHARES,
+    STOCK_MAX_TOTAL_SHARES,
     STOCK_MIN_PRICE,
     STOCK_RAILROAD_DIV_BONUS,
     STOCK_SHORT_TERM_ROUNDS,
@@ -62,8 +64,7 @@ START_HOUSES = 32
 START_HOTELS = 12
 MAX_CHAIN = 10
 PROPERTY_UPKEEP_INTERVAL = 5
-PROPERTY_UPKEEP_HOUSE = 25
-PROPERTY_UPKEEP_HOTEL = 100
+PROPERTY_UPKEEP_PCT = 15
 BANKRUPTCY_UNOWNED_COMP_PCT = 25
 BANKRUPTCY_UNOWNED_PAYOUT_CAP = 600
 
@@ -97,8 +98,8 @@ VALID_THEMES = ("us", "china", "europe")
 FREE_PARKING_POOL_CAP = 350
 TURN_ORDER_CASH_BONUS = (0, 50, 120, 200)
 HIGH_RENT_SHIELD_THRESHOLD = 300
-UTILITY_BUILD_HOUSE_COMMISSION = 25
-UTILITY_BUILD_HOTEL_COMMISSION = 50
+UTILITY_BUILD_HOUSE_PCT = 20
+UTILITY_BUILD_HOTEL_PCT = 25
 RAILROAD_TRANSFER_FEE = 50
 MAX_TRADE_RENT_FREE = 10
 
@@ -163,6 +164,13 @@ class GameError(Exception):
 def round_10(value: int) -> int:
     """Round 10% of ``value`` half-up to an integer dollar amount."""
     return (value * 10 + 50) // 100
+
+
+def round_up_5(value: int) -> int:
+    """Round a positive integer dollar amount up to the nearest multiple of $5."""
+    if value <= 0:
+        return 0
+    return ((value + 4) // 5) * 5
 
 
 class Game:
@@ -1576,17 +1584,11 @@ class Game:
             self._send_to_jail(player_idx, "card")
             return
         elif effect == "repairs":
-            houses = 0
-            hotels = 0
-            for i in PROPERTY_INDEXES:
-                st = self.props[i]
-                if st.owner != player_idx:
-                    continue
-                if st.houses == 5:
-                    hotels += 1
-                else:
-                    houses += st.houses
-            amount = houses * int(params["house"]) + hotels * int(params["hotel"])
+            houses, hotels, total_cost = self._player_building_summary(player_idx)
+            if "pct" in params:
+                amount = round_up_5(math.ceil(total_cost * int(params["pct"]) / 100.0)) if total_cost > 0 else 0
+            else:
+                amount = houses * int(params.get("house", 0)) + hotels * int(params.get("hotel", 0))
             self._emit("repairs_assessed", {"player": player_idx, "houses": houses, "hotels": hotels, "amount": amount})
             if amount > 0:
                 tokens.append({"op": "charge", "debtor": player_idx, "creditor": None,
@@ -2141,10 +2143,31 @@ class Game:
                 self.bank_houses -= 1
             self._round_buildings_delta += 2
             self._emit("house_built", {"player": actor, "space": space_idx, "houses": st.houses})
-        self._pay_utility_infra_commission(actor, is_hotel=(st.houses == 5))
+        self._pay_utility_infra_commission(
+            actor, is_hotel=(st.houses == 5), build_cost=BOARD[space_idx].house_cost
+        )
 
-    def _pay_utility_infra_commission(self, builder: int, is_hotel: bool = False) -> None:
-        per_utility = UTILITY_BUILD_HOTEL_COMMISSION if is_hotel else UTILITY_BUILD_HOUSE_COMMISSION
+    def _player_building_summary(self, player_idx: int) -> tuple[int, int, int]:
+        """Return (houses, hotels, total_build_cost) across all owned streets."""
+        houses = 0
+        hotels = 0
+        total_cost = 0
+        for i in PROPERTY_INDEXES:
+            st = self.props[i]
+            if st.owner != player_idx or st.houses <= 0:
+                continue
+            unit_cost = BOARD[i].house_cost
+            if st.houses == 5:
+                hotels += 1
+                total_cost += 5 * unit_cost
+            else:
+                houses += st.houses
+                total_cost += st.houses * unit_cost
+        return houses, hotels, total_cost
+
+    def _pay_utility_infra_commission(self, builder: int, is_hotel: bool = False, build_cost: int = 100) -> None:
+        pct = UTILITY_BUILD_HOTEL_PCT if is_hotel else UTILITY_BUILD_HOUSE_PCT
+        per_utility = max(5, round_up_5(math.ceil(build_cost * pct / 100.0)))
         payouts: dict[int, int] = {}
         for idx in GROUPS[GROUP_UTILITY]:
             st = self.props[idx]
@@ -2640,14 +2663,14 @@ class Game:
             old_price = int(st["price"])
             buyers = int(st.get("round_buyers", 0))
             pct = self.rng.randint(int(sdef["base_min_pct"]), int(sdef["base_max_pct"]))
-            # Gentle mean reversion so long games stay oscillatory instead of pinning at $250
-            if old_price >= 215:
-                pct -= 7
-            elif old_price >= 180:
-                pct -= 4
-            elif old_price <= 55:
+            # Mean reversion & bubble pullback so prices oscillate inside $50-$180
+            if old_price >= 165:
+                pct -= 10
+            elif old_price >= 145:
+                pct -= 6
+            elif old_price <= 62:
                 pct += 7
-            elif old_price <= 70:
+            elif old_price <= 75:
                 pct += 4
             if sid in ev_impacts:
                 lo, hi = ev_impacts[sid]
@@ -2660,7 +2683,7 @@ class Game:
                     crowded_stocks.append(sid)
                 pct += scaled
             if sid == "energy" and self._round_oil_strike and self._last_triggered_event_id != "oil_strike":
-                pct += 35
+                pct += 20
             new_price = int(round(old_price * (100 + pct) / 100.0))
             if sid == "realestate" and self._round_buildings_delta:
                 new_price += int(self._round_buildings_delta)
@@ -2785,17 +2808,8 @@ class Game:
             return
         charges: list[dict[str, Any]] = []
         for idx in self._alive_indexes():
-            houses = sum(
-                self.props[s].houses
-                for s in PROPERTY_INDEXES
-                if self.props[s].owner == idx and 0 < self.props[s].houses < 5
-            )
-            hotels = sum(
-                1
-                for s in PROPERTY_INDEXES
-                if self.props[s].owner == idx and self.props[s].houses == 5
-            )
-            fee = houses * PROPERTY_UPKEEP_HOUSE + hotels * PROPERTY_UPKEEP_HOTEL
+            houses, hotels, total_cost = self._player_building_summary(idx)
+            fee = round_up_5(math.ceil(total_cost * PROPERTY_UPKEEP_PCT / 100.0)) if total_cost > 0 else 0
             if fee > 0:
                 charges.append({
                     "op": "charge",
@@ -2833,6 +2847,9 @@ class Game:
         max_shares = int(STOCK_BY_ID[stock_id]["max_shares"])
         if held + raw_shares > max_shares:
             raise GameError("stock_max_shares")
+        total_held = sum(int(holdings.get(sid, 0)) for sid in STOCK_IDS)
+        if total_held + raw_shares > STOCK_MAX_TOTAL_SHARES:
+            raise GameError("stock_max_total_shares")
         unit_price = self._stock_buy_price(stock_id)
         total = unit_price * raw_shares
         p = self.players[actor]
@@ -3015,6 +3032,7 @@ class Game:
             )
             result["stock_trades_left"] = 99 if (emergency or self.phase in DECISION_PHASES) else 0
             result["stock_max_shares"] = STOCK_MAX_SHARES
+            result["stock_max_total_shares"] = STOCK_MAX_TOTAL_SHARES
             result["stock_buy_prices"] = {sid: self._stock_buy_price(sid) for sid in STOCK_IDS}
             result["stock_sell_prices"] = {sid: self._stock_sell_price(sid, emergency=emergency, actor=actor) for sid in STOCK_IDS}
             result["stock_bought_this_turn"] = list(self.stock_bought_this_turn)
@@ -3032,6 +3050,7 @@ class Game:
         else:
             result["stock_trades_left"] = 0
             result["stock_max_shares"] = STOCK_MAX_SHARES
+            result["stock_max_total_shares"] = STOCK_MAX_TOTAL_SHARES
             result["stock_buy_prices"] = {}
             result["stock_sell_prices"] = {}
             result["stock_bought_this_turn"] = []

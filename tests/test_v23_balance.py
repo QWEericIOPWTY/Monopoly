@@ -11,17 +11,17 @@ class TestV23Balance(unittest.TestCase):
     def test_periodic_property_upkeep_every_5_rounds(self):
         g = make_game(nplayers=2, mode="standard", seed=101)
         give(g, 0, (1, 3))
-        g.props[1].houses = 2  # 2 * $25 = $50
-        g.props[3].houses = 5  # 1 * $100 = $100 -> total $150
+        g.props[1].houses = 2  # $100 build cost
+        g.props[3].houses = 5  # $250 build cost -> $350 total, 15% = $52.5 -> round_up_5 = $55
         g.players[0].cash = 1000
         g.round_number = 5
         g._collect_property_upkeep()
-        self.assertEqual(g.players[0].cash, 850)
+        self.assertEqual(g.players[0].cash, 945)
         self.assertTrue(
             any(
                 ev["type"] == "property_upkeep_charged"
                 and ev["params"]["player"] == 0
-                and ev["params"]["amount"] == 150
+                and ev["params"]["amount"] == 55
                 for ev in g.events
             )
         )
@@ -70,7 +70,8 @@ class TestV23Balance(unittest.TestCase):
     def test_property_tax_cards_present_in_full_decks(self):
         g = make_game(mode="full")
         self.assertIn("ch_property_tax", g.decks["chance"])
-        self.assertIn("cc_property_tax", g.decks["community"])
+        self.assertNotIn("cc_property_tax", g.decks["community"])
+        self.assertIn("cc_street_repairs", g.decks["community"])
 
     def test_dynamic_card_scaling_positive_and_negative(self):
         g = make_game(nplayers=2, mode="standard", seed=404)
@@ -84,23 +85,23 @@ class TestV23Balance(unittest.TestCase):
         drawn = [ev for ev in g.events if ev["type"] == "card_drawn"][-1]
         self.assertEqual(drawn["params"]["amount"], 100)
 
-        # Negative card: cc_hospital = 8% of drawer net worth (min $100, max $500)
-        g.players[0].cash = 4000  # 8% = $320
+        # Negative card: cc_hospital = 5% of drawer net worth (min $60, max $300)
+        g.players[0].cash = 4000  # 5% = $200
         g.decks["community"].insert(0, "cc_hospital")
         g._exec_card({"deck": "community", "player": 0})
         g._process()
-        self.assertEqual(g.players[0].cash, 3680)
+        self.assertEqual(g.players[0].cash, 3800)
         drawn = [ev for ev in g.events if ev["type"] == "card_drawn"][-1]
-        self.assertEqual(drawn["params"]["amount"], 320)
+        self.assertEqual(drawn["params"]["amount"], 200)
 
-        # Floor check: low net worth drawer hits $100 minimum
-        g.players[1].cash = 500  # 8% = $40 -> clamped to $100
+        # Floor check: low net worth drawer hits $60 minimum
+        g.players[1].cash = 500  # 5% = $25 -> clamped to $60
         g.decks["community"].insert(0, "cc_hospital")
         g._exec_card({"deck": "community", "player": 1})
         g._process()
-        self.assertEqual(g.players[1].cash, 400)
+        self.assertEqual(g.players[1].cash, 440)
         drawn = [ev for ev in g.events if ev["type"] == "card_drawn"][-1]
-        self.assertEqual(drawn["params"]["amount"], 100)
+        self.assertEqual(drawn["params"]["amount"], 60)
 
         # Player-transfer card: ch_chairman base $40 scales with board economy
         g.players[0].cash = 3000
@@ -209,17 +210,17 @@ class TestV23Balance(unittest.TestCase):
         give(g, 1, (12, 28))     # P1 owns both utilities
         p1_before = g.players[1].cash
         g.apply_action({"type": "build", "space": 1})
-        # 2 unmortgaged utilities on other player's house build -> +$50 bank commission to P1
-        self.assertEqual(g.players[1].cash, p1_before + 50)
-        self.assertTrue(any(ev["type"] == "utility_infra_paid" and ev["params"]["amount"] == 50 for ev in g.events))
+        # 2 unmortgaged utilities on $50 house build -> 20% = $10 each -> +$20 to P1
+        self.assertEqual(g.players[1].cash, p1_before + 20)
+        self.assertTrue(any(ev["type"] == "utility_infra_paid" and ev["params"]["amount"] == 20 for ev in g.events))
 
-        # Hotel build pays $50 per utility -> +$100 for 2 utilities
+        # Hotel build on $50 brown pays 25% rounded up to $5 = $15 per utility -> +$30 for 2 utilities
         g.props[1].houses = 4
         g.props[3].houses = 4
         g.built_spaces_this_turn = []
         p1_before = g.players[1].cash
         g.apply_action({"type": "build", "space": 1})
-        self.assertEqual(g.players[1].cash, p1_before + 100)
+        self.assertEqual(g.players[1].cash, p1_before + 30)
 
         # Self-building does NOT pay commission to the builder
         give(g, 1, (6, 8, 9))
@@ -291,10 +292,10 @@ class TestV23Balance(unittest.TestCase):
         g.round_number = 5
         cash_before = g.players[0].cash
         g._pay_quarterly_stock_dividends()
-        # transit: (base 9 + 2*3) * 2 = 30; energy: (base 10 + 1*4) * 1 = 14 -> total 44, synergy = 12 + 4 = 16
-        self.assertEqual(g.players[0].cash, cash_before + 44)
+        # transit: (base 5 + 2*2) * 2 = 18; energy: (base 6 + 1*3) * 1 = 9 -> total 27, synergy = 8 + 3 = 11
+        self.assertEqual(g.players[0].cash, cash_before + 27)
         div_ev = [ev for ev in g.events if ev["type"] == "stock_dividend_paid"][-1]
-        self.assertEqual(div_ev["params"]["synergy_bonus"], 16)
+        self.assertEqual(div_ev["params"]["synergy_bonus"], 11)
 
     def test_card_direct_stock_impact(self):
         g = Game(
@@ -306,12 +307,12 @@ class TestV23Balance(unittest.TestCase):
         g.stocks["techfin"]["price"] = 100
         g.decks["chance"] = ["ch_dividend"]
         g._exec_card({"deck": "chance", "player": 0, "double": False, "depth": 0})
-        self.assertEqual(g.stocks["techfin"]["price"], 106)
+        self.assertEqual(g.stocks["techfin"]["price"], 105)
         self.assertTrue(any(
             ev["type"] == "card_stock_impact"
             and ev["params"]["stock"] == "techfin"
-            and ev["params"]["change"] == "+6%"
-            and ev["params"]["price"] == 106
+            and ev["params"]["change"] == "+5%"
+            and ev["params"]["price"] == 105
             for ev in g.events
         ))
 

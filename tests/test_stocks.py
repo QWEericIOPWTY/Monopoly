@@ -92,8 +92,8 @@ class TestStockMarket(unittest.TestCase):
         g._round_oil_strike = True
         self._finish_round(g)
         self.assertEqual(g.round_number, 2)
-        # Energy jumped strongly due to oil_strike (+35% on top of base)
-        self.assertGreaterEqual(g.stocks["energy"]["price"], 125)
+        # Energy jumped strongly due to oil_strike (+20% on top of base)
+        self.assertGreaterEqual(g.stocks["energy"]["price"], 115)
         # Realestate boosted by building activity
         self.assertGreater(g.stocks["realestate"]["price"], 110)
         for sid in STOCK_IDS:
@@ -158,21 +158,31 @@ class TestStockMarket(unittest.TestCase):
         g = self._make_stock_game(seed=23)
         g.apply_action({"type": "buy_stock", "stock": "transit", "shares": 2})
         self.assertEqual(g.stock_cost_basis[0]["transit"], 200)
-        # Round 2 at a higher price, buy 2 more -> cost basis updates accurately
+        # Round 2 at a higher price, buy 1 more (reaching 3-share per-stock cap)
         g.stocks["transit"]["price"] = 120
         g.stocks["transit"]["round_buyers"] = 0
         g.stock_trades_this_turn = 0
-        g.apply_action({"type": "buy_stock", "stock": "transit", "shares": 2})
-        self.assertEqual(g.stock_cost_basis[0]["transit"], 440)  # 200 + 240
+        g.apply_action({"type": "buy_stock", "stock": "transit", "shares": 1})
+        self.assertEqual(g.stock_cost_basis[0]["transit"], 320)  # 200 + 120
         # Advance to next turn so same-turn flip lock clears
         g.stock_bought_this_turn = []
-        # Sell 2 of 4 shares -> proportional cost basis halved to 220
-        g.apply_action({"type": "sell_stock", "stock": "transit", "shares": 2})
+        # Sell 1 of 3 shares -> proportional cost basis becomes round(320 * 2 / 3) = 213
+        g.apply_action({"type": "sell_stock", "stock": "transit", "shares": 1})
         self.assertEqual(g.stock_holdings[0]["transit"], 2)
-        self.assertEqual(g.stock_cost_basis[0]["transit"], 220)
+        self.assertEqual(g.stock_cost_basis[0]["transit"], 213)
         # Sell remaining 2 -> cost basis resets to 0
         g.apply_action({"type": "sell_stock", "stock": "transit", "shares": 2})
         self.assertEqual(g.stock_cost_basis[0]["transit"], 0)
+
+    def test_total_shares_cap_enforced(self):
+        g = self._make_stock_game(seed=29)
+        g.players[0].cash = 5000
+        g.apply_action({"type": "buy_stock", "stock": "transit", "shares": 3})
+        g.apply_action({"type": "buy_stock", "stock": "energy", "shares": 3})
+        g.apply_action({"type": "buy_stock", "stock": "gold", "shares": 2})
+        with self.assertRaises(GameError) as ctx:
+            g.apply_action({"type": "buy_stock", "stock": "techfin", "shares": 1})
+        self.assertEqual(ctx.exception.code, "stock_max_total_shares")
 
     def test_gold_counter_cyclical_and_crowded_trade_dampening(self):
         g = self._make_stock_game(seed=31, nplayers=4)
@@ -200,12 +210,12 @@ class TestStockMarket(unittest.TestCase):
         self.assertEqual(g._stock_buy_price("transit"), 100)
         g.pending_world_event = None
 
-        # Buy 2 shares of energy in round 1; at round 6 (held >= 5 rounds), dividend is x1.5 ($15/sh)
+        # Buy 2 shares of energy in round 1; at round 10 (held >= 5 rounds), dividend is x1.5 ($9/sh)
         g.apply_action({"type": "buy_stock", "stock": "energy", "shares": 2})
         g.round_number = 10  # held 9 rounds >= 5
         cash_before = g.players[0].cash
         g._pay_quarterly_stock_dividends()
-        self.assertEqual(g.players[0].cash, cash_before + 30)  # 2 * 15
+        self.assertEqual(g.players[0].cash, cash_before + 18)  # 2 * 9
 
         # Selling after >= 3 rounds has 0% short-term tax
         g.stock_bought_this_turn = []
@@ -216,38 +226,37 @@ class TestStockMarket(unittest.TestCase):
 
     def test_quarterly_dividends_normal_suspended_and_doubled(self):
         g = self._make_stock_game(seed=41)
-        g.stock_holdings[0]["energy"] = 2   # $10/sh -> $20
-        g.stock_holdings[0]["gold"] = 3     # $8/sh  -> $24 (total $44)
+        g.stock_holdings[0]["energy"] = 2   # $6/sh -> $12
+        g.stock_holdings[0]["gold"] = 3     # $5/sh -> $15 (total $27)
         g.players[0].cash = 1000
         g.round_number = 5
         g._pay_quarterly_stock_dividends()
-        self.assertEqual(g.players[0].cash, 1044)
-        self.assertTrue(any(ev["type"] == "stock_dividend_paid" and ev["params"]["amount"] == 44 for ev in g.events))
+        self.assertEqual(g.players[0].cash, 1027)
+        self.assertTrue(any(ev["type"] == "stock_dividend_paid" and ev["params"]["amount"] == 27 for ev in g.events))
 
         # Financial crisis suspends dividends at round 10
         g.round_number = 10
         g._pay_quarterly_stock_dividends(driver_event_id="financial_crisis")
-        self.assertEqual(g.players[0].cash, 1044)
+        self.assertEqual(g.players[0].cash, 1027)
         self.assertTrue(any(ev["type"] == "stock_dividend_suspended" and ev["params"]["round"] == 10 for ev in g.events))
 
-        # Wall Street Dividend doubles payout at round 15, plus 1.5x long-term holding bonus (+$132)
+        # Wall Street Dividend doubles payout at round 15, plus 1.5x long-term holding bonus (+$84)
         g.round_number = 15
         g._pay_quarterly_stock_dividends(driver_event_id="wall_street_dividend")
-        self.assertEqual(g.players[0].cash, 1176)
+        self.assertEqual(g.players[0].cash, 1111)
 
-
-        # Mean reversion keeps high prices from staying pinned at $250
-        g.stocks["techfin"]["price"] = 240
+        # Mean reversion keeps high prices from staying pinned at $180
+        g.stocks["techfin"]["price"] = 175
         g._round_buildings_delta = 10
         self._finish_round(g)
         self.assertIsNotNone(g.last_stock_driver)
         self.assertEqual(g.last_stock_driver["buildings_delta"], 10)
-        # Over 15 rounds from $240, average should pull down below $240
+        # Over 15 rounds from $175, bubble pullback pulls price below $175
         prices = []
         for _ in range(15):
             self._finish_round(g)
             prices.append(g.stocks["techfin"]["price"])
-        self.assertLess(min(prices), 240)
+        self.assertLess(min(prices), 175)
 
 
 if __name__ == "__main__":

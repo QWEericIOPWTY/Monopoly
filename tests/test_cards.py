@@ -159,17 +159,17 @@ class TestCards(unittest.TestCase):
         g.props[6].owner = 0
         g.props[6].houses = 5
         self._land_on_card(g, CHANCE_SPACE, (1, 2), "ch_repairs")
-        # 2 houses * 50 + 1 hotel * 250 = 350
-        self.assertEqual(g.players[0].cash, 1500 - 350)
+        # 2 houses ($100) + 1 hotel ($250) = $350 total build cost -> 30% = $105
+        self.assertEqual(g.players[0].cash, 1500 - 105)
 
     def test_repairs_insufficient_cash_enters_funds(self):
         g = make_game(mode="full")
         give(g, 0, (1, 3), houses=4)
         g.players[0].cash = 10
         self._land_on_card(g, CHANCE_SPACE, (1, 2), "ch_repairs")
-        # 8 houses * 50 = 400 > 10
+        # 8 houses ($400 total build cost) -> 30% = $120 > 10
         self.assertEqual(g.phase, "awaiting_funds")
-        self.assertEqual(g.available_actions()["pending"]["amount"], 400)
+        self.assertEqual(g.available_actions()["pending"]["amount"], 120)
 
     def test_simple_mode_deck_uses_only_basic_effects(self):
         from monopoly.cards import BASIC_EFFECTS, CARD_BY_ID
@@ -181,7 +181,7 @@ class TestCards(unittest.TestCase):
             self.assertIn(CARD_BY_ID[card_id]["effect"], BASIC_EFFECTS)
         full = make_game(mode="full")
         total = len(full.decks["chance"]) + len(full.decks["community"])
-        self.assertEqual(total, 34)
+        self.assertEqual(total, 33)
 
     def test_empty_deck_is_noop(self):
         g = make_game(mode="full")

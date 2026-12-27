@@ -355,7 +355,10 @@ export function buildStockMarketView(forPlayerIdx, inModal) {
   const emergency = st.phase === "awaiting_funds";
   const holdings = (st.stock_holdings && st.stock_holdings[String(viewIdx)]) || {};
   const costBasisMap = (st.stock_cost_basis && st.stock_cost_basis[String(viewIdx)]) || {};
-  const maxShares = acts.stock_max_shares || 5;
+  const maxShares = acts.stock_max_shares || 3;
+  const maxTotalShares = acts.stock_max_total_shares || 8;
+  const totalHeld = Object.values(holdings).reduce((s, v) => s + Number(v || 0), 0);
+  const totalRoom = Math.max(0, maxTotalShares - totalHeld);
   const buyPrices = acts.stock_buy_prices || {};
   const sellPrices = acts.stock_sell_prices || {};
   const actorObj = st.players[viewIdx];
@@ -394,11 +397,11 @@ export function buildStockMarketView(forPlayerIdx, inModal) {
   }
 
   const defs = (App.meta && App.meta.stocks) || [
-    { id: "transit", icon: "🚄", dividend: 9 },
-    { id: "energy", icon: "⚡", dividend: 10 },
-    { id: "realestate", icon: "🏙️", dividend: 6 },
-    { id: "techfin", icon: "💻", dividend: 6 },
-    { id: "gold", icon: "🪙", dividend: 8 },
+    { id: "transit", icon: "🚄", dividend: 5 },
+    { id: "energy", icon: "⚡", dividend: 6 },
+    { id: "realestate", icon: "🏙️", dividend: 4 },
+    { id: "techfin", icon: "💻", dividend: 4 },
+    { id: "gold", icon: "🪙", dividend: 5 },
   ];
   const boughtThisTurn = new Set(Array.isArray(acts.stock_bought_this_turn) ? acts.stock_bought_this_turn : []);
   const forecastBullish = new Set(Array.isArray(acts.stock_forecast_bullish) ? acts.stock_forecast_bullish : []);
@@ -423,9 +426,9 @@ export function buildStockMarketView(forPlayerIdx, inModal) {
     const shortTermCnt = viewingActor ? Number(shortTermMap[sid] || 0) : 0;
     const longTermCnt = viewingActor ? Number(longTermMap[sid] || 0) : 0;
 
-    const canBuyThis = canActMe && Boolean(acts.can_buy_stock) && held < maxShares && cash >= buyPrice;
+    const canBuyThis = canActMe && Boolean(acts.can_buy_stock) && held < maxShares && totalRoom > 0 && cash >= buyPrice;
     const canSellThis = canActMe && Boolean(acts.can_sell_stock) && held > 0 && !isLockedTurn;
-    const maxBuyable = buyPrice > 0 ? Math.min(maxShares - held, Math.floor(cash / buyPrice)) : 0;
+    const maxBuyable = buyPrice > 0 ? Math.min(maxShares - held, totalRoom, Math.floor(cash / buyPrice)) : 0;
     const totalCost = Number(costBasisMap[sid] || 0);
     let pnlNode = null;
     if (held > 0 && totalCost > 0) {

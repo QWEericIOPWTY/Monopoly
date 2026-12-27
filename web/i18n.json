@@ -367,9 +367,9 @@
       "ru": "🚄 Экспресс-пересадка"
     },
     "perk_railroad_desc": {
-      "zh": "停在自家未抵押车站时，可花 $50 直达另一自家未抵押车站（每回合限 1 次，不领起点工资）。\n股市协同：每座未抵押车站使交通股季度分红额外 +$3/股。",
-      "en": "On your unmortgaged station, pay $50 to warp to another owned unmortgaged station (once per turn, no GO bonus).\nStock synergy: each unmortgaged station adds +$3/share to Transit quarterly dividends.",
-      "ru": "На своей незаложенной станции заплатите $50, чтобы переехать на другую свою станцию (1 раз за ход, без бонуса Старта).\nСинергия биржи: каждая станция даёт +$3/акц. к дивидендам транспорта."
+      "zh": "停在自家未抵押车站时，可花 $50 直达另一自家未抵押车站（每回合限 1 次，不领起点工资）。\n股市协同：每座未抵押车站使交通股季度分红额外 +$2/股。",
+      "en": "On your unmortgaged station, pay $50 to warp to another owned unmortgaged station (once per turn, no GO bonus).\nStock synergy: each unmortgaged station adds +$2/share to Transit quarterly dividends.",
+      "ru": "На своей незаложенной станции заплатите $50, чтобы переехать на другую свою станцию (1 раз за ход, без бонуса Старта).\nСинергия биржи: каждая станция даёт +$2/акц. к дивидендам транспорта."
     },
     "rent_utility": {
       "zh": "公用事业租金：拥有 1 家为 4× 骰点，拥有 2 家为 10× 骰点",
@@ -382,9 +382,9 @@
       "ru": "⚡ Инфраструктурный бонус"
     },
     "perk_utility_desc": {
-      "zh": "其他玩家每次建房，每座未抵押水电厂获银行补贴 $25；建酒店获 $50。\n股市协同：每座未抵押水电厂使能源股季度分红额外 +$4/股。",
-      "en": "Whenever another player builds, each unmortgaged utility earns a bank bonus: $25 per house, $50 per hotel.\nStock synergy: each unmortgaged utility adds +$4/share to Energy quarterly dividends.",
-      "ru": "Когда другой игрок строит, каждое незаложенное предприятие получает от банка $25 за дом или $50 за отель.\nСинергия биржи: каждое предприятие даёт +$4/акц. к дивидендам энергетики."
+      "zh": "其他玩家每次建房，每座未抵押水电厂获本次建房造价 20% 的银行补贴（建酒店为 25%）。\n股市协同：每座未抵押水电厂使能源股季度分红额外 +$3/股。",
+      "en": "Whenever another player builds, each unmortgaged utility earns a bank bonus of 20% of the build cost (25% for a hotel).\nStock synergy: each unmortgaged utility adds +$3/share to Energy quarterly dividends.",
+      "ru": "Когда другой игрок строит, каждое незаложенное предприятие получает от банка 20% от стоимости постройки (25% за отель).\nСинергия биржи: каждое предприятие даёт +$3/акц. к дивидендам энергетики."
     },
     "house_cost": {
       "zh": "每级建筑造价",
@@ -1747,9 +1747,9 @@
       "ru": "Свободная торговля в ход (без перепродажи в тот же ход)"
     },
     "stock_rules_banner": {
-      "zh": "自由交易不限次数 · 同股当回合禁卖 · 2 轮内短线卖出收 12% 税 · 持满 5 轮分红 ×1.5",
-      "en": "Unlimited trades/turn · No same-turn flip · 12% short-term tax (≤2 rounds) · ×1.5 div after 5 rounds",
-      "ru": "Без лимита сделок · Без перепродажи в тот же ход · Налог 12% (≤2 раунда) · ×1.5 див. от 5 раундов"
+      "zh": "单股限 3 股 · 总仓限 8 股 · 同股当回合禁卖 · 2 轮内卖出收 12% 短线税 · 持满 5 轮分红 ×1.5",
+      "en": "Max 3/stock · 8 total · No same-turn sell · 12% short-term tax (<=2 rounds) · 1.5x dividend (5+ rounds)",
+      "ru": "Макс. 3/сектор · 8 всего · Без продажи в тот же ход · Налог 12% (<=2 р.) · Дивиденды ×1.5 (5+ р.)"
     },
     "stock_forecast_premium_tip": {
       "zh": "利好预警溢价 +12%",
@@ -1852,9 +1852,9 @@
       "ru": "Каждую улицу можно улучшать не более 1 раза за ход"
     },
     "error_stock_max_shares": {
-      "zh": "单只股票最多持有 5 股",
-      "en": "Maximum 5 shares per stock",
-      "ru": "Максимум 5 акций одного сектора"
+      "zh": "单只股票最多持有 3 股",
+      "en": "Maximum 3 shares per stock",
+      "ru": "Максимум 3 акций одного сектора"
     },
     "error_insufficient_shares": {
       "zh": "持仓股数不足",
@@ -2105,6 +2105,11 @@
       "zh": "清仓 ×{n}",
       "en": "Sell All ×{n}",
       "ru": "Всё ×{n}"
+    },
+    "error_stock_max_total_shares": {
+      "zh": "全部股票总持仓最多 8 股",
+      "en": "Maximum 8 total shares across all stocks",
+      "ru": "Максимум 8 акций суммарно по всем секторам"
     }
   },
   "spaces": {
@@ -2413,14 +2418,14 @@
       "ru": "Отправляйтесь в тюрьму. Не проходите старт и не получайте $200"
     },
     "ch_repairs": {
-      "zh": "名下房产大修：每栋房屋 $50，每座酒店 $250",
-      "en": "Make general repairs on all your property: $50 per house, $250 per hotel",
-      "ru": "Общий ремонт имущества: $50 за каждый дом, $250 за каждый отель"
+      "zh": "名下房产大修：按建筑总造价的 30% 缴纳维修费",
+      "en": "Make general repairs on all your property: pay 30% of total building cost",
+      "ru": "Общий ремонт имущества: заплатите 30% от общей стоимости построек"
     },
     "ch_property_tax": {
-      "zh": "房产特别税：每栋房屋 $50，每座酒店 $250",
-      "en": "Special property tax: $50 per house, $250 per hotel",
-      "ru": "Спецналог на недвижимость: $50 за дом, $250 за отель"
+      "zh": "房产特别税：按建筑总造价的 30% 缴纳房产税",
+      "en": "Special property tax: pay 30% of total building cost",
+      "ru": "Спецналог на недвижимость: заплатите 30% от общей стоимости построек"
     },
     "ch_speeding": {
       "zh": "超速罚款 ${amount}",
@@ -2513,14 +2518,9 @@
       "ru": "Получите гонорар за консультацию ${amount}"
     },
     "cc_street_repairs": {
-      "zh": "街道维修：每栋房屋 $50，每座酒店 $250",
-      "en": "You are assessed for street repairs: $50 per house, $250 per hotel",
-      "ru": "Ремонт улиц: $50 за каждый дом, $250 за каждый отель"
-    },
-    "cc_property_tax": {
-      "zh": "市政房屋税：每栋房屋 $50，每座酒店 $250",
-      "en": "Municipal property tax: $50 per house, $250 per hotel",
-      "ru": "Муниципальный налог на жильё: $50 за дом, $250 за отель"
+      "zh": "街道维修：按建筑总造价的 30% 缴纳维修费",
+      "en": "You are assessed for street repairs: pay 30% of total building cost",
+      "ru": "Ремонт улиц: заплатите 30% от общей стоимости построек"
     },
     "cc_beauty": {
       "zh": "你在选美比赛中获得二等奖，领取 ${amount}",

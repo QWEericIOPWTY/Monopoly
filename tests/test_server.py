@@ -101,7 +101,7 @@ class TestServer(unittest.TestCase):
         self.assertEqual(len(meta["spaces"]), 40)
         self.assertEqual(len(meta["property_indexes"]), 28)
         self.assertEqual(len(meta["chance_cards"]), 17)
-        self.assertEqual(len(meta["community_cards"]), 17)
+        self.assertEqual(len(meta["community_cards"]), 16)
         self.assertEqual(meta["constants"]["pass_go"], 200)
         self.assertIn("standard", meta["mode_features"])
         self.assertEqual(meta["mode_features"]["full"]["unmortgage_interest"], True)
