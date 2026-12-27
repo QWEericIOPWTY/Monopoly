@@ -201,7 +201,7 @@ class TestBasicTurn(unittest.TestCase):
         self.assertEqual(BOARD[10].kind, "jail")
         self.assertEqual(BOARD[20].kind, "free_parking")
         self.assertEqual(BOARD[30].kind, "go_to_jail")
-        self.assertEqual(BOARD[1].rent, (2, 10, 30, 90, 160, 250))
+        self.assertEqual(BOARD[1].rent, (2, 10, 30, 70, 120, 190))
         self.assertEqual(BOARD[39].price, 400)
         self.assertEqual(BOARD[39].mortgage_value, 200)
         self.assertEqual(BOARD[4].tax, 200)

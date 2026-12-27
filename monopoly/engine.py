@@ -1300,7 +1300,7 @@ class Game:
 
     def _calc_space_tax(self, player_idx: int, kind: str) -> int:
         """Progressive space tax: exempts early/trailing players and scales for leaders."""
-        nw = self.net_worth(player_idx)
+        nw = self._net_worth(player_idx)
         if kind == "income_tax":
             if nw <= self.starting_cash:
                 return 0
@@ -1308,7 +1308,7 @@ class Game:
             return min(400, self._round_to_10(raw))
         # luxury_tax
         alive = [p.index for p in self.players if p.alive]
-        avg_nw = sum(self.net_worth(i) for i in alive) / max(1, len(alive))
+        avg_nw = sum(self._net_worth(i) for i in alive) / max(1, len(alive))
         houses = 0
         hotels = 0
         for st in self.props.values():
@@ -1430,8 +1430,8 @@ class Game:
                 })
         elif sp.kind == "free_parking":
             if self.house_rules["free_parking_jackpot"] and self.free_parking_pool > 0:
-                alive_nws = [self.net_worth(p.index) for p in self.players if p.alive]
-                my_nw = self.net_worth(player_idx)
+                alive_nws = [self._net_worth(p.index) for p in self.players if p.alive]
+                my_nw = self._net_worth(player_idx)
                 is_leader = bool(alive_nws) and my_nw >= max(alive_nws) and min(alive_nws) < max(alive_nws)
                 if is_leader and self.free_parking_pool >= 20:
                     jackpot = min(self.free_parking_pool, max(10, self._round_to_10(self.free_parking_pool / 2.0)))

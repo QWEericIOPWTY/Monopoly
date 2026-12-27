@@ -38,8 +38,9 @@ class TestBankruptcy(unittest.TestCase):
         g = make_game(nplayers=3)
         give(g, 0, (1, 39), mortgaged=True)
         g.players[0].cash = 10
-        g.players[0].position = 0
-        set_dice(g, (1, 3))  # 0 + 4 = 4 income tax $200
+        g.players[0].position = 4
+        g.decks["chance"].insert(0, "ch_speeding")  # $40 fine to bank > $10 cash
+        set_dice(g, (1, 2))  # 4 + 3 = 7 chance
         g.apply_action({"type": "roll"})
         self.assertEqual(g.phase, "awaiting_funds")
         g.apply_action({"type": "declare_bankruptcy"})
@@ -116,8 +117,8 @@ class TestBankruptcy(unittest.TestCase):
         g.current = 1
         g.phase = "awaiting_roll"
         g.players[1].cash = 10
-        g.players[1].position = 35
-        set_dice(g, *BANKRUPT_DICE) if False else set_dice(g, BANKRUPT_DICE)
+        g.players[1].position = 36
+        set_dice(g, BANKRUPT_DICE)
         g.apply_action({"type": "roll"})
         self.assertEqual(g.phase, "awaiting_funds")
         g.apply_action({"type": "declare_bankruptcy"})

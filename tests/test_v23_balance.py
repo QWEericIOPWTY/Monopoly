@@ -78,7 +78,8 @@ class TestV23Balance(unittest.TestCase):
         g.players[0].cash = 3000
         g.players[1].cash = 3000
         g.decks["chance"].insert(0, "ch_dividend")  # base $50 -> $100 at 2.0x
-        g._exec_draw_card({"deck": "chance", "player": 0})
+        g._exec_card({"deck": "chance", "player": 0})
+        g._process()
         self.assertEqual(g.players[0].cash, 3100)
         drawn = [ev for ev in g.events if ev["type"] == "card_drawn"][-1]
         self.assertEqual(drawn["params"]["amount"], 100)
@@ -86,7 +87,8 @@ class TestV23Balance(unittest.TestCase):
         # Negative card: cc_hospital = 8% of drawer net worth (min $100, max $500)
         g.players[0].cash = 4000  # 8% = $320
         g.decks["community"].insert(0, "cc_hospital")
-        g._exec_draw_card({"deck": "community", "player": 0})
+        g._exec_card({"deck": "community", "player": 0})
+        g._process()
         self.assertEqual(g.players[0].cash, 3680)
         drawn = [ev for ev in g.events if ev["type"] == "card_drawn"][-1]
         self.assertEqual(drawn["params"]["amount"], 320)
@@ -94,7 +96,8 @@ class TestV23Balance(unittest.TestCase):
         # Floor check: low net worth drawer hits $100 minimum
         g.players[1].cash = 500  # 8% = $40 -> clamped to $100
         g.decks["community"].insert(0, "cc_hospital")
-        g._exec_draw_card({"deck": "community", "player": 1})
+        g._exec_card({"deck": "community", "player": 1})
+        g._process()
         self.assertEqual(g.players[1].cash, 400)
         drawn = [ev for ev in g.events if ev["type"] == "card_drawn"][-1]
         self.assertEqual(drawn["params"]["amount"], 100)
@@ -103,7 +106,8 @@ class TestV23Balance(unittest.TestCase):
         g.players[0].cash = 3000
         g.players[1].cash = 3000  # avg = 3000 -> 2.0x -> $80 each
         g.decks["chance"].insert(0, "ch_chairman")
-        g._exec_draw_card({"deck": "chance", "player": 0})
+        g._exec_card({"deck": "chance", "player": 0})
+        g._process()
         self.assertEqual(g.players[0].cash, 2920)
         self.assertEqual(g.players[1].cash, 3080)
         drawn = [ev for ev in g.events if ev["type"] == "card_drawn"][-1]
