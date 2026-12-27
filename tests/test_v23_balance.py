@@ -275,7 +275,12 @@ class TestV23Balance(unittest.TestCase):
         self.assertTrue(any(ev["type"] == "rent_free_pass_used" and ev["params"]["remaining"] == 1 for ev in g2.events))
 
     def test_asset_stock_dividend_synergy(self):
-        g = make_game(nplayers=2, mode="standard", seed=1111, house_rules={"stock_market": True})
+        g = Game(
+            players=[{"name": "P1"}, {"name": "P2"}],
+            mode="standard",
+            house_rules={"stock_market": True},
+            rng=random.Random(1111),
+        )
         # P0 owns 2 unmortgaged railroads (5, 15) + 1 mortgaged railroad (25), and 1 unmortgaged utility (12)
         give(g, 0, (5, 15, 25, 12))
         g.props[25].mortgaged = True
@@ -292,11 +297,16 @@ class TestV23Balance(unittest.TestCase):
         self.assertEqual(div_ev["params"]["synergy_bonus"], 16)
 
     def test_card_direct_stock_impact(self):
-        g = make_game(nplayers=2, mode="standard", seed=1212, house_rules={"stock_market": True, "rank_balance": False})
-        g.stock_market["techfin"]["price"] = 100
+        g = Game(
+            players=[{"name": "P1"}, {"name": "P2"}],
+            mode="standard",
+            house_rules={"stock_market": True, "rank_balance": False},
+            rng=random.Random(1212),
+        )
+        g.stocks["techfin"]["price"] = 100
         g.decks["chance"] = ["ch_dividend"]
         g._exec_card({"deck": "chance", "player": 0, "double": False, "depth": 0})
-        self.assertEqual(g.stock_market["techfin"]["price"], 106)
+        self.assertEqual(g.stocks["techfin"]["price"], 106)
         self.assertTrue(any(
             ev["type"] == "card_stock_impact"
             and ev["params"]["stock"] == "techfin"
@@ -306,7 +316,12 @@ class TestV23Balance(unittest.TestCase):
         ))
 
         # No-op when stock market is disabled
-        g_off = make_game(nplayers=2, mode="standard", seed=1213, house_rules={"stock_market": False, "rank_balance": False})
+        g_off = Game(
+            players=[{"name": "P1"}, {"name": "P2"}],
+            mode="standard",
+            house_rules={"stock_market": False, "rank_balance": False},
+            rng=random.Random(1213),
+        )
         g_off.decks["chance"] = ["ch_dividend"]
         g_off._exec_card({"deck": "chance", "player": 0, "double": False, "depth": 0})
         self.assertFalse(any(ev["type"] == "card_stock_impact" for ev in g_off.events))

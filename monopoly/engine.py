@@ -2696,7 +2696,7 @@ class Game:
         if not impacts:
             return
         for sid, pct in impacts.items():
-            st = self.stock_market.get(sid)
+            st = self.stocks.get(sid)
             sdef = STOCK_BY_ID.get(sid)
             if not st or not sdef:
                 continue

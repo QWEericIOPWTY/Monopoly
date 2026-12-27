@@ -678,9 +678,17 @@ export function openPropertyModal(index) {
     }
     body.append(table);
   } else if (sp.kind === "railroad") {
-    body.append(el("p", { class: "small", text: t("ui", "rent_railroad") }));
+    body.append(el("div", { class: "prop-rule-line", text: t("ui", "rent_railroad") }));
+    body.append(el("div", { class: "prop-perk-box" }, [
+      el("div", { class: "prop-perk-title", text: t("ui", "perk_railroad_title") }),
+      el("div", { class: "prop-perk-desc", text: t("ui", "perk_railroad_desc") }),
+    ]));
   } else if (sp.kind === "utility") {
-    body.append(el("p", { class: "small", text: t("ui", "rent_utility") }));
+    body.append(el("div", { class: "prop-rule-line", text: t("ui", "rent_utility") }));
+    body.append(el("div", { class: "prop-perk-box" }, [
+      el("div", { class: "prop-perk-title", text: t("ui", "perk_utility_title") }),
+      el("div", { class: "prop-perk-desc", text: t("ui", "perk_utility_desc") }),
+    ]));
   } else if (sp.tax) {
     body.append(el("p", { class: "small", text: "$" + sp.tax }));
   }
