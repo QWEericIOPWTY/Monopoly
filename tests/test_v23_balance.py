@@ -109,6 +109,96 @@ class TestV23Balance(unittest.TestCase):
         drawn = [ev for ev in g.events if ev["type"] == "card_drawn"][-1]
         self.assertEqual(drawn["params"]["amount"], 80)
 
+    def test_progressive_taxes_and_capped_free_parking_tilt(self):
+        g = Game(
+            players=[{"name": "A"}, {"name": "B"}],
+            mode="standard",
+            rng=random.Random(505),
+            house_rules={"free_parking_jackpot": True},
+        )
+        # Income tax cap at $400 when net worth is very high ($8000)
+        g.players[0].cash = 8000
+        g.players[1].cash = 1000
+        self.assertEqual(g._calc_space_tax(0, "income_tax"), 400)
+        self.assertEqual(g._calc_space_tax(1, "income_tax"), 0)
+
+        # Luxury tax exempt for trailing player with no buildings, charged for leader
+        self.assertEqual(g._calc_space_tax(1, "luxury_tax"), 0)
+        self.assertEqual(g._calc_space_tax(0, "luxury_tax"), 420)  # (8000 - 4500)*0.12 = 420
+
+        # Pool caps at $350 even when $400 tax is paid
+        g.players[0].position = 0
+        set_dice(g, (1, 3))
+        g.apply_action({"type": "roll"})
+        self.assertEqual(g.free_parking_pool, 350)
+
+        # Leader (P0) landing on Free Parking takes half ($180), leaving $170
+        g.apply_action({"type": "end_turn"})
+        set_dice(g, (1, 2))
+        g.apply_action({"type": "roll"})  # P1 moves 0 -> 3 (unowned street)
+        g.apply_action({"type": "skip_buy"})
+        g.apply_action({"type": "end_turn"})
+        g.players[0].position = 16
+        pool_before = g.free_parking_pool
+        cash_before = g.players[0].cash
+        set_dice(g, (1, 3))
+        g.apply_action({"type": "roll"})
+        expected_half = int(round((pool_before / 2.0) / 10.0)) * 10
+        self.assertEqual(g.players[0].cash, cash_before + expected_half)
+        self.assertEqual(g.free_parking_pool, pool_before - expected_half)
+        self.assertTrue(any(ev["type"] == "free_parking_jackpot_half" for ev in g.events))
+
+    def test_turn_order_bonus_and_early_auction_mutual_exclusion(self):
+        # With roll_for_order=True and early_auction=False, players get (0, +50, +120, +200)
+        g = Game(
+            players=[{"name": "A"}, {"name": "B"}, {"name": "C"}, {"name": "D"}],
+            mode="standard",
+            rng=random.Random(606),
+            roll_for_order=True,
+        )
+        self.assertEqual([p.cash for p in g.players], [1500, 1550, 1620, 1700])
+        self.assertEqual(sum(1 for ev in g.events if ev["type"] == "turn_order_bonus"), 3)
+
+        # With early_auction=True, all players start with equal cash AND rounds 1-2 open auction immediately
+        g2 = Game(
+            players=[{"name": "A"}, {"name": "B"}, {"name": "C"}, {"name": "D"}],
+            mode="standard",
+            rng=random.Random(606),
+            roll_for_order=True,
+            house_rules={"early_auction": True},
+        )
+        self.assertEqual([p.cash for p in g2.players], [1500, 1500, 1500, 1500])
+        set_dice(g2, (1, 2))  # land on space 3 (unowned street) in round 1
+        g2.apply_action({"type": "roll"})
+        self.assertEqual(g2.phase, "awaiting_auction")
+        self.assertEqual(g2.auction["space"], 3)
+        self.assertEqual(g2.auction["current_bidder"], 0)
+
+    def test_high_rent_shield_grants_and_discounts_next_developed_hit(self):
+        g = make_game(nplayers=2, mode="standard", seed=707)
+        give(g, 1, (16, 18, 19), houses=3)  # Orange 3h = $420 (flattened from $550)
+        g.players[0].cash = 2000
+        g.players[0].position = 13
+        set_dice(g, (1, 2))  # land on 16 -> pays $420 >= $300 -> gains shield until round 2
+        g.apply_action({"type": "roll"})
+        self.assertEqual(g.players[0].cash, 1580)
+        self.assertEqual(g.players[0].rent_shield_until_round, 2)
+        self.assertTrue(any(ev["type"] == "rent_shield_granted" for ev in g.events))
+
+        # Next hit on developed property (space 18, 3h = $420) gets 40% off -> $250
+        g.apply_action({"type": "end_turn"})
+        set_dice(g, (1, 2))
+        g.apply_action({"type": "roll"})  # P1 moves
+        g.apply_action({"type": "skip_buy"})
+        g.apply_action({"type": "end_turn"})
+        self.assertEqual(g.round_number, 2)
+        g.players[0].position = 15
+        set_dice(g, (1, 2))  # land on 18 -> $420 * 0.6 = $252 -> $250
+        g.apply_action({"type": "roll"})
+        self.assertEqual(g.players[0].cash, 1580 - 250)
+        self.assertEqual(g.players[0].rent_shield_until_round, 0)
+        self.assertTrue(any(ev["type"] == "rent_shield_triggered" and ev["params"]["amount"] == 250 for ev in g.events))
+
 
 if __name__ == "__main__":
     unittest.main()

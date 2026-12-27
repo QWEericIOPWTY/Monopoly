@@ -91,8 +91,13 @@ MODE_FEATURES: dict[str, dict[str, bool]] = {
 
 VALID_THEMES = ("us", "china", "europe")
 
+FREE_PARKING_POOL_CAP = 350
+TURN_ORDER_CASH_BONUS = (0, 50, 120, 200)
+HIGH_RENT_SHIELD_THRESHOLD = 300
+
 DEFAULT_HOUSE_RULES: dict[str, bool] = {
     "auctions": False,
+    "early_auction": False,
     "free_parking_jackpot": False,
     "double_go": False,
     "quick_start": False,
@@ -284,12 +289,22 @@ class Game:
                     self.props[idx].owner = p.index
                     self._emit("quick_start_dealt", {"player": p.index, "space": idx})
 
+        turn_bonuses: list[tuple[int, int]] = []
+        if roll_for_order and not self.house_rules["early_auction"]:
+            for i, p in enumerate(self.players):
+                bonus = TURN_ORDER_CASH_BONUS[i] if i < len(TURN_ORDER_CASH_BONUS) else TURN_ORDER_CASH_BONUS[-1]
+                if bonus > 0:
+                    p.cash += bonus
+                    turn_bonuses.append((p.index, bonus))
+
         self._record_net_worth_snapshot(0)
         if self.order_rolls:
             self._emit("turn_order_rolled", {
                 "order": " → ".join(p.name for p in self.players),
                 "rounds": self.order_rolls,
             })
+        for pidx, bonus in turn_bonuses:
+            self._emit("turn_order_bonus", {"player": pidx, "amount": bonus})
         self._emit("round_start", {"round": 1})
         self._begin_turn()
 
@@ -1276,6 +1291,31 @@ class Game:
         self._emit("move", {"player": self.current, "from": old, "to": p.position})
         self.continuations.insert(0, {"op": "land", "space": p.position, "double": tok.get("double", False), "depth": 0})
 
+    def _calc_space_tax(self, player_idx: int, kind: str) -> int:
+        """Progressive space tax: exempts early/trailing players and scales for leaders."""
+        nw = self.net_worth(player_idx)
+        if kind == "income_tax":
+            if nw <= self.starting_cash:
+                return 0
+            raw = (nw - self.starting_cash) * 0.10
+            return min(400, self._round_to_10(raw))
+        # luxury_tax
+        alive = [p.index for p in self.players if p.alive]
+        avg_nw = sum(self.net_worth(i) for i in alive) / max(1, len(alive))
+        houses = 0
+        hotels = 0
+        for st in self.props.values():
+            if st.owner == player_idx and st.houses > 0:
+                if st.houses == 5:
+                    hotels += 1
+                else:
+                    houses += st.houses
+        if nw <= avg_nw and houses == 0 and hotels == 0:
+            return 0
+        excess = max(0.0, nw - avg_nw)
+        raw = excess * 0.12 + houses * 25 + hotels * 80
+        return max(60, min(450, self._round_to_10(raw)))
+
     def _exec_land(self, tok: dict[str, Any]) -> None:
         space_idx = tok["space"]
         sp = BOARD[space_idx]
@@ -1291,6 +1331,24 @@ class Game:
             if st.owner is None:
                 tokens.append({"op": "finish_landing", "double": double})
                 self.continuations[0:0] = tokens
+                if self.house_rules["early_auction"] and self.round_number <= 2:
+                    n = len(self.players)
+                    eligible = [
+                        (player_idx + step) % n
+                        for step in range(n)
+                        if self.players[(player_idx + step) % n].alive
+                    ]
+                    if len(eligible) >= 2:
+                        self.auction = {
+                            "space": space_idx,
+                            "current_bid": 0,
+                            "highest_bidder": None,
+                            "active_bidders": eligible,
+                            "current_bidder": eligible[0],
+                        }
+                        self.phase = "awaiting_auction"
+                        self._emit("auction_started", {"space": space_idx})
+                        return
                 self.buy_space = space_idx
                 self.phase = "awaiting_buy"
                 return
@@ -1314,20 +1372,36 @@ class Game:
                 else:
                     amount = self._compute_rent(space_idx, st.owner, mult=mult)
                     if amount > 0:
+                        shielded = False
+                        if player.rent_shield_until_round >= self.round_number and st.houses > 0:
+                            original = amount
+                            amount = max(10, self._round_to_10(amount * 0.6))
+                            player.rent_shield_until_round = 0
+                            shielded = True
+                            self._emit("rent_shield_triggered", {
+                                "player": player_idx, "space": space_idx,
+                                "original": original, "amount": amount,
+                            })
                         tokens.append({
                             "op": "charge", "debtor": player_idx, "creditor": st.owner,
                             "amount": amount, "kind": "rent", "space": space_idx,
+                            "shielded": shielded,
                         })
         elif sp.kind in ("income_tax", "luxury_tax"):
             if self._active_event_id() == "schengen_tax_free":
                 player.cash += 80
                 self._emit("world_event_payout", {"player": player_idx, "amount": 80, "event_id": "schengen_tax_free"})
             else:
-                tokens.append({
-                    "op": "charge", "debtor": player_idx, "creditor": None,
-                    "amount": sp.tax, "kind": "tax",
-                    "tax": "income" if sp.kind == "income_tax" else "luxury",
-                })
+                tax_kind = "income" if sp.kind == "income_tax" else "luxury"
+                tax_amount = self._calc_space_tax(player_idx, sp.kind)
+                if tax_amount <= 0:
+                    self._emit("tax_exempt", {"player": player_idx, "tax": tax_kind})
+                else:
+                    tokens.append({
+                        "op": "charge", "debtor": player_idx, "creditor": None,
+                        "amount": tax_amount, "kind": "tax",
+                        "tax": tax_kind,
+                    })
         elif sp.kind == "go_to_jail":
             self._send_to_jail(player_idx, "space")
             return
@@ -1339,10 +1413,21 @@ class Game:
                 })
         elif sp.kind == "free_parking":
             if self.house_rules["free_parking_jackpot"] and self.free_parking_pool > 0:
-                jackpot = self.free_parking_pool
-                self.free_parking_pool = 0
-                player.cash += jackpot
-                self._emit("free_parking_jackpot", {"player": player_idx, "amount": jackpot})
+                alive_nws = [self.net_worth(p.index) for p in self.players if p.alive]
+                my_nw = self.net_worth(player_idx)
+                is_leader = bool(alive_nws) and my_nw >= max(alive_nws) and min(alive_nws) < max(alive_nws)
+                if is_leader and self.free_parking_pool >= 20:
+                    jackpot = min(self.free_parking_pool, max(10, self._round_to_10(self.free_parking_pool / 2.0)))
+                    self.free_parking_pool -= jackpot
+                    player.cash += jackpot
+                    self._emit("free_parking_jackpot_half", {
+                        "player": player_idx, "amount": jackpot, "remaining": self.free_parking_pool,
+                    })
+                else:
+                    jackpot = self.free_parking_pool
+                    self.free_parking_pool = 0
+                    player.cash += jackpot
+                    self._emit("free_parking_jackpot", {"player": player_idx, "amount": jackpot})
         # go / jail (visiting): nothing else happens
 
         tokens.append({"op": "finish_landing", "double": double})
@@ -1524,13 +1609,17 @@ class Game:
                 self._emit("rent_paid", {
                     "from": debtor_idx, "to": creditor, "amount": amount, "space": tok.get("space"),
                 })
+                if not tok.get("shielded") and amount >= HIGH_RENT_SHIELD_THRESHOLD:
+                    debtor.rent_shield_until_round = self.round_number + 1
+                    self._emit("rent_shield_granted", {"player": debtor_idx, "amount": amount})
             elif kind == "collect":
                 self._emit("collect_paid", {"from": debtor_idx, "to": creditor, "amount": amount})
             else:
                 self._emit("money_paid", {"player": debtor_idx, "amount": amount})
         else:
             if self.house_rules["free_parking_jackpot"] and creditor is None:
-                self.free_parking_pool += (amount // 2) if tok.get("free_parking_half") else amount
+                added = (amount // 2) if tok.get("free_parking_half") else amount
+                self.free_parking_pool = min(FREE_PARKING_POOL_CAP, self.free_parking_pool + added)
             if kind == "tax":
                 self._emit("tax_paid", {"player": debtor_idx, "amount": amount, "tax": tok.get("tax", "income")})
             elif kind == "bail":

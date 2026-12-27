@@ -756,10 +756,15 @@
       "en": "Auction unbought properties",
       "ru": "Аукцион при отказе от покупки"
     },
+    "rule_early_auction": {
+      "zh": "前两圈全员竞拍（取消后手贴水）",
+      "en": "Rounds 1–2 Open Auctions (equal starting cash)",
+      "ru": "Открытые аукционы в раундах 1–2 (равный старт)"
+    },
     "rule_free_parking": {
-      "zh": "免费停车奖池（罚款累计）",
-      "en": "Free Parking jackpot",
-      "ru": "Джекпот на Бесплатной парковке"
+      "zh": "免费停车奖池（上限 $350，领跑减半）",
+      "en": "Free Parking jackpot ($350 cap, leader half)",
+      "ru": "Джекпот Бесплатной парковки (лимит $350, лидеру половина)"
     },
     "rule_double_go": {
       "zh": "精准落起点得 $300",
@@ -2549,6 +2554,26 @@
       "en": "{player} pays ${amount} {tax}",
       "ru": "{player} платит ${amount} ({tax})"
     },
+    "tax_exempt": {
+      "zh": "{player} 踩到{tax}，未达起征线免税",
+      "en": "{player} landed on {tax} — exempt (below threshold)",
+      "ru": "{player} на клетке {tax} — освобождение от налога"
+    },
+    "turn_order_bonus": {
+      "zh": "后手顺位贴水：{player} 获得额外启动资金 +${amount}",
+      "en": "Turn-order handicap: {player} receives +${amount} starting cash",
+      "ru": "Компенсация порядка хода: {player} получает +${amount}"
+    },
+    "rent_shield_granted": {
+      "zh": "{player} 支付高额租金（${amount}），获得 1 回合「商业缓刑」（下次踩房租金 6 折）",
+      "en": "{player} paid heavy rent (${amount}) and gained a 1-round Rent Shield (40% off next developed-property rent)",
+      "ru": "{player} заплатил крупную ренту (${amount}) и получил щит на 1 раунд (−40% к следующей ренте с застройки)"
+    },
+    "rent_shield_triggered": {
+      "zh": "🛡️ 商业缓刑生效：{player} 在 {space} 的租金由 ${original} 降至 ${amount}（6 折）",
+      "en": "🛡️ Rent Shield active: {player}'s rent on {space} reduced from ${original} to ${amount} (40% off)",
+      "ru": "🛡️ Щит ренты сработал: рента {player} на {space} снижена с ${original} до ${amount} (−40%)"
+    },
     "card_drawn": {
       "zh": "{player} 抽到{deck}卡：{card}",
       "en": "{player} draws {deck}: {card}",
@@ -2763,6 +2788,11 @@
       "zh": "{player} 停在免费停车，喜提奖池 ${amount}！",
       "en": "{player} landed on Free Parking and won the ${amount} jackpot!",
       "ru": "{player} на Бесплатной парковке и забирает джекпот ${amount}!"
+    },
+    "free_parking_jackpot_half": {
+      "zh": "{player}（领跑者）停在免费停车，领取半数奖池 ${amount}（奖池剩余 ${remaining}）",
+      "en": "{player} (leader) landed on Free Parking and took half the jackpot: ${amount} (${remaining} left)",
+      "ru": "{player} (лидер) на Бесплатной парковке и забирает половину джекпота: ${amount} (осталось ${remaining})"
     },
     "quick_start_dealt": {
       "zh": "快速开局：{player} 获得初始地产 {space}",

@@ -315,11 +315,16 @@ const BROADCAST_META = {
   jail_freed: { icon: "🔓", kind: "money" },
   passed_go: { icon: "🏁", kind: "money" },
   tax_paid: { icon: "🧾", kind: "bad" },
+  tax_exempt: { icon: "🛡️", kind: "good" },
+  turn_order_bonus: { icon: "🪙", kind: "money" },
+  rent_shield_granted: { icon: "🛡️", kind: "special" },
+  rent_shield_triggered: { icon: "🛡️", kind: "good" },
   assets_released: { icon: "💥", kind: "bad" },
   player_auction_started: { icon: "🔨", kind: "special" },
   rare_windfall: { icon: "🛢️", kind: "money" },
   turn_order_rolled: { icon: "🎲", kind: "special" },
   free_parking_jackpot: { icon: "🏆", kind: "special" },
+  free_parking_jackpot_half: { icon: "🏆", kind: "special" },
   trade_proposed: { icon: "🤝", kind: "special" },
   trade_countered: { icon: "🔄", kind: "special" },
   trade_accepted: { icon: "✅", kind: "money" },
@@ -469,7 +474,7 @@ export function triggerEffectsForEvents(newEvents, prevPlayers) {
           sound: () => Sound.moneyDown(),
         }, false);
       }
-    } else if (ev.type === "free_parking_jackpot") {
+    } else if (ev.type === "free_parking_jackpot" || ev.type === "free_parking_jackpot_half") {
       enqueuePopup({
         kind: "event",
         player: p.player,

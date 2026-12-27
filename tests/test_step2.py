@@ -138,11 +138,13 @@ class TestStep2Features(unittest.TestCase):
         self.assertEqual(len(owned_0), 2)
         self.assertEqual(len(owned_1), 2)
 
+        # Ensure P0 is above starting_cash net worth so Income Tax charges $200
+        g.players[0].cash += 2000 - (g.net_worth(0) - g.starting_cash)
         roll(g, 1, 3)  # land on Income Tax (space 4, $200)
         self.assertEqual(g.free_parking_pool, 200)
         g.apply_action({"type": "end_turn"})
 
-        # Player 1 lands on Free Parking (20) from 16 via roll 2+2=4
+        # Player 1 (trailing) lands on Free Parking (20) and takes the full $200 pool
         g.players[1].position = 16
         cash_before = g.players[1].cash
         roll(g, 2, 2)

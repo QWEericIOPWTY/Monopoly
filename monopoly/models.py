@@ -18,6 +18,7 @@ class Player:
     alive: bool = True
     is_ai: bool = False
     ai_level: str = "smart"
+    rent_shield_until_round: int = 0
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -32,6 +33,7 @@ class Player:
             "alive": self.alive,
             "is_ai": self.is_ai,
             "ai_level": self.ai_level,
+            "rent_shield_until_round": self.rent_shield_until_round,
         }
 
     @classmethod
@@ -51,6 +53,7 @@ class Player:
             alive=bool(data.get("alive", True)),
             is_ai=bool(data.get("is_ai", False)),
             ai_level=lvl,
+            rent_shield_until_round=int(data.get("rent_shield_until_round", 0)),
         )
 
 

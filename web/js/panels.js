@@ -808,7 +808,7 @@ export function renderCenter() {
 }
 
 
-const MONEY_EVENTS = new Set(["passed_go", "property_bought", "free_parking_jackpot", "auction_won", "rent_paid", "tax_paid", "money_received", "money_paid", "collect_paid", "pay_each_player_paid", "repairs_paid", "house_sold", "hotel_sold", "mortgaged", "unmortgaged", "asset_liquidated", "bail_paid", "jail_forced_payment", "transfer_fee_paid", "repairs_assessed", "world_event_payout", "world_event_unmortgaged"]);
+const MONEY_EVENTS = new Set(["passed_go", "property_bought", "free_parking_jackpot", "free_parking_jackpot_half", "auction_won", "rent_paid", "tax_paid", "money_received", "money_paid", "collect_paid", "pay_each_player_paid", "repairs_paid", "house_sold", "hotel_sold", "mortgaged", "unmortgaged", "asset_liquidated", "bail_paid", "jail_forced_payment", "transfer_fee_paid", "repairs_assessed", "world_event_payout", "world_event_unmortgaged"]);
 const TURN_EVENTS = new Set(["turn_start", "turn_end"]);
 const ROUND_EVENTS = new Set(["round_start", "world_event_warning", "world_event_started", "world_event_ended"]);
 const BAD_EVENTS = new Set(["bankrupt", "bankrupt_personal", "bankrupt_to_bank", "jailed", "three_doubles", "world_event_tax", "world_event_earthquake"]);

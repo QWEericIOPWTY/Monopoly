@@ -87,6 +87,7 @@ export function applyChrome(force) {
   if ($("#house-rules-title")) {
     $("#house-rules-title").textContent = t("ui", "house_rules_title");
     $("#label-rule-auctions").textContent = t("ui", "rule_auctions");
+    if ($("#label-rule-early-auction")) $("#label-rule-early-auction").textContent = t("ui", "rule_early_auction");
     $("#label-rule-free-parking").textContent = t("ui", "rule_free_parking");
     $("#label-rule-double-go").textContent = t("ui", "rule_double_go");
     $("#label-rule-quick-start").textContent = t("ui", "rule_quick_start");
@@ -277,6 +278,7 @@ export async function startGame() {
         rollForOrder: true,
         houseRules: {
           auctions: Boolean($("#rule-auctions") && $("#rule-auctions").checked),
+          early_auction: Boolean($("#rule-early-auction") && $("#rule-early-auction").checked),
           free_parking_jackpot: Boolean($("#rule-free-parking") && $("#rule-free-parking").checked),
           double_go: Boolean($("#rule-double-go") && $("#rule-double-go").checked),
           quick_start: Boolean($("#rule-quick-start") && $("#rule-quick-start").checked),

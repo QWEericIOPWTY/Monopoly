@@ -56,21 +56,30 @@ class TestBasicTurn(unittest.TestCase):
 
     def test_income_tax(self):
         g = make_game()
+        # At starting net worth ($1500), income tax is exempt
         g.players[0].position = 0
         set_dice(g, (2, 2))
         g.apply_action({"type": "roll"})
-        # 2,2 -> 4 = income tax $200, doubles => awaiting_roll
-        self.assertEqual(g.players[0].cash, 1300)
+        self.assertEqual(g.players[0].cash, 1500)
         self.assertEqual(g.phase, "awaiting_roll")
-        self.assertTrue(any(e["type"] == "tax_paid" for e in g.events))
+        self.assertTrue(any(e["type"] == "tax_exempt" for e in g.events))
+
+        # Above $1500 net worth ($3500 -> excess $2000 -> 10% = $200)
+        g.players[0].position = 0
+        g.players[0].cash = 3500
+        set_dice(g, (1, 3))
+        g.apply_action({"type": "roll"})
+        self.assertEqual(g.players[0].cash, 3300)
+        self.assertTrue(any(e["type"] == "tax_paid" and e["params"]["amount"] == 200 for e in g.events))
 
     def test_luxury_tax_and_free_parking_and_jail_visiting(self):
         g = make_game(mode="full")
         g.players[0].position = 33
+        g.players[0].cash = 2500  # above avg ($2000), excess $500 * 12% = $60
         set_dice(g, (2, 3))
         g.apply_action({"type": "roll"})
-        # 33 + 5 = 38 luxury tax $100
-        self.assertEqual(g.players[0].cash, 1400)
+        # 33 + 5 = 38 luxury tax $60
+        self.assertEqual(g.players[0].cash, 2440)
         self.assertEqual(g.phase, "awaiting_turn_end")
         # End the turn and send player 1 to free parking (20) and jail visiting (10)
         g.apply_action({"type": "end_turn"})

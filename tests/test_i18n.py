@@ -38,7 +38,7 @@ class TestI18n(unittest.TestCase):
         self.assertEqual(len(self.data["spaces"]), 40)
         self.assertEqual(len(self.data["groups"]), len(GROUPS))
         self.assertEqual(len(self.data["cards"]), len(ALL_CARDS))
-        self.assertEqual(len(self.data["events"]), 75)
+        self.assertEqual(len(self.data["events"]), 80)
         self.assertEqual(len(self.data["actions"]), 23)
         self.assertEqual(len(self.data["world_events"]), 19)
         self.assertEqual(len(self.data["stocks"]), 5)
