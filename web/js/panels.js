@@ -553,7 +553,7 @@ export function renderCenter() {
     // no primary actions
   } else if (st.phase === "awaiting_trade_response" && st.pending_trade) {
     const tr = st.pending_trade;
-    const renderSide = (whoIdx, cash, props, jailCards) => {
+    const renderSide = (whoIdx, cash, props, jailCards, rentFree) => {
       const side = el("div", { class: "trade-contract-side" });
       side.append(el("strong", { text: tf("ui", "trade_you_give", { name: playerName(whoIdx) }) }));
       let hasAny = false;
@@ -577,14 +577,18 @@ export function renderCenter() {
         side.append(el("div", { class: "trade-contract-item", text: "🔑 ×" + jailCards }));
         hasAny = true;
       }
+      if (rentFree > 0) {
+        side.append(el("div", { class: "trade-contract-item", text: tf("ui", "trade_rent_free_badge", { n: rentFree }) }));
+        hasAny = true;
+      }
       if (!hasAny) {
         side.append(el("div", { class: "trade-contract-item muted", text: t("ui", "trade_nothing") }));
       }
       side.dataset.hasMortgaged = hasMortgaged ? "1" : "";
       return side;
     };
-    const leftSide = renderSide(tr.from, tr.offer_cash, tr.offer_props, tr.offer_jail_cards);
-    const rightSide = renderSide(tr.to, tr.request_cash, tr.request_props, tr.request_jail_cards);
+    const leftSide = renderSide(tr.from, tr.offer_cash, tr.offer_props, tr.offer_jail_cards, tr.offer_rent_free || 0);
+    const rightSide = renderSide(tr.to, tr.request_cash, tr.request_props, tr.request_jail_cards, tr.request_rent_free || 0);
     const anyMortgaged = leftSide.dataset.hasMortgaged === "1" || rightSide.dataset.hasMortgaged === "1";
     const card = el("div", { class: "trade-contract-card" }, [
       el("div", { class: "trade-contract-grid" }, [leftSide, rightSide]),
@@ -739,6 +743,18 @@ export function renderCenter() {
         }));
       }
     }
+    if (Array.isArray(acts.railroad_transfer_targets) && acts.railroad_transfer_targets.length > 0 && st.phase === "awaiting_turn_end") {
+      const fee = acts.railroad_transfer_fee || 50;
+      for (const targetSp of acts.railroad_transfer_targets) {
+        box.append(el("button", {
+          class: lockCls("btn small warn", canActMain),
+          type: "button",
+          text: tf("ui", "btn_railroad_transfer", { space: spaceName(targetSp), fee }),
+          onclick: canActMain ? () => postAction({ type: "railroad_transfer", to: targetSp }) : null,
+          ...lockProps(canActMain),
+        }));
+      }
+    }
     if (Array.isArray(acts.can_build) && acts.can_build.length > 0 && st.phase !== "awaiting_buy") {
       const curPl = st.players[actor];
       const curPos = curPl ? curPl.position : -1;
@@ -818,9 +834,9 @@ export function eventParams(ev) {
   const params = ev.params || {};
   const out = {};
   for (const [k, v] of Object.entries(params)) {
-    if (ev.type === "move" && (k === "from" || k === "to")) {
+    if ((ev.type === "move" || ev.type === "railroad_transferred") && (k === "from" || k === "to")) {
       out[k] = (v === null || v === undefined) ? "" : spacePair(v);
-    } else if (k === "player" || k === "from" || k === "from_player" || k === "to" || k === "creditor" || k === "winner") {
+    } else if (k === "player" || k === "from" || k === "from_player" || k === "to" || k === "creditor" || k === "winner" || k === "builder" || k === "owner") {
       if (v === null || v === undefined) out[k] = "";
       else if (typeof v === "number") out[k] = playerName(v);
       else out[k] = String(v);

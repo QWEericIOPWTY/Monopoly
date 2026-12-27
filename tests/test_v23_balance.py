@@ -199,6 +199,61 @@ class TestV23Balance(unittest.TestCase):
         self.assertEqual(g.players[0].rent_shield_until_round, 0)
         self.assertTrue(any(ev["type"] == "rent_shield_triggered" and ev["params"]["amount"] == 250 for ev in g.events))
 
+    def test_utility_infra_commission_on_build(self):
+        g = make_game(nplayers=2, mode="standard", seed=808)
+        give(g, 0, (1, 3))       # P0 owns brown group to build
+        give(g, 1, (12, 28))     # P1 owns both utilities
+        p1_before = g.players[1].cash
+        g.apply_action({"type": "build", "space": 1})
+        # 2 unmortgaged utilities -> +$40 bank commission to P1
+        self.assertEqual(g.players[1].cash, p1_before + 40)
+        self.assertTrue(any(ev["type"] == "utility_infra_paid" and ev["params"]["amount"] == 40 for ev in g.events))
+
+    def test_railroad_express_transfer(self):
+        g = make_game(nplayers=2, mode="standard", seed=909)
+        give(g, 0, (5, 25))  # P0 owns two railroads
+        g.players[0].position = 2
+        set_dice(g, (1, 2))  # land on own railroad space 5 -> awaiting_turn_end
+        g.apply_action({"type": "roll"})
+        self.assertEqual(g.phase, "awaiting_turn_end")
+        acts = g.available_actions()
+        self.assertEqual(acts["railroad_transfer_targets"], [25])
+        cash_before = g.players[0].cash
+        g.apply_action({"type": "railroad_transfer", "to": 25})
+        self.assertEqual(g.players[0].position, 25)
+        self.assertEqual(g.players[0].cash, cash_before - 50)
+        self.assertEqual(g.available_actions()["railroad_transfer_targets"], [])
+        self.assertTrue(any(ev["type"] == "railroad_transferred" and ev["params"]["to"] == 25 for ev in g.events))
+
+    def test_trade_rent_free_passes_and_snapshot(self):
+        g = make_game(nplayers=2, mode="standard", seed=1010)
+        give(g, 0, (1,))
+        give(g, 1, (3,))
+        # P0 gives P1 space 1, requests 2 rent-free passes on P1's properties
+        g.apply_action({
+            "type": "propose_trade",
+            "to": 1,
+            "offer_props": [1],
+            "request_rent_free": 2,
+        })
+        g.apply_action({"type": "accept_trade"})
+        self.assertEqual(g.rent_free_passes.get("0:1"), 2)
+
+        # Snapshot round-trip preserves passes
+        g2 = Game.from_snapshot(g.to_snapshot())
+        self.assertEqual(g2.rent_free_passes.get("0:1"), 2)
+
+        # P0 lands on P1's space 3 -> rent waived, 1 pass remaining
+        p0_cash = g2.players[0].cash
+        p1_cash = g2.players[1].cash
+        g2.players[0].position = 0
+        set_dice(g2, (1, 2))
+        g2.apply_action({"type": "roll"})
+        self.assertEqual(g2.players[0].cash, p0_cash)
+        self.assertEqual(g2.players[1].cash, p1_cash)
+        self.assertEqual(g2.rent_free_passes.get("0:1"), 1)
+        self.assertTrue(any(ev["type"] == "rent_free_pass_used" and ev["params"]["remaining"] == 1 for ev in g2.events))
+
 
 if __name__ == "__main__":
     unittest.main()

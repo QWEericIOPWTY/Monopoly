@@ -44,6 +44,8 @@ export function openTradeModal(counterFrom) {
     request_props: new Set(isCounter ? (counterFrom.offer_props || []) : []),
     offer_jail_cards: isCounter ? (counterFrom.request_jail_cards || 0) : 0,
     request_jail_cards: isCounter ? (counterFrom.offer_jail_cards || 0) : 0,
+    offer_rent_free: isCounter ? (counterFrom.request_rent_free || 0) : 0,
+    request_rent_free: isCounter ? (counterFrom.offer_rent_free || 0) : 0,
   };
 
   const wrap = el("div", { class: "trade-modal" });
@@ -70,6 +72,7 @@ export function openTradeModal(counterFrom) {
             draft.request_cash = 0;
             draft.request_props.clear();
             draft.request_jail_cards = 0;
+            draft.request_rent_free = 0;
             renderModalBody();
           },
         }, [
@@ -120,6 +123,36 @@ export function openTradeModal(counterFrom) {
           jcInput,
         ]));
       }
+
+      const rfVal = isOffer ? draft.offer_rent_free : draft.request_rent_free;
+      const rfCheck = el("input", {
+        type: "checkbox",
+        checked: rfVal > 0,
+        onchange: (e) => {
+          const next = e.target.checked ? Math.max(1, rfVal || 1) : 0;
+          if (isOffer) draft.offer_rent_free = next; else draft.request_rent_free = next;
+          renderModalBody();
+        },
+      });
+      const rfNum = el("input", {
+        type: "number",
+        min: "1",
+        max: "10",
+        value: String(Math.max(1, rfVal || 1)),
+        style: "width:58px",
+        oninput: (e) => {
+          const v = Math.max(1, Math.min(10, parseInt(e.target.value, 10) || 1));
+          if (isOffer) draft.offer_rent_free = v; else draft.request_rent_free = v;
+        },
+      });
+      const rfRow = el("div", { class: "trade-field", style: "display:flex;align-items:center;gap:6px;flex-wrap:wrap" }, [
+        el("label", { style: "display:flex;align-items:center;gap:4px;cursor:pointer" }, [
+          rfCheck,
+          el("span", { text: "🎟️ " + t("ui", "trade_rent_free") }),
+        ]),
+        rfVal > 0 ? rfNum : null,
+      ]);
+      col.append(rfRow);
 
       col.append(el("div", { class: "muted small", style: "margin:6px 0 4px", text: t("ui", "trade_props") }));
       const propList = el("div", { class: "trade-prop-list" });
@@ -194,6 +227,8 @@ export function openTradeModal(counterFrom) {
             request_props: Array.from(draft.request_props),
             offer_jail_cards: draft.offer_jail_cards,
             request_jail_cards: draft.request_jail_cards,
+            offer_rent_free: draft.offer_rent_free,
+            request_rent_free: draft.request_rent_free,
           };
           if (!isCounter) payload.to = draft.to;
           await postAction(payload);

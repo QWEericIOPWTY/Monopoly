@@ -94,6 +94,9 @@ VALID_THEMES = ("us", "china", "europe")
 FREE_PARKING_POOL_CAP = 350
 TURN_ORDER_CASH_BONUS = (0, 50, 120, 200)
 HIGH_RENT_SHIELD_THRESHOLD = 300
+UTILITY_BUILD_COMMISSION = 20
+RAILROAD_TRANSFER_FEE = 50
+MAX_TRADE_RENT_FREE = 10
 
 DEFAULT_HOUSE_RULES: dict[str, bool] = {
     "auctions": False,
@@ -132,6 +135,7 @@ ACTION_TYPES = (
     "start_property_auction",
     "buy_stock",
     "sell_stock",
+    "railroad_transfer",
 )
 
 
@@ -271,6 +275,8 @@ class Game:
         }
         self.stock_bought_this_turn: list[str] = []
         self.built_spaces_this_turn: list[int] = []
+        self.railroad_transferred_this_turn: bool = False
+        self.rent_free_passes: dict[str, int] = {}
         self.stock_trades_this_turn: int = 0
         self._round_buildings_delta: int = 0
         self._round_oil_strike: bool = False
@@ -595,6 +601,7 @@ class Game:
         self.stock_trades_this_turn = 0
         self.stock_bought_this_turn = []
         self.built_spaces_this_turn = []
+        self.railroad_transferred_this_turn = False
         self._emit("turn_start", {"player": self.current})
         self.phase = "awaiting_jail_choice" if p.in_jail else "awaiting_roll"
 
@@ -1353,11 +1360,21 @@ class Game:
                 self.phase = "awaiting_buy"
                 return
             if st.owner != player_idx:
+                pass_key = f"{player_idx}:{st.owner}"
                 if st.mortgaged:
                     self._emit("rent_mortgaged", {"player": player_idx, "space": space_idx})
                 elif self._is_rent_waived_by_event(space_idx, st.owner):
                     self._emit("rent_waived", {
                         "player": player_idx, "space": space_idx, "event_id": self._active_event_id() or "",
+                    })
+                elif int(self.rent_free_passes.get(pass_key, 0)) > 0:
+                    rem = int(self.rent_free_passes[pass_key]) - 1
+                    if rem > 0:
+                        self.rent_free_passes[pass_key] = rem
+                    else:
+                        self.rent_free_passes.pop(pass_key, None)
+                    self._emit("rent_free_pass_used", {
+                        "player": player_idx, "owner": st.owner, "space": space_idx, "remaining": rem,
                     })
                 elif sp.kind == "utility" and tok.get("utility_x10"):
                     d1, d2 = self._roll_dice()
@@ -1821,6 +1838,7 @@ class Game:
             "start_property_auction": self._act_start_property_auction,
             "buy_stock": self._act_buy_stock,
             "sell_stock": self._act_sell_stock,
+            "railroad_transfer": self._act_railroad_transfer,
         }.get(kind)
         if handler is None:
             raise GameError("invalid_action")
@@ -2118,6 +2136,58 @@ class Game:
                 self.bank_houses -= 1
             self._round_buildings_delta += 2
             self._emit("house_built", {"player": actor, "space": space_idx, "houses": st.houses})
+        self._pay_utility_infra_commission(actor)
+
+    def _pay_utility_infra_commission(self, builder: int) -> None:
+        payouts: dict[int, int] = {}
+        for idx in GROUPS[GROUP_UTILITY]:
+            st = self.props[idx]
+            if st.owner is not None and not st.mortgaged and self.players[st.owner].alive:
+                payouts[st.owner] = payouts.get(st.owner, 0) + UTILITY_BUILD_COMMISSION
+        for owner, amt in payouts.items():
+            self.players[owner].cash += amt
+            self._emit("utility_infra_paid", {"player": owner, "builder": builder, "amount": amt})
+
+    def _can_railroad_transfer_targets(self, actor: int) -> list[int]:
+        if self.phase != "awaiting_turn_end" or self.railroad_transferred_this_turn:
+            return []
+        p = self.players[actor]
+        if not p.alive or p.in_jail or p.cash < RAILROAD_TRANSFER_FEE:
+            return []
+        pos = p.position
+        if BOARD[pos].kind != "railroad":
+            return []
+        cur_st = self.props[pos]
+        if cur_st.owner != actor or cur_st.mortgaged:
+            return []
+        return [
+            idx for idx in GROUPS[GROUP_RAILROAD]
+            if idx != pos and self.props[idx].owner == actor and not self.props[idx].mortgaged
+        ]
+
+    def _act_railroad_transfer(self, action: dict[str, Any]) -> None:
+        targets = self._can_railroad_transfer_targets(self.current)
+        if not targets:
+            raise GameError("not_allowed")
+        raw_to = action.get("to")
+        if isinstance(raw_to, bool) or raw_to is None:
+            raise GameError("invalid_space")
+        try:
+            target = int(raw_to)
+        except (TypeError, ValueError):
+            raise GameError("invalid_space")
+        if target not in targets:
+            raise GameError("invalid_space")
+        p = self.players[self.current]
+        old_pos = p.position
+        p.cash -= RAILROAD_TRANSFER_FEE
+        if self.house_rules["free_parking_jackpot"]:
+            self.free_parking_pool = min(FREE_PARKING_POOL_CAP, self.free_parking_pool + RAILROAD_TRANSFER_FEE)
+        p.position = target
+        self.railroad_transferred_this_turn = True
+        self._emit("railroad_transferred", {
+            "player": self.current, "from": old_pos, "to": target, "amount": RAILROAD_TRANSFER_FEE,
+        })
 
     def _act_sell_building(self, action: dict[str, Any]) -> None:
         self._require_assets()
@@ -2367,11 +2437,18 @@ class Game:
             request_cash = int(action.get("request_cash", 0))
             offer_jail_cards = int(action.get("offer_jail_cards", 0))
             request_jail_cards = int(action.get("request_jail_cards", 0))
+            offer_rent_free = int(action.get("offer_rent_free", 0))
+            request_rent_free = int(action.get("request_rent_free", 0))
         except (TypeError, ValueError):
             raise GameError("invalid_trade")
         if target == proposer or not 0 <= target < len(self.players) or not self.players[target].alive:
             raise GameError("invalid_trade")
-        if offer_cash < 0 or request_cash < 0 or offer_jail_cards < 0 or request_jail_cards < 0:
+        if (
+            offer_cash < 0 or request_cash < 0
+            or offer_jail_cards < 0 or request_jail_cards < 0
+            or not 0 <= offer_rent_free <= MAX_TRADE_RENT_FREE
+            or not 0 <= request_rent_free <= MAX_TRADE_RENT_FREE
+        ):
             raise GameError("invalid_trade")
         raw_offer_props = action.get("offer_props", [])
         raw_req_props = action.get("request_props", [])
@@ -2382,7 +2459,11 @@ class Game:
             request_props = list(dict.fromkeys(int(x) for x in raw_req_props))
         except (TypeError, ValueError):
             raise GameError("invalid_trade")
-        if not (offer_cash or request_cash or offer_props or request_props or offer_jail_cards or request_jail_cards):
+        if not (
+            offer_cash or request_cash or offer_props or request_props
+            or offer_jail_cards or request_jail_cards
+            or offer_rent_free or request_rent_free
+        ):
             raise GameError("invalid_trade")
         p_from = self.players[proposer]
         p_to = self.players[target]
@@ -2413,6 +2494,8 @@ class Game:
             "request_props": request_props,
             "offer_jail_cards": offer_jail_cards,
             "request_jail_cards": request_jail_cards,
+            "offer_rent_free": offer_rent_free,
+            "request_rent_free": request_rent_free,
         }
 
     def _act_propose_trade(self, action: dict[str, Any]) -> None:
@@ -2464,6 +2547,14 @@ class Game:
             p_to.jail_cards.append(p_from.jail_cards.pop(0))
         for _ in range(tr["request_jail_cards"]):
             p_from.jail_cards.append(p_to.jail_cards.pop(0))
+        offer_rf = int(tr.get("offer_rent_free", 0) or 0)
+        request_rf = int(tr.get("request_rent_free", 0) or 0)
+        if offer_rf > 0:
+            k = f"{tr['to']}:{tr['from']}"
+            self.rent_free_passes[k] = int(self.rent_free_passes.get(k, 0)) + offer_rf
+        if request_rf > 0:
+            k = f"{tr['from']}:{tr['to']}"
+            self.rent_free_passes[k] = int(self.rent_free_passes.get(k, 0)) + request_rf
         resume = tr["resume_phase"]
         self.pending_trade = None
         self.phase = resume
@@ -2850,6 +2941,11 @@ class Game:
             result["redeem_costs"] = {str(i): self._redeem_cost(i) for i in result["can_unmortgage"]}
         if result["actor"] is not None:
             result["can_auction"] = [i for i in PROPERTY_INDEXES if self._can_auction_owned_rules(result["actor"], i)]
+            result["railroad_transfer_targets"] = self._can_railroad_transfer_targets(int(result["actor"]))
+            result["railroad_transfer_fee"] = RAILROAD_TRANSFER_FEE
+        else:
+            result["railroad_transfer_targets"] = []
+            result["railroad_transfer_fee"] = RAILROAD_TRANSFER_FEE
         stock_on = self._stock_market_enabled()
         result["stock_market"] = stock_on
         if stock_on and result["actor"] is not None:
@@ -2961,6 +3057,8 @@ class Game:
             "stock_buy_rounds": {str(k): {sid: list(v.get(sid, [])) for sid in STOCK_IDS} for k, v in self.stock_buy_rounds.items()},
             "stock_bought_this_turn": list(self.stock_bought_this_turn),
             "built_spaces_this_turn": list(self.built_spaces_this_turn),
+            "railroad_transferred_this_turn": self.railroad_transferred_this_turn,
+            "rent_free_passes": dict(self.rent_free_passes),
             "stock_trades_this_turn": self.stock_trades_this_turn,
             "round_buildings_delta": self._round_buildings_delta,
             "round_oil_strike": self._round_oil_strike,
@@ -3072,6 +3170,14 @@ class Game:
         game.stock_bought_this_turn = [str(s) for s in raw_sbt if str(s) in STOCK_BY_ID] if isinstance(raw_sbt, list) else []
         raw_bst = snapshot.get("built_spaces_this_turn")
         game.built_spaces_this_turn = [int(s) for s in raw_bst if int(s) in game.props] if isinstance(raw_bst, list) else []
+        game.railroad_transferred_this_turn = bool(snapshot.get("railroad_transferred_this_turn", False))
+        raw_rfp = snapshot.get("rent_free_passes")
+        game.rent_free_passes = {}
+        if isinstance(raw_rfp, dict):
+            for k, v in raw_rfp.items():
+                cnt = int(v or 0)
+                if cnt > 0:
+                    game.rent_free_passes[str(k)] = cnt
         game.stock_trades_this_turn = int(snapshot.get("stock_trades_this_turn", 0) or 0)
         game._round_buildings_delta = int(snapshot.get("round_buildings_delta", 0) or 0)
         game._round_oil_strike = bool(snapshot.get("round_oil_strike", False))

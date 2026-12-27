@@ -357,14 +357,14 @@
       "ru": "Отель"
     },
     "rent_railroad": {
-      "zh": "铁路租金：拥有 1/2/3/4 条时为 $25 / $50 / $100 / $200",
-      "en": "Railroad rent: $25 / $50 / $100 / $200 for 1 / 2 / 3 / 4 owned",
-      "ru": "Аренда железной дороги: $25 / $50 / $100 / $200 за 1 / 2 / 3 / 4"
+      "zh": "铁路租金：1/2/3/4 座为 $25/$50/$100/$200 · 换乘：停在自家未抵押车站可花 $50 直达另一自家车站（不领起点工资）",
+      "en": "Railroad rent: $25/$50/$100/$200 (1–4 owned) · Transfer: pay $50 on your station to warp to another owned station (no GO bonus)",
+      "ru": "Аренда: $25/$50/$100/$200 (1–4 шт.) · Пересадка: за $50 на своей станции можно переехать на другую свою станцию (без бонуса Старта)"
     },
     "rent_utility": {
-      "zh": "公用事业：拥有 1 家为 4×骰点，拥有 2 家为 10×骰点",
-      "en": "Utility: 4× dice with one owned, 10× dice with both owned",
-      "ru": "Коммунальное предприятие: 4× кубики за одно, 10× за оба"
+      "zh": "公用事业：1/2 家为 4×/10× 骰点 · 基建抽成：全场每次建房/酒店，每座未抵押水电厂获银行补贴 $20",
+      "en": "Utility rent: 4×/10× dice (1–2 owned) · Infra bonus: bank pays $20 per unmortgaged utility whenever anyone builds",
+      "ru": "Аренда: 4×/10× кубики (1–2 шт.) · Инфра-бонус: банк платит $20 за каждое незаложенное предприятие при любой стройке"
     },
     "house_cost": {
       "zh": "每级建筑造价",
@@ -810,6 +810,21 @@
       "zh": "出狱卡",
       "en": "Jail cards",
       "ru": "Карты освобождения"
+    },
+    "trade_rent_free": {
+      "zh": "附带免租次数",
+      "en": "Include rent-free passes",
+      "ru": "Добавить проходы без ренты"
+    },
+    "trade_rent_free_badge": {
+      "zh": "🎟️ 免租 ×{n} 次",
+      "en": "🎟️ Rent-free ×{n}",
+      "ru": "🎟️ Без ренты ×{n}"
+    },
+    "btn_railroad_transfer": {
+      "zh": "🚄 换乘至 {space} (${fee})",
+      "en": "🚄 Transfer to {space} (${fee})",
+      "ru": "🚄 Пересадка: {space} (${fee})"
     },
     "trade_props": {
       "zh": "地产（无建筑）",
@@ -2574,6 +2589,21 @@
       "en": "🛡️ Rent Shield active: {player}'s rent on {space} reduced from ${original} to ${amount} (40% off)",
       "ru": "🛡️ Щит ренты сработал: рента {player} на {space} снижена с ${original} до ${amount} (−40%)"
     },
+    "utility_infra_paid": {
+      "zh": "⚡ 水电基建抽成：{builder} 建房，{player} 获得银行补贴 +${amount}",
+      "en": "⚡ Utility infra bonus: {builder} built, {player} receives +${amount} from the bank",
+      "ru": "⚡ Инфра-бонус: {builder} построил дом, {player} получает +${amount} от банка"
+    },
+    "railroad_transferred": {
+      "zh": "🚄 {player} 花费 ${amount} 从 {from} 高铁换乘至 {to}",
+      "en": "🚄 {player} paid ${amount} to transfer from {from} to {to}",
+      "ru": "🚄 {player} заплатил ${amount} за пересадку с {from} на {to}"
+    },
+    "rent_free_pass_used": {
+      "zh": "🎟️ {player} 使用免租券，免付 {owner} 在 {space} 的租金（剩余 {remaining} 次）",
+      "en": "🎟️ {player} used a rent-free pass on {owner}'s {space} ({remaining} left)",
+      "ru": "🎟️ {player} использовал проход без ренты на {space} ({owner}; осталось {remaining})"
+    },
     "card_drawn": {
       "zh": "{player} 抽到{deck}卡：{card}",
       "en": "{player} draws {deck}: {card}",
@@ -2955,6 +2985,11 @@
       "zh": "结束回合",
       "en": "End turn",
       "ru": "Завершить ход"
+    },
+    "railroad_transfer": {
+      "zh": "车站换乘",
+      "en": "Station transfer",
+      "ru": "Пересадка на станции"
     },
     "declare_bankruptcy": {
       "zh": "宣告破产",
