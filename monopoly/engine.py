@@ -34,6 +34,7 @@ from .world_events import (
 from .stocks import (
     STOCK_BUY_SLIPPAGE,
     STOCK_BY_ID,
+    STOCK_CARD_IMPACTS,
     STOCK_CROWDED_BUYERS,
     STOCK_DEFS,
     STOCK_DIVIDEND_INTERVAL,
@@ -48,8 +49,10 @@ from .stocks import (
     STOCK_MAX_PRICE,
     STOCK_MAX_SHARES,
     STOCK_MIN_PRICE,
+    STOCK_RAILROAD_DIV_BONUS,
     STOCK_SHORT_TERM_ROUNDS,
     STOCK_SHORT_TERM_TAX_PCT,
+    STOCK_UTILITY_DIV_BONUS,
 )
 
 PASS_GO_BONUS = 200
@@ -94,7 +97,8 @@ VALID_THEMES = ("us", "china", "europe")
 FREE_PARKING_POOL_CAP = 350
 TURN_ORDER_CASH_BONUS = (0, 50, 120, 200)
 HIGH_RENT_SHIELD_THRESHOLD = 300
-UTILITY_BUILD_COMMISSION = 20
+UTILITY_BUILD_HOUSE_COMMISSION = 25
+UTILITY_BUILD_HOTEL_COMMISSION = 50
 RAILROAD_TRANSFER_FEE = 50
 MAX_TRADE_RENT_FREE = 10
 
@@ -1534,6 +1538,7 @@ class Game:
         if effect in ("bank_money", "pay_each_player", "collect_from_each_player"):
             drawn_params["amount"] = abs(resolved_amount)
         self._emit("card_drawn", drawn_params)
+        self._apply_card_stock_impact(card_id)
         tokens: list[dict[str, Any]] = []
         keep = effect == "get_out_of_jail_free"
         if keep:
@@ -2136,14 +2141,15 @@ class Game:
                 self.bank_houses -= 1
             self._round_buildings_delta += 2
             self._emit("house_built", {"player": actor, "space": space_idx, "houses": st.houses})
-        self._pay_utility_infra_commission(actor)
+        self._pay_utility_infra_commission(actor, is_hotel=(st.houses == 5))
 
-    def _pay_utility_infra_commission(self, builder: int) -> None:
+    def _pay_utility_infra_commission(self, builder: int, is_hotel: bool = False) -> None:
+        per_utility = UTILITY_BUILD_HOTEL_COMMISSION if is_hotel else UTILITY_BUILD_HOUSE_COMMISSION
         payouts: dict[int, int] = {}
         for idx in GROUPS[GROUP_UTILITY]:
             st = self.props[idx]
-            if st.owner is not None and not st.mortgaged and self.players[st.owner].alive:
-                payouts[st.owner] = payouts.get(st.owner, 0) + UTILITY_BUILD_COMMISSION
+            if st.owner is not None and st.owner != builder and not st.mortgaged and self.players[st.owner].alive:
+                payouts[st.owner] = payouts.get(st.owner, 0) + per_utility
         for owner, amt in payouts.items():
             self.players[owner].cash += amt
             self._emit("utility_infra_paid", {"player": owner, "builder": builder, "amount": amt})
@@ -2683,6 +2689,40 @@ class Game:
         self._emit("stock_market_updated", {"round": self.round_number, "changes": changes})
         self._pay_quarterly_stock_dividends(driver_event_id)
 
+    def _apply_card_stock_impact(self, card_id: str) -> None:
+        if not self._stock_market_enabled() or self.phase == "game_over":
+            return
+        impacts = STOCK_CARD_IMPACTS.get(card_id)
+        if not impacts:
+            return
+        for sid, pct in impacts.items():
+            st = self.stock_market.get(sid)
+            sdef = STOCK_BY_ID.get(sid)
+            if not st or not sdef:
+                continue
+            old_price = int(st.get("price", sdef["initial_price"]))
+            new_price = int(round(old_price * (100 + pct) / 100.0))
+            new_price = max(int(sdef["min_price"]), min(int(sdef["max_price"]), new_price))
+            if new_price == old_price:
+                continue
+            st["prev_price"] = old_price
+            st["price"] = new_price
+            hist = list(st.get("history") or [old_price])
+            hist.append(new_price)
+            if len(hist) > STOCK_HISTORY_LIMIT:
+                hist = hist[-STOCK_HISTORY_LIMIT:]
+            st["history"] = hist
+            delta_pct = int(round((new_price - old_price) * 100.0 / max(1, old_price)))
+            change_str = f"+{delta_pct}%" if delta_pct >= 0 else f"{delta_pct}%"
+            self._emit("card_stock_impact", {
+                "card": card_id,
+                "stock": sid,
+                "pct": delta_pct,
+                "change": change_str,
+                "price": new_price,
+                "prev": old_price,
+            })
+
     def _pay_quarterly_stock_dividends(self, driver_event_id: str = "") -> None:
         if not self._stock_market_enabled() or self.phase == "game_over":
             return
@@ -2697,20 +2737,36 @@ class Game:
             if not p.alive:
                 continue
             holdings = self.stock_holdings.get(p.index) or {}
+            railroad_count = sum(
+                1 for s in GROUPS[GROUP_RAILROAD]
+                if self.props[s].owner == p.index and not self.props[s].mortgaged
+            )
+            utility_count = sum(
+                1 for s in GROUPS[GROUP_UTILITY]
+                if self.props[s].owner == p.index and not self.props[s].mortgaged
+            )
             payout = 0
             long_term_bonus = 0
+            synergy_bonus = 0
             for sid, qty in holdings.items():
                 n = int(qty or 0)
                 if n > 0 and sid in STOCK_BY_ID:
                     base_div = int(STOCK_BY_ID[sid].get("dividend", 0))
-                    lt_div = int(round(base_div * STOCK_LONG_TERM_DIV_MULT))
+                    synergy_div = 0
+                    if sid == "transit" and railroad_count > 0:
+                        synergy_div = railroad_count * STOCK_RAILROAD_DIV_BONUS
+                    elif sid == "energy" and utility_count > 0:
+                        synergy_div = utility_count * STOCK_UTILITY_DIV_BONUS
+                    eff_div = base_div + synergy_div
+                    lt_div = int(round(eff_div * STOCK_LONG_TERM_DIV_MULT))
                     lots = self._ensure_stock_lots(p.index, sid)
                     for buy_r in lots:
                         if (self.round_number - buy_r) >= STOCK_LONG_TERM_ROUNDS:
                             payout += lt_div * mult
-                            long_term_bonus += (lt_div - base_div) * mult
+                            long_term_bonus += (lt_div - eff_div) * mult
                         else:
-                            payout += base_div * mult
+                            payout += eff_div * mult
+                        synergy_bonus += synergy_div * mult
             if payout > 0:
                 p.cash += payout
                 self._emit("stock_dividend_paid", {
@@ -2719,6 +2775,7 @@ class Game:
                     "amount": payout,
                     "multiplier": mult,
                     "long_term_bonus": long_term_bonus,
+                    "synergy_bonus": synergy_bonus,
                 })
 
     def _collect_property_upkeep(self) -> None:

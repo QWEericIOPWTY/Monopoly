@@ -1071,6 +1071,10 @@ main { padding: 14px 16px 20px; }
 .prop-meta { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; margin-bottom: 10px; }
 .prop-meta dt { color: var(--muted); font-weight: 700; }
 .prop-meta dd { margin: 0; font-weight: 800; }
+.prop-rule-line { font-size: 13px; line-height: 1.5; color: var(--ink); margin: 4px 0 8px; }
+.prop-perk-box { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 9px 12px; margin: 6px 0 10px; }
+.prop-perk-title { font-size: 13px; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
+.prop-perk-desc { font-size: 12.5px; line-height: 1.55; color: #334155; white-space: pre-line; }
 table.rent { width: 100%; border-collapse: collapse; font-size: 13px; margin: 6px 0 4px; }
 table.rent td { padding: 4px 7px; border-bottom: 1px dashed #cbd5e1; }
 table.rent td:last-child { text-align: right; font-weight: 800; }
@@ -3519,6 +3523,9 @@ html[data-theme="dark"] .modal-head {
 }
 html[data-theme="dark"] .prop-meta dt { color: #94A3B8; }
 html[data-theme="dark"] .prop-meta dd { color: #F8FAFC; }
+html[data-theme="dark"] .prop-perk-box { background: rgba(30, 41, 59, 0.72); border-color: #334155; }
+html[data-theme="dark"] .prop-perk-title { color: #F8FAFC; }
+html[data-theme="dark"] .prop-perk-desc { color: #CBD5E1; }
 html[data-theme="dark"] table.rent td {
   color: #E2E8F0;
   border-bottom-color: #334155;

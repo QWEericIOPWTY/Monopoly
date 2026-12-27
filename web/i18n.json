@@ -357,14 +357,34 @@
       "ru": "Отель"
     },
     "rent_railroad": {
-      "zh": "铁路租金：1/2/3/4 座为 $25/$50/$100/$200 · 换乘：停在自家未抵押车站可花 $50 直达另一自家车站（不领起点工资）",
-      "en": "Railroad rent: $25/$50/$100/$200 (1–4 owned) · Transfer: pay $50 on your station to warp to another owned station (no GO bonus)",
-      "ru": "Аренда: $25/$50/$100/$200 (1–4 шт.) · Пересадка: за $50 на своей станции можно переехать на другую свою станцию (без бонуса Старта)"
+      "zh": "铁路租金：拥有 1 / 2 / 3 / 4 座时为 $25 / $50 / $100 / $200",
+      "en": "Railroad rent: $25 / $50 / $100 / $200 for 1 / 2 / 3 / 4 owned",
+      "ru": "Аренда железной дороги: $25 / $50 / $100 / $200 за 1 / 2 / 3 / 4"
+    },
+    "perk_railroad_title": {
+      "zh": "🚄 车站换乘",
+      "en": "🚄 Express Transfer",
+      "ru": "🚄 Экспресс-пересадка"
+    },
+    "perk_railroad_desc": {
+      "zh": "停在自家未抵押车站时，可花 $50 直达另一自家未抵押车站（每回合限 1 次，不领起点工资）。\n股市协同：每座未抵押车站使交通股季度分红额外 +$3/股。",
+      "en": "On your unmortgaged station, pay $50 to warp to another owned unmortgaged station (once per turn, no GO bonus).\nStock synergy: each unmortgaged station adds +$3/share to Transit quarterly dividends.",
+      "ru": "На своей незаложенной станции заплатите $50, чтобы переехать на другую свою станцию (1 раз за ход, без бонуса Старта).\nСинергия биржи: каждая станция даёт +$3/акц. к дивидендам транспорта."
     },
     "rent_utility": {
-      "zh": "公用事业：1/2 家为 4×/10× 骰点 · 基建抽成：全场每次建房/酒店，每座未抵押水电厂获银行补贴 $20",
-      "en": "Utility rent: 4×/10× dice (1–2 owned) · Infra bonus: bank pays $20 per unmortgaged utility whenever anyone builds",
-      "ru": "Аренда: 4×/10× кубики (1–2 шт.) · Инфра-бонус: банк платит $20 за каждое незаложенное предприятие при любой стройке"
+      "zh": "公用事业租金：拥有 1 家为 4× 骰点，拥有 2 家为 10× 骰点",
+      "en": "Utility rent: 4× dice with 1 owned, 10× dice with both owned",
+      "ru": "Аренда: 4× кубики за 1 предприятие, 10× за оба"
+    },
+    "perk_utility_title": {
+      "zh": "⚡ 基建抽成",
+      "en": "⚡ Infrastructure Bonus",
+      "ru": "⚡ Инфраструктурный бонус"
+    },
+    "perk_utility_desc": {
+      "zh": "其他玩家每次建房，每座未抵押水电厂获银行补贴 $25；建酒店获 $50。\n股市协同：每座未抵押水电厂使能源股季度分红额外 +$4/股。",
+      "en": "Whenever another player builds, each unmortgaged utility earns a bank bonus: $25 per house, $50 per hotel.\nStock synergy: each unmortgaged utility adds +$4/share to Energy quarterly dividends.",
+      "ru": "Когда другой игрок строит, каждое незаложенное предприятие получает от банка $25 за дом или $50 за отель.\nСинергия биржи: каждое предприятие даёт +$4/акц. к дивидендам энергетики."
     },
     "house_cost": {
       "zh": "每级建筑造价",
@@ -2928,6 +2948,11 @@
       "zh": "🏠 第 {round} 轮定期物业维护费：{player}（{houses} 房 / {hotels} 酒店）需缴 ${amount}",
       "en": "🏠 Round {round} property upkeep: {player} ({houses} house(s) / {hotels} hotel(s)) charged ${amount}",
       "ru": "🏠 Налог на содержание (раунд {round}): {player} ({houses} дом. / {hotels} отел.) — ${amount}"
+    },
+    "card_stock_impact": {
+      "zh": "📊 卡牌联动股市：{stock} {change}（现价 ${price}）",
+      "en": "📊 Card market impact: {stock} {change} (now ${price})",
+      "ru": "📊 Влияние карты на биржу: {stock} {change} (теперь ${price})"
     }
   },
   "actions": {

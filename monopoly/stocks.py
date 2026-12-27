@@ -24,6 +24,8 @@ STOCK_SHORT_TERM_ROUNDS = 2
 STOCK_SHORT_TERM_TAX_PCT = 12
 STOCK_LONG_TERM_ROUNDS = 5
 STOCK_LONG_TERM_DIV_MULT = 1.5
+STOCK_RAILROAD_DIV_BONUS = 3
+STOCK_UTILITY_DIV_BONUS = 4
 
 STOCK_DEFS: tuple[dict[str, Any], ...] = (
     {
@@ -178,4 +180,20 @@ STOCK_EVENT_IMPACTS: dict[str, dict[str, tuple[int, int]]] = {
     "oil_strike": {
         "energy": (32, 38),
     },
+}
+
+# Direct stock-price nudges (%) when stock/industry-relevant Chance/Community cards are drawn.
+STOCK_CARD_IMPACTS: dict[str, dict[str, int]] = {
+    "ch_dividend": {"techfin": 6},
+    "cc_stock": {"techfin": 5, "gold": 3},
+    "ch_loan": {"realestate": 6},
+    "cc_bank_error": {"techfin": -5, "gold": 4},
+    "ch_repairs": {"realestate": -6},
+    "ch_property_tax": {"realestate": -6},
+    "cc_street_repairs": {"realestate": -6},
+    "cc_property_tax": {"realestate": -6},
+    "ch_railroad": {"transit": 5},
+    "ch_railroad2": {"transit": 5},
+    "ch_reading": {"transit": 5},
+    "ch_utility": {"energy": 6},
 }

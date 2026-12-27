@@ -353,6 +353,7 @@ const BROADCAST_META = {
   stock_dividend_paid: { icon: "💰", kind: "money" },
   stock_dividend_suspended: { icon: "⚠️", kind: "bad" },
   property_upkeep_charged: { icon: "🏠", kind: "bad" },
+  card_stock_impact: { icon: "📊", kind: "special" },
 };
 
 export function formatEventMessage(ev) {

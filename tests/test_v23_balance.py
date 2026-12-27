@@ -209,9 +209,25 @@ class TestV23Balance(unittest.TestCase):
         give(g, 1, (12, 28))     # P1 owns both utilities
         p1_before = g.players[1].cash
         g.apply_action({"type": "build", "space": 1})
-        # 2 unmortgaged utilities -> +$40 bank commission to P1
-        self.assertEqual(g.players[1].cash, p1_before + 40)
-        self.assertTrue(any(ev["type"] == "utility_infra_paid" and ev["params"]["amount"] == 40 for ev in g.events))
+        # 2 unmortgaged utilities on other player's house build -> +$50 bank commission to P1
+        self.assertEqual(g.players[1].cash, p1_before + 50)
+        self.assertTrue(any(ev["type"] == "utility_infra_paid" and ev["params"]["amount"] == 50 for ev in g.events))
+
+        # Hotel build pays $50 per utility -> +$100 for 2 utilities
+        g.props[1].houses = 4
+        g.props[3].houses = 4
+        g.built_spaces_this_turn = []
+        p1_before = g.players[1].cash
+        g.apply_action({"type": "build", "space": 1})
+        self.assertEqual(g.players[1].cash, p1_before + 100)
+
+        # Self-building does NOT pay commission to the builder
+        give(g, 1, (6, 8, 9))
+        g.current = 1
+        g.built_spaces_this_turn = []
+        p1_before = g.players[1].cash
+        g.apply_action({"type": "build", "space": 6})
+        self.assertEqual(g.players[1].cash, p1_before - 50)
 
     def test_railroad_express_transfer(self):
         g = make_game(nplayers=2, mode="standard", seed=909)
@@ -257,6 +273,43 @@ class TestV23Balance(unittest.TestCase):
         self.assertEqual(g2.players[1].cash, p1_cash)
         self.assertEqual(g2.rent_free_passes.get("0:1"), 1)
         self.assertTrue(any(ev["type"] == "rent_free_pass_used" and ev["params"]["remaining"] == 1 for ev in g2.events))
+
+    def test_asset_stock_dividend_synergy(self):
+        g = make_game(nplayers=2, mode="standard", seed=1111, house_rules={"stock_market": True})
+        # P0 owns 2 unmortgaged railroads (5, 15) + 1 mortgaged railroad (25), and 1 unmortgaged utility (12)
+        give(g, 0, (5, 15, 25, 12))
+        g.props[25].mortgaged = True
+        g.stock_holdings[0]["transit"] = 2
+        g.stock_lots[0]["transit"] = [4, 4]  # short-term
+        g.stock_holdings[0]["energy"] = 1
+        g.stock_lots[0]["energy"] = [4]  # short-term
+        g.round_number = 5
+        cash_before = g.players[0].cash
+        g._pay_quarterly_stock_dividends()
+        # transit: (base 9 + 2*3) * 2 = 30; energy: (base 10 + 1*4) * 1 = 14 -> total 44, synergy = 12 + 4 = 16
+        self.assertEqual(g.players[0].cash, cash_before + 44)
+        div_ev = [ev for ev in g.events if ev["type"] == "stock_dividend_paid"][-1]
+        self.assertEqual(div_ev["params"]["synergy_bonus"], 16)
+
+    def test_card_direct_stock_impact(self):
+        g = make_game(nplayers=2, mode="standard", seed=1212, house_rules={"stock_market": True, "rank_balance": False})
+        g.stock_market["techfin"]["price"] = 100
+        g.decks["chance"] = ["ch_dividend"]
+        g._exec_card({"deck": "chance", "player": 0, "double": False, "depth": 0})
+        self.assertEqual(g.stock_market["techfin"]["price"], 106)
+        self.assertTrue(any(
+            ev["type"] == "card_stock_impact"
+            and ev["params"]["stock"] == "techfin"
+            and ev["params"]["change"] == "+6%"
+            and ev["params"]["price"] == 106
+            for ev in g.events
+        ))
+
+        # No-op when stock market is disabled
+        g_off = make_game(nplayers=2, mode="standard", seed=1213, house_rules={"stock_market": False, "rank_balance": False})
+        g_off.decks["chance"] = ["ch_dividend"]
+        g_off._exec_card({"deck": "chance", "player": 0, "double": False, "depth": 0})
+        self.assertFalse(any(ev["type"] == "card_stock_impact" for ev in g_off.events))
 
 
 if __name__ == "__main__":
