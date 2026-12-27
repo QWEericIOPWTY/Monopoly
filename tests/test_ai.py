@@ -249,6 +249,102 @@ class TestMonopolyAI(unittest.TestCase):
         assert act is not None
         self.assertEqual(act["type"], "reject_trade")
 
+    def test_v24_railroad_express_transfer_escapes_danger_zone(self) -> None:
+        g = self._make_ai_game(
+            players=[
+                {"name": "SmartAI", "is_ai": True, "ai_level": "smart"},
+                {"name": "Boss", "is_ai": False},
+            ],
+            seed=24,
+            stock_market=False,
+            world_events="off",
+        )
+        give(g, 0, (5, 25))
+        give(g, 1, (6, 8, 9), houses=5)  # Lethal hotels right ahead of space 5
+        g.players[0].cash = 500
+        g.players[0].position = 2
+        set_dice(g, (1, 2))  # lands on own railroad space 5 -> awaiting_turn_end
+        g.apply_action({"type": "roll"})
+        self.assertEqual(g.phase, "awaiting_turn_end")
+        act = choose_ai_action(g)
+        self.assertIsNotNone(act)
+        assert act is not None
+        self.assertEqual(act["type"], "railroad_transfer")
+        self.assertEqual(act["to"], 25)
+
+    def test_v24_rejects_excessive_rent_free_pass_demand(self) -> None:
+        g = self._make_ai_game(
+            players=[
+                {"name": "Human", "is_ai": False},
+                {"name": "SmartAI", "is_ai": True, "ai_level": "smart"},
+            ],
+            seed=25,
+            stock_market=False,
+            world_events="off",
+        )
+        # SmartAI owns developed Orange monopoly + stray brown space 1
+        give(g, 1, (16, 18, 19), houses=3)
+        give(g, 1, (1,))
+        # Human offers $120 for $60 brown space 1, but sneaks in 6 rent-free passes
+        g.apply_action({
+            "type": "propose_trade",
+            "to": 1,
+            "offer_cash": 120,
+            "request_cash": 0,
+            "offer_props": [],
+            "request_props": [1],
+            "offer_jail_cards": 0,
+            "request_jail_cards": 0,
+            "offer_rent_free": 0,
+            "request_rent_free": 6,
+        })
+        act = choose_ai_action(g)
+        self.assertIsNotNone(act)
+        assert act is not None
+        self.assertEqual(act["type"], "reject_trade")
+
+    def test_v24_earthquake_side_avoidance_builds_only_safe_side(self) -> None:
+        g = self._make_ai_game(
+            players=[
+                {"name": "SmartAI", "is_ai": True, "ai_level": "smart"},
+                {"name": "Human", "is_ai": False},
+            ],
+            seed=26,
+            stock_market=False,
+            world_events="standard",
+        )
+        # SmartAI owns south-side brown (1, 3) and west-side orange (16, 18, 19)
+        give(g, 0, (1, 3, 16, 18, 19))
+        g.players[0].cash = 1000
+        g.pending_world_event = {"id": "earthquake", "round": 2, "params": {"side": "west"}}
+        act = choose_ai_action(g)
+        self.assertIsNotNone(act)
+        assert act is not None
+        self.assertEqual(act["type"], "build")
+        # Must build on safe south side (1 or 3), NOT endangered west side (16, 18, 19)
+        self.assertIn(act["space"], (1, 3))
+
+    def test_v24_holds_techfin_through_pending_ai_compute_boom(self) -> None:
+        g = self._make_ai_game(
+            players=[
+                {"name": "SmartAI", "is_ai": True, "ai_level": "smart"},
+                {"name": "Human", "is_ai": False},
+            ],
+            seed=27,
+            stock_market=True,
+            world_events="standard",
+        )
+        g.round_number = 6
+        g.stock_holdings[0]["techfin"] = 2
+        g.stock_buy_rounds[0]["techfin"] = [1, 1]
+        g.stocks["techfin"]["price"] = 140
+        g.pending_world_event = {"id": "ai_compute_boom", "round": 7, "params": {}}
+        act = choose_ai_action(g)
+        self.assertIsNotNone(act)
+        assert act is not None
+        # Should NOT sell techfin before ai_compute_boom (+$20/share cash + surge)
+        self.assertNotEqual(act["type"], "sell_stock")
+
 
 if __name__ == "__main__":
     unittest.main()
