@@ -409,7 +409,7 @@ def _estimate_rent_free_pass_value(
         if game.props[idx].owner == landlord or idx in extra:
             owned.append(idx)
     if not owned:
-        return 15.0
+        return 0.0
 
     owned_set = set(owned)
     rents: list[float] = []
@@ -437,21 +437,25 @@ def _estimate_rent_free_pass_value(
             rents.append(float((10 if u_cnt >= 2 else 4) * 7))
 
     if not rents:
-        return 15.0
+        return 0.0
     # Weighted toward higher-rent spaces since passes are most impactful there
     rents.sort(reverse=True)
     top_avg = sum(rents[:3]) / min(3, len(rents))
     overall_avg = sum(rents) / len(rents)
-    return max(20.0, min(360.0, 0.6 * top_avg + 0.4 * overall_avg))
+    return min(360.0, 0.6 * top_avg + 0.4 * overall_avg)
 
 
-def _rent_free_bundle_value(single_val: float, count: int) -> float:
-    """Discounted value of ``count`` rent-free passes (diminishing marginal utility)."""
-    if count <= 0:
+def _rent_free_bundle_value(single_val: float, count: int, existing_count: int = 0, cap: int = 4) -> float:
+    """Discounted value of ``count`` rent-free passes with diminishing marginal utility."""
+    if count <= 0 or single_val <= 0.0:
+        return 0.0
+    existing = max(0, int(existing_count))
+    useful = max(0, min(count, cap - existing)) if cap > 0 else count
+    if useful <= 0:
         return 0.0
     tot = 0.0
-    disc = 1.0
-    for _ in range(count):
+    disc = 0.85 ** existing
+    for _ in range(useful):
         tot += single_val * disc
         disc *= 0.85
     return tot
@@ -832,6 +836,10 @@ def _evaluate_incoming_trade(game: Any, actor: int, trade: dict[str, Any], w: di
     if request_cash > p.cash:
         return {"type": "reject_trade"}
 
+    # Reject pure rent-free-pass-for-cash drain offers (no real property/card offered)
+    if offer_rf > 0 and not offer_props and offer_jc == 0 and offer_cash == 0 and request_cash > 0:
+        return {"type": "reject_trade"}
+
     offer_set = set(offer_props)
     req_set = set(request_props)
 
@@ -841,7 +849,8 @@ def _evaluate_incoming_trade(game: Any, actor: int, trade: dict[str, Any], w: di
         gain += _property_strategic_value(game, actor, idx, w, is_smart, extra_owned=offer_set)
     if offer_rf > 0:
         pass_v = _estimate_rent_free_pass_value(game, sender, extra_props=req_set, lost_props=offer_set)
-        gain += _rent_free_bundle_value(pass_v, offer_rf) * (0.85 if is_smart else 0.70)
+        existing_rf = int(getattr(game, "rent_free_passes", {}).get(f"{actor}:{sender}", 0))
+        gain += _rent_free_bundle_value(pass_v, offer_rf, existing_count=existing_rf, cap=4) * (0.85 if is_smart else 0.70)
 
     # Value lost by AI (including penalty if handing sender a monopoly, 3rd/4th RR, or 2nd utility)
     loss = float(request_cash) + request_jc * 45.0
@@ -1142,12 +1151,31 @@ def choose_ai_action(
     # ---- Buy decision ----
     if phase == "awaiting_buy":
         sp_idx = acts.get("buy_space")
-        if "buy" in prim and sp_idx is not None:
+        if sp_idx is not None:
             sp = BOARD[int(sp_idx)]
             val = _property_strategic_value(game, pid, int(sp_idx), w, is_smart)
-            # Buy if we have reserve cushion OR property is strategically high value (completes/blocks monopoly)
-            if player.cash - sp.price >= w["buy_reserve"] or val >= sp.price * 1.15:
-                return {"type": "buy"}
+            if "buy" in prim:
+                # Buy if we have reserve cushion OR property is strategically high value (completes/blocks monopoly)
+                if player.cash - sp.price >= w["buy_reserve"] or val >= sp.price * 1.15:
+                    return {"type": "buy"}
+            elif is_smart and val >= sp.price * 1.15 and acts.get("can_sell_stock"):
+                # Liquidate stock to afford a high-value property (e.g. completing/blocking monopoly)
+                sell_prices = acts.get("stock_sell_prices") or {}
+                holdings = getattr(game, "stock_holdings", {}).get(pid, {})
+                deficit = sp.price - player.cash
+                best_sid = None
+                best_u = 0
+                for sid, qty in holdings.items():
+                    if qty <= 0:
+                        continue
+                    u = int(sell_prices.get(sid, 0))
+                    if u > best_u:
+                        best_u = u
+                        best_sid = sid
+                if best_sid and best_u > 0:
+                    need = min(int(holdings[best_sid]), (deficit + best_u - 1) // best_u)
+                    if need > 0 and best_u * need >= deficit:
+                        return {"type": "sell_stock", "stock": best_sid, "shares": need}
         return {"type": "skip_buy"}
 
     # ---- Jail choice ----

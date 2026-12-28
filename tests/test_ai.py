@@ -346,5 +346,57 @@ class TestMonopolyAI(unittest.TestCase):
         self.assertNotEqual(act["type"], "sell_stock")
 
 
+    def test_v241_rejects_rent_free_pass_cash_drain_exploit(self) -> None:
+        g = self._make_ai_game(
+            players=[
+                {"name": "Human", "is_ai": False},
+                {"name": "SmartAI", "is_ai": True, "ai_level": "smart"},
+            ],
+            seed=28,
+            stock_market=False,
+            world_events="off",
+        )
+        g.apply_action({
+            "type": "propose_trade",
+            "to": 1,
+            "offer_cash": 0,
+            "request_cash": 80,
+            "offer_props": [],
+            "request_props": [],
+            "offer_jail_cards": 0,
+            "request_jail_cards": 0,
+            "offer_rent_free": 10,
+            "request_rent_free": 0,
+        })
+        act = choose_ai_action(g)
+        self.assertIsNotNone(act)
+        assert act is not None
+        self.assertEqual(act["type"], "reject_trade")
+
+    def test_v241_sells_stock_to_buy_monopoly_completing_property(self) -> None:
+        g = self._make_ai_game(
+            players=[
+                {"name": "SmartAI", "is_ai": True, "ai_level": "smart"},
+                {"name": "Human", "is_ai": False},
+            ],
+            seed=29,
+            stock_market=True,
+            world_events="off",
+        )
+        give(g, 0, (16, 18))
+        g.players[0].cash = 120
+        g.players[0].position = 19
+        g.stock_holdings[0]["transit"] = 2
+        g.stock_buy_rounds[0]["transit"] = [1, 1]
+        g.round_number = 5
+        g.buy_space = 19
+        g.phase = "awaiting_buy"
+        act = choose_ai_action(g)
+        self.assertIsNotNone(act)
+        assert act is not None
+        self.assertEqual(act["type"], "sell_stock")
+        self.assertEqual(act["stock"], "transit")
+
+
 if __name__ == "__main__":
     unittest.main()

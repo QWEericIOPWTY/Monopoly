@@ -476,7 +476,20 @@ export function toggleDarkMode() {
 }
 
 
+export function stopTurnTimerLoop() {
+  if (App.turnTimerInterval) {
+    clearInterval(App.turnTimerInterval);
+    App.turnTimerInterval = null;
+  }
+}
+
 export function startTurnTimerLoop() {
+  const st = App.state;
+  const needed = Boolean(!document.hidden && st && st.phase !== "game_over" && App.turnDeadline && st.turn_timer > 0);
+  if (!needed) {
+    stopTurnTimerLoop();
+    return;
+  }
   if (App.turnTimerInterval) return;
   App.turnTimerInterval = setInterval(updateTurnTimerDisplay, 500);
 }
@@ -488,7 +501,11 @@ export function updateTurnTimerDisplay() {
   if (!st || st.phase === "game_over" || !App.turnDeadline || !(st.turn_timer > 0)) {
     pill.classList.add("hidden");
     pill.classList.remove("urgent");
+    stopTurnTimerLoop();
     return;
+  }
+  if (!document.hidden && !App.turnTimerInterval) {
+    startTurnTimerLoop();
   }
   const nowServer = Date.now() + (App.clockOffset || 0);
   const remSec = Math.max(0, Math.ceil((App.turnDeadline - nowServer) / 1000));

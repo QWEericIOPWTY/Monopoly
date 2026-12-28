@@ -160,6 +160,15 @@ export async function syncLatestStateFromServer() {
   } catch (_) {}
 }
 
+let _longPollWakeResolve = null;
+export function wakeLongPoll() {
+  if (_longPollWakeResolve) {
+    const fn = _longPollWakeResolve;
+    _longPollWakeResolve = null;
+    fn();
+  }
+}
+
 export function disconnectSSE() {
   if (App.sse) {
     try { App.sse.close(); } catch (_) {}
@@ -168,6 +177,7 @@ export function disconnectSSE() {
   App.sseConnected = false;
   App.sseHasOpened = false;
   updateConnPill();
+  wakeLongPoll();
 }
 
 export function reconnectSSE() {
@@ -235,10 +245,12 @@ export function connectSSE() {
     es.onerror = () => {
       App.sseConnected = false;
       updateConnPill();
+      wakeLongPoll();
     };
   } catch (_) {
     App.sseConnected = false;
     updateConnPill();
+    wakeLongPoll();
   }
 }
 
@@ -323,9 +335,9 @@ export async function runLongPollLoop() {
   if (App.longPollRunning) return;
   App.longPollRunning = true;
   while (App.longPollRunning) {
-    // Pause long-polling while SSE is healthy, tab is hidden, or user is in Cloud Lobby.
+    // Sleep with zero timers while SSE is healthy, tab is hidden, or user is in Cloud Lobby.
     if (document.hidden || App.sseConnected || (App.cloudMode && !App.roomCode)) {
-      await new Promise((r) => setTimeout(r, 450));
+      await new Promise((r) => { _longPollWakeResolve = r; });
       continue;
     }
     try {

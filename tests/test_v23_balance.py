@@ -328,5 +328,33 @@ class TestV23Balance(unittest.TestCase):
         self.assertFalse(any(ev["type"] == "card_stock_impact" for ev in g_off.events))
 
 
+    def test_v241_upkeep_emits_only_once_on_payment_and_no_money_paid_dup(self):
+        g = make_game(nplayers=2, mode="standard", seed=1313)
+        give(g, 0, (1, 3))
+        g.props[1].houses = 2
+        g.players[0].cash = 10
+        g.round_number = 5
+        g._collect_property_upkeep()
+        self.assertEqual(g.phase, "awaiting_funds")
+        self.assertFalse(any(ev["type"] == "property_upkeep_charged" for ev in g.events))
+        g.apply_action({"type": "sell_building", "space": 1})
+        upkeep_evs = [ev for ev in g.events if ev["type"] == "property_upkeep_charged"]
+        money_paid_evs = [ev for ev in g.events if ev["type"] == "money_paid"]
+        self.assertEqual(len(upkeep_evs), 1)
+        self.assertEqual(len(money_paid_evs), 0)
+
+    def test_v241_rent_free_pass_not_wasted_on_tiny_unimproved_lot(self):
+        g = make_game(nplayers=2, mode="standard", seed=1414)
+        give(g, 1, (16, 18, 19), houses=2)
+        give(g, 1, (3,))
+        g.rent_free_passes["0:1"] = 1
+        p0_cash = g.players[0].cash
+        g.players[0].position = 0
+        set_dice(g, (1, 2))
+        g.apply_action({"type": "roll"})
+        self.assertEqual(g.players[0].cash, p0_cash - 4)
+        self.assertEqual(g.rent_free_passes.get("0:1"), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

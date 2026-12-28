@@ -139,18 +139,29 @@ export function openTradeModal(counterFrom) {
         min: "1",
         max: "10",
         value: String(Math.max(1, rfVal || 1)),
-        style: "width:58px",
+        style: "width:52px;text-align:center",
         oninput: (e) => {
           const v = Math.max(1, Math.min(10, parseInt(e.target.value, 10) || 1));
           if (isOffer) draft.offer_rent_free = v; else draft.request_rent_free = v;
         },
       });
+      const setRf = (delta) => {
+        const cur = isOffer ? draft.offer_rent_free : draft.request_rent_free;
+        const next = Math.max(1, Math.min(10, (cur || 1) + delta));
+        if (isOffer) draft.offer_rent_free = next; else draft.request_rent_free = next;
+        renderModalBody();
+      };
+      const rfStepper = rfVal > 0 ? el("span", { class: "rf-stepper" }, [
+        el("button", { type: "button", class: "btn small ghost rf-step-btn", text: "−", onclick: () => setRf(-1) }),
+        rfNum,
+        el("button", { type: "button", class: "btn small ghost rf-step-btn", text: "+", onclick: () => setRf(1) }),
+      ]) : null;
       const rfRow = el("div", { class: "trade-field", style: "display:flex;align-items:center;gap:6px;flex-wrap:wrap" }, [
         el("label", { style: "display:flex;align-items:center;gap:4px;cursor:pointer" }, [
           rfCheck,
           el("span", { text: "🎟️ " + t("ui", "trade_rent_free") }),
         ]),
-        rfVal > 0 ? rfNum : null,
+        rfStepper,
       ]);
       col.append(rfRow);
 
@@ -1744,3 +1755,32 @@ export function buildGameOverAnalytics(st) {
   return wrap;
 }
 
+
+
+export function openRailroadTransferModal(targets, fee) {
+  if (!Array.isArray(targets) || !targets.length) return;
+  const wrap = el("div", { class: "railroad-transfer-modal" });
+  wrap.append(el("p", {
+    class: "muted small",
+    style: "margin:0 0 10px",
+    text: tf("ui", "railroad_transfer_modal_hint", { fee }),
+  }));
+  const list = el("div", { style: "display:flex;flex-direction:column;gap:8px" });
+  for (const targetSp of targets) {
+    list.append(el("button", {
+      type: "button",
+      class: "btn warn",
+      text: tf("ui", "btn_railroad_transfer", { space: spaceName(targetSp), fee }),
+      onclick: () => {
+        hideModal();
+        postAction({ type: "railroad_transfer", to: targetSp });
+      },
+    }));
+  }
+  wrap.append(list);
+  showModal(
+    t("ui", "railroad_transfer_modal_title"),
+    wrap,
+    [el("button", { type: "button", class: "btn ghost", text: t("ui", "btn_close"), onclick: hideModal })],
+  );
+}

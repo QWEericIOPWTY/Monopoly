@@ -2110,6 +2110,31 @@
       "zh": "全部股票总持仓最多 8 股",
       "en": "Maximum 8 total shares across all stocks",
       "ru": "Максимум 8 акций суммарно по всем секторам"
+    },
+    "btn_railroad_transfer_open": {
+      "zh": "🚄 高铁换乘 ({n} 站 · ${fee})",
+      "en": "🚄 Express Transfer ({n} stations · ${fee})",
+      "ru": "🚄 Пересадка ({n} ст. · ${fee})"
+    },
+    "railroad_transfer_modal_title": {
+      "zh": "🚄 车站高铁换乘",
+      "en": "🚄 Railroad Express Transfer",
+      "ru": "🚄 Экспресс-пересадка по вокзалам"
+    },
+    "railroad_transfer_modal_hint": {
+      "zh": "选择要直达的自家未抵押车站（费用 ${fee}，不领起点工资，每回合限 1 次）：",
+      "en": "Choose one of your unmortgaged stations to transfer to (fee ${fee}, no GO bonus, once per turn):",
+      "ru": "Выберите свой незаложенный вокзал для пересадки (плата ${fee}, без бонуса за Старт, 1 раз за ход):"
+    },
+    "mobile_trade_offer": {
+      "zh": "给出",
+      "en": "Offers",
+      "ru": "Даёт"
+    },
+    "mobile_trade_request": {
+      "zh": "索要",
+      "en": "Wants",
+      "ru": "Просит"
     }
   },
   "spaces": {

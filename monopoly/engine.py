@@ -494,6 +494,7 @@ class Game:
                 "prev_price": int(s["initial_price"]),
                 "history": [int(s["initial_price"])],
                 "round_buyers": 0,
+                "round_buyer_ids": [],
             }
             for s in STOCK_DEFS
         }
@@ -517,7 +518,7 @@ class Game:
         p_lots = self.stock_buy_rounds.setdefault(player_idx, {sid: [] for sid in STOCK_IDS})
         lots = p_lots.setdefault(stock_id, [])
         if len(lots) < held:
-            seasoned_round = max(1, self.round_number - STOCK_SHORT_TERM_ROUNDS - 1)
+            seasoned_round = self.round_number - STOCK_SHORT_TERM_ROUNDS - 1
             lots[:0] = [seasoned_round] * (held - len(lots))
         elif len(lots) > held:
             del lots[: len(lots) - held]
@@ -532,6 +533,9 @@ class Game:
 
     def _stock_sell_unit_price(self, stock_id: str, emergency: bool = False, short_term: bool = False) -> int:
         price = int(self.stocks[stock_id]["price"])
+        if emergency and short_term:
+            pct = min(STOCK_EMERGENCY_SELL_PCT, 100 - STOCK_SHORT_TERM_TAX_PCT)
+            return max(1, (price * pct + 50) // 100)
         if emergency:
             return max(1, (price * STOCK_EMERGENCY_SELL_PCT + 50) // 100)
         if short_term:
@@ -539,13 +543,12 @@ class Game:
         return price
 
     def _stock_sell_price(self, stock_id: str, emergency: bool = False, actor: int | None = None) -> int:
-        if emergency:
-            return self._stock_sell_unit_price(stock_id, emergency=True)
+        is_st = False
         if actor is not None:
             lots = self._ensure_stock_lots(actor, stock_id)
             if lots and (self.round_number - lots[0]) <= STOCK_SHORT_TERM_ROUNDS:
-                return self._stock_sell_unit_price(stock_id, short_term=True)
-        return int(self.stocks[stock_id]["price"])
+                is_st = True
+        return self._stock_sell_unit_price(stock_id, emergency=emergency, short_term=is_st)
 
     def _stock_value(self, player_idx: int) -> int:
         if not self._stock_market_enabled():
@@ -1258,6 +1261,14 @@ class Game:
                 total += st.houses * (sp.house_cost // 2) + sp.mortgage_value
             elif not st.mortgaged:
                 total += sp.mortgage_value
+        if self._stock_market_enabled():
+            holdings = self.stock_holdings.get(player.index) or {}
+            for sid, qty in holdings.items():
+                if qty > 0 and sid in self.stocks:
+                    lots = self._ensure_stock_lots(player.index, sid)
+                    for buy_r in lots[: int(qty)]:
+                        is_st = (self.round_number - buy_r) <= STOCK_SHORT_TERM_ROUNDS
+                        total += self._stock_sell_unit_price(sid, emergency=True, short_term=is_st)
         return total >= amount
 
     def _revert_property(self, space_idx: int, reason: str) -> None:
@@ -1314,9 +1325,17 @@ class Game:
         """Progressive space tax: exempts early/trailing players and scales for leaders."""
         nw = self._net_worth(player_idx)
         if kind == "income_tax":
-            if nw <= self.starting_cash:
+            exempt = self.starting_cash
+            if self.round_number <= 2 and self.order_rolls and not self.house_rules.get("early_auction"):
+                bonus = (
+                    TURN_ORDER_CASH_BONUS[player_idx]
+                    if player_idx < len(TURN_ORDER_CASH_BONUS)
+                    else TURN_ORDER_CASH_BONUS[-1]
+                )
+                exempt += bonus
+            if nw <= exempt:
                 return 0
-            raw = (nw - self.starting_cash) * 0.10
+            raw = (nw - exempt) * 0.10
             return min(400, self._round_to_10(raw))
         # luxury_tax
         alive = [p.index for p in self.players if p.alive]
@@ -1379,7 +1398,18 @@ class Game:
                     self._emit("rent_waived", {
                         "player": player_idx, "space": space_idx, "event_id": self._active_event_id() or "",
                     })
-                elif int(self.rent_free_passes.get(pass_key, 0)) > 0:
+                elif (
+                    int(self.rent_free_passes.get(pass_key, 0)) > 0
+                    and (
+                        st.houses > 0
+                        or (sp.kind == "utility" and tok.get("utility_x10"))
+                        or self._compute_rent(space_idx, st.owner, mult=mult) >= 50
+                        or not any(
+                            p_st.owner == st.owner and not p_st.mortgaged and p_st.houses > 0
+                            for p_st in self.props.values()
+                        )
+                    )
+                ):
                     rem = int(self.rent_free_passes[pass_key]) - 1
                     if rem > 0:
                         self.rent_free_passes[pass_key] = rem
@@ -1657,6 +1687,14 @@ class Game:
                 self._emit("transfer_fee_paid", {"player": debtor_idx, "space": tok.get("space"), "amount": amount})
             elif kind == "world_event":
                 self._emit("world_event_tax", {"player": debtor_idx, "amount": amount, "event_id": tok.get("event_id", "")})
+            elif kind == "property_upkeep":
+                self._emit("property_upkeep_charged", {
+                    "player": debtor_idx,
+                    "round": tok.get("round", self.round_number),
+                    "houses": tok.get("houses", 0),
+                    "hotels": tok.get("hotels", 0),
+                    "amount": amount,
+                })
             else:  # card
                 self._emit("money_paid", {"player": debtor_idx, "amount": amount})
 
@@ -2696,6 +2734,7 @@ class Game:
                 hist = hist[-STOCK_HISTORY_LIMIT:]
             st["history"] = hist
             st["round_buyers"] = 0
+            st["round_buyer_ids"] = []
             delta_pct = int(round((new_price - old_price) * 100.0 / max(1, old_price)))
             changes[sid] = {"price": new_price, "prev": old_price, "delta": new_price - old_price, "pct": delta_pct}
 
@@ -2817,13 +2856,9 @@ class Game:
                     "creditor": None,
                     "amount": fee,
                     "kind": "property_upkeep",
-                })
-                self._emit("property_upkeep_charged", {
-                    "player": idx,
                     "round": self.round_number,
                     "houses": houses,
                     "hotels": hotels,
-                    "amount": fee,
                 })
         if charges:
             self.continuations.extend(charges)
@@ -2861,7 +2896,13 @@ class Game:
         lots.extend([self.round_number] * raw_shares)
         costs = self.stock_cost_basis.setdefault(actor, {sid: 0 for sid in STOCK_IDS})
         costs[stock_id] = int(costs.get(stock_id, 0)) + total
-        self.stocks[stock_id]["round_buyers"] = int(self.stocks[stock_id].get("round_buyers", 0)) + 1
+        buyer_ids = self.stocks[stock_id].setdefault("round_buyer_ids", [])
+        if actor not in buyer_ids:
+            buyer_ids.append(actor)
+            self.stocks[stock_id]["round_buyers"] = max(
+                int(self.stocks[stock_id].get("round_buyers", 0)) + 1,
+                len(buyer_ids),
+            )
         self.stock_trades_this_turn += 1
         if stock_id not in self.stock_bought_this_turn:
             self.stock_bought_this_turn.append(stock_id)
@@ -2898,13 +2939,19 @@ class Game:
         market_price = int(self.stocks[stock_id]["price"])
         total = 0
         total_tax = 0
-        if emergency:
-            unit_emerg = self._stock_sell_unit_price(stock_id, emergency=True)
-            total = unit_emerg * raw_shares
-        else:
-            unit_st = self._stock_sell_unit_price(stock_id, short_term=True)
-            for buy_r in sold_lots:
-                if (self.round_number - buy_r) <= STOCK_SHORT_TERM_ROUNDS:
+        unit_emerg = self._stock_sell_unit_price(stock_id, emergency=True)
+        unit_emerg_st = self._stock_sell_unit_price(stock_id, emergency=True, short_term=True)
+        unit_st = self._stock_sell_unit_price(stock_id, short_term=True)
+        for buy_r in sold_lots:
+            is_st = (self.round_number - buy_r) <= STOCK_SHORT_TERM_ROUNDS
+            if emergency:
+                if is_st:
+                    total += unit_emerg_st
+                    total_tax += max(0, unit_emerg - unit_emerg_st)
+                else:
+                    total += unit_emerg
+            else:
+                if is_st:
                     total += unit_st
                     total_tax += max(0, market_price - unit_st)
                 else:
@@ -3202,6 +3249,10 @@ class Game:
         raw_stocks = snapshot.get("stocks")
         if isinstance(raw_stocks, dict) and all(sid in raw_stocks for sid in STOCK_IDS):
             game.stocks = copy.deepcopy(raw_stocks)
+            for sid in STOCK_IDS:
+                raw_ids = game.stocks[sid].get("round_buyer_ids")
+                if not isinstance(raw_ids, list):
+                    game.stocks[sid]["round_buyer_ids"] = []
         else:
             game.stocks = cls._initial_stocks()
         raw_holdings = snapshot.get("stock_holdings")

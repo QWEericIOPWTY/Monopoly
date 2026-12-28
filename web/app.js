@@ -2,12 +2,12 @@
 import { App, $, $$, LS_LANG, VIBRANT_PLAYER_COLORS, TOKEN_IDS } from "./js/state.js";
 import { loadSoundPref, toggleSound } from "./js/audio.js";
 import { t, detectLang, saveGameSeen, setLang, errorText } from "./js/i18n.js";
-import { toast, hideToast, api, postAction, setBusyUI, updateHostGuestFlags, updateLanButtonState, startLanPolling, sendEmote, sendChatMessage, syncChatFromList, syncLatestStateFromServer, reconnectSSE } from "./js/network.js";
+import { toast, hideToast, api, postAction, setBusyUI, updateHostGuestFlags, updateLanButtonState, startLanPolling, sendEmote, sendChatMessage, syncChatFromList, syncLatestStateFromServer, reconnectSSE, wakeLongPoll } from "./js/network.js";
 import { clearAnimTimers, hideCardReveal, hideEventPopup, triggerEffectsForEvents, triggerYourTurnAlert, showTurnOrderPopup } from "./js/effects.js";
 import { buildBoard, updateBoard, clampBoardPan, applyBoardZoom, fitBoardToViewport } from "./js/board.js";
 import { renderPlayers, renderAssetsManager, setSideTab, renderCenter, renderLog, renderSpectatorBar, myClaimedSeat, isActionAllowedForMe, syncMobileActionBar, syncMobileDockHeight, setMobileDrawer } from "./js/panels.js";
 import { syncOverlayViewport, hideModal, exitTradePeek, showGameOverModal, openSaveSlotsModal, openLanModal, openGuestSeatModal, openCloudInviteModal, openMobileMoreModal, exportSave, importSaveFile } from "./js/modals.js";
-import { applyChrome, defaultPlayerName, resetSetupPlayers, renderSetup, renderLobby, createCloudRoom, joinCloudRoom, startGame, newGameFlow, initDarkMode, toggleDarkMode, startTurnTimerLoop, updateTurnTimerDisplay } from "./js/setup.js";
+import { applyChrome, defaultPlayerName, resetSetupPlayers, renderSetup, renderLobby, createCloudRoom, joinCloudRoom, startGame, newGameFlow, initDarkMode, toggleDarkMode, startTurnTimerLoop, stopTurnTimerLoop, updateTurnTimerDisplay } from "./js/setup.js";
 
 let _lastFitKey = "";
 
@@ -506,19 +506,35 @@ export function bindEnhancedEvents() {
   }
 
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && App.i18n) {
+    document.documentElement.classList.toggle("page-hidden", document.hidden);
+    if (document.hidden) {
+      stopTurnTimerLoop();
+      return;
+    }
+    startTurnTimerLoop();
+    wakeLongPoll();
+    if (App.i18n) {
       document.title = t("ui", "title");
       syncLatestStateFromServer();
       if (!App.sseConnected) reconnectSSE();
     }
   });
-  window.addEventListener("resize", fitBoardToViewport);
-  window.addEventListener("orientationchange", () => setTimeout(fitBoardToViewport, 120));
+  let _fitRaf = 0;
+  let _ovRaf = 0;
+  const scheduleFit = () => {
+    if (_fitRaf) return;
+    _fitRaf = requestAnimationFrame(() => { _fitRaf = 0; fitBoardToViewport(); });
+  };
+  const scheduleOverlay = () => {
+    if (_ovRaf) return;
+    _ovRaf = requestAnimationFrame(() => { _ovRaf = 0; syncOverlayViewport(); });
+  };
+  window.addEventListener("resize", () => { scheduleFit(); scheduleOverlay(); }, { passive: true });
+  window.addEventListener("orientationchange", () => setTimeout(() => { scheduleFit(); scheduleOverlay(); }, 120), { passive: true });
   if (window.visualViewport) {
-    window.visualViewport.addEventListener("resize", () => { fitBoardToViewport(); syncOverlayViewport(); });
-    window.visualViewport.addEventListener("scroll", syncOverlayViewport);
+    window.visualViewport.addEventListener("resize", () => { scheduleFit(); scheduleOverlay(); }, { passive: true });
+    window.visualViewport.addEventListener("scroll", scheduleOverlay, { passive: true });
   }
-  window.addEventListener("resize", syncOverlayViewport);
   syncOverlayViewport();
   fitBoardToViewport();
 }

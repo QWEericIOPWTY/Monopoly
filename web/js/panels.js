@@ -4,7 +4,8 @@ import { t, tf, tRaw, setBilingual, spacePair, spaceName, groupName, playerName,
 import { tokenSvg } from "./svg.js";
 import { postAction, setBusyUI } from "./network.js";
 import { animateCashCounter } from "./effects.js";
-import { confirmDialog, openPropertyModal, openTradeModal, openGuestSeatModal, openWorldEventModal, openStockModal, buildStockMarketView } from "./modals.js";
+import { confirmDialog, openPropertyModal, openTradeModal, openGuestSeatModal, openWorldEventModal, openStockModal, buildStockMarketView, openRailroadTransferModal } from "./modals.js";
+import { fitBoardToViewport } from "./board.js";
 
 export function estimateStockValue(st, playerIdx) {
   if (!st || !(st.house_rules && st.house_rules.stock_market) || !st.stocks || !st.stock_holdings) return 0;
@@ -745,12 +746,22 @@ export function renderCenter() {
     }
     if (Array.isArray(acts.railroad_transfer_targets) && acts.railroad_transfer_targets.length > 0 && st.phase === "awaiting_turn_end") {
       const fee = acts.railroad_transfer_fee || 50;
-      for (const targetSp of acts.railroad_transfer_targets) {
+      const targets = acts.railroad_transfer_targets;
+      if (targets.length === 1) {
+        const targetSp = targets[0];
         box.append(el("button", {
           class: lockCls("btn small warn", canActMain),
           type: "button",
           text: tf("ui", "btn_railroad_transfer", { space: spaceName(targetSp), fee }),
           onclick: canActMain ? () => postAction({ type: "railroad_transfer", to: targetSp }) : null,
+          ...lockProps(canActMain),
+        }));
+      } else {
+        box.append(el("button", {
+          class: lockCls("btn small warn", canActMain),
+          type: "button",
+          text: tf("ui", "btn_railroad_transfer_open", { n: targets.length, fee }),
+          onclick: canActMain ? () => openRailroadTransferModal(targets, fee) : null,
           ...lockProps(canActMain),
         }));
       }
@@ -762,9 +773,12 @@ export function renderCenter() {
         const curSp = App.meta.spaces[curPos];
         const curProp = st.props[String(curPos)] || { houses: 0 };
         const isHotel = curProp.houses === 4;
+        const effCost = (acts.build_costs && acts.build_costs[String(curPos)] != null)
+          ? acts.build_costs[String(curPos)]
+          : curSp.house_cost;
         const quickLabel = isHotel
-          ? tf("ui", "btn_quick_hotel", { space: spaceName(curPos), cost: curSp.house_cost })
-          : tf("ui", "btn_quick_build", { space: spaceName(curPos), cost: curSp.house_cost });
+          ? tf("ui", "btn_quick_hotel", { space: spaceName(curPos), cost: effCost })
+          : tf("ui", "btn_quick_build", { space: spaceName(curPos), cost: effCost });
         box.append(el("button", {
           class: lockCls("btn primary small quick-build-btn", canActMain),
           type: "button",
@@ -1053,6 +1067,26 @@ export function syncMobileActionBar() {
     return;
   }
 
+  const stTrade = App.state;
+  if (stTrade && stTrade.phase === "awaiting_trade_response" && stTrade.pending_trade) {
+    const tr = stTrade.pending_trade;
+    const fmtSide = (cash, props, jc, rf) => {
+      const parts = [];
+      if (cash > 0) parts.push("$" + cash);
+      if (Array.isArray(props) && props.length) parts.push(props.map((idx) => spaceName(idx)).join(", "));
+      if (jc > 0) parts.push("🎫×" + jc);
+      if (rf > 0) parts.push("🎟️×" + rf);
+      return parts.length ? parts.join(" + ") : "—";
+    };
+    const fromName = playerName(tr.from);
+    const toName = playerName(tr.to);
+    const offerStr = fmtSide(tr.offer_cash || 0, tr.offer_props, tr.offer_jail_cards || 0, tr.offer_rent_free || 0);
+    const reqStr = fmtSide(tr.request_cash || 0, tr.request_props, tr.request_jail_cards || 0, tr.request_rent_free || 0);
+    target.append(el("div", { class: "mobile-trade-summary" }, [
+      el("span", { text: `🤝 ${fromName}→${toName} | ${t("ui", "mobile_trade_offer")}: ${offerStr} ⇄ ${t("ui", "mobile_trade_request")}: ${reqStr}` }),
+    ]));
+  }
+
   const btns = Array.from(srcBox.querySelectorAll("button"));
   for (const b of btns) {
     const clone = el("button", {
@@ -1067,6 +1101,7 @@ export function syncMobileActionBar() {
   syncMobileDockHeight();
 }
 
+let _lastMobileDockH = 0;
 export function syncMobileDockHeight() {
   const dockEl = $("#mobile-dock");
   const root = document.documentElement;
@@ -1074,8 +1109,13 @@ export function syncMobileDockHeight() {
   const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
   if (vw <= 768 && dockEl.offsetHeight > 0) {
     const h = Math.ceil(dockEl.getBoundingClientRect().height);
-    root.style.setProperty("--mobile-dock-h", h + "px");
-  } else {
+    if (Math.abs(h - _lastMobileDockH) > 4) {
+      _lastMobileDockH = h;
+      root.style.setProperty("--mobile-dock-h", h + "px");
+      requestAnimationFrame(() => fitBoardToViewport());
+    }
+  } else if (_lastMobileDockH !== 0) {
+    _lastMobileDockH = 0;
     root.style.removeProperty("--mobile-dock-h");
   }
 }

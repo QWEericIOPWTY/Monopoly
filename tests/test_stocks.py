@@ -259,5 +259,26 @@ class TestStockMarket(unittest.TestCase):
         self.assertLess(min(prices), 175)
 
 
+    def test_v241_single_player_multi_buy_deduplicates_round_buyers(self):
+        g = self._make_stock_game(seed=31)
+        g.apply_action({"type": "buy_stock", "stock": "transit", "shares": 1})
+        self.assertEqual(g.stocks["transit"]["round_buyers"], 1)
+        g.apply_action({"type": "buy_stock", "stock": "transit", "shares": 1})
+        self.assertEqual(g.stocks["transit"]["round_buyers"], 1)
+        self.assertEqual(g.stocks["transit"]["round_buyer_ids"], [0])
+
+    def test_v241_emergency_sell_honors_short_term_tax_and_can_ever_cover_stocks(self):
+        g = self._make_stock_game(seed=32)
+        g.apply_action({"type": "buy_stock", "stock": "energy", "shares": 2})
+        g.players[0].cash = 50
+        self.assertTrue(g._can_ever_cover(g.players[0], 200))
+        g.continuations = [{"op": "charge", "debtor": 0, "creditor": 1, "amount": 200, "kind": "rent"}]
+        g.phase = "awaiting_funds"
+        acts = g.available_actions()
+        self.assertEqual(acts["stock_sell_prices"]["energy"], 88)
+        g.apply_action({"type": "sell_stock", "stock": "energy", "shares": 1})
+        self.assertEqual(g.players[0].cash, 138)
+
+
 if __name__ == "__main__":
     unittest.main()
